@@ -1,0 +1,67 @@
+{
+  "name": "kshatriya-connect/community-platform",
+  "type": "project",
+  "description": "Kshatriya Connect community digital platform",
+  "keywords": [
+    "laravel",
+    "community",
+    "portal"
+  ],
+  "license": "proprietary",
+  "require": {
+    "bacon/bacon-qr-code": "^2.0",
+    "barryvdh/laravel-dompdf": "^3.1",
+    "ext-gd": "*",
+    "php": "^8.2",
+    "laravel/framework": "^12.0",
+    "laravel/tinker": "^2.10",
+    "symfony/intl": "^7.0"
+  },
+  "require-dev": {
+    "fakerphp/faker": "^1.23",
+    "laravel/pail": "^1.2",
+    "mockery/mockery": "^1.6",
+    "phpunit/phpunit": "^11.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "setup": [
+      "composer install",
+      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+      "@php artisan key:generate",
+      "@php artisan migrate --seed"
+    ],
+    "dev": [
+      "Composer\\\\Config::disableProcessTimeout",
+      "@php artisan serve"
+    ],
+    "test": [
+      "@php artisan config:clear --ansi",
+      "@php vendor/bin/phpunit"
+    ]
+  },
+  "extra": {
+    "laravel": {
+      "dont-discover": []
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "php-http/discovery": true
+    }
+  }
+}

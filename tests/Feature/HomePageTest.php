@@ -1,0 +1,70 @@
+<?php
+namespace Tests\Feature;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+class HomePageTest extends TestCase {
+ use RefreshDatabase;
+
+ public function test_homepage_loads(): void {
+  $response = $this->get('/');
+
+  $response
+   ->assertOk()
+   ->assertSee('Rooted in tradition.')
+   ->assertSee('data-slider', false)
+   ->assertSee('class="heritage-welcome-gallery"', false)
+   ->assertSee('images/heritage/maharana-pratap.jpg')
+   ->assertSee('alt="Chhatrapati Shivaji Maharaj"', false)
+   ->assertSee('images/heritage/prithviraj-chauhan.jpg')
+   ->assertSeeInOrder(['class="heritage-slider"', 'class="heritage-welcome"', 'class="heritage-glance"', 'class="heritage-quicklinks"'], false)
+   ->assertSee('id="heritage-glance-heading"', false)
+   ->assertSee('class="heritage-glance-card"', false)
+   ->assertSee('contact-form', false)
+   ->assertSee('Everything you need to', false)
+   ->assertSee('Opportunities that', false)
+   ->assertSee('Good conversations start when we come together.')
+   ->assertSee('How can we help?')
+   ->assertSee('Matrimony')
+   ->assertSee('Government schemes');
+
+  $this->assertSame(9, substr_count($response->getContent(), '<svg viewBox="0 0 48 48"'));
+ }
+
+ public function test_public_pages_load(): void {
+  foreach (['/about','/services','/matrimony','/contact','/login','/register','/directory/events'] as $path) {
+   $this->get($path)->assertOk();
+  }
+ }
+
+ public function test_homepage_contact_form_saves_a_helpdesk_message(): void {
+  $this->post('/grievance', [
+   'name' => 'Community Visitor',
+   'email' => 'visitor@example.test',
+   'subject' => 'Community enquiry',
+   'message' => 'Please share more information about upcoming activities.',
+  ])->assertRedirect();
+
+  $this->assertDatabaseHas('grievances', [
+   'email' => 'visitor@example.test',
+   'subject' => 'Community enquiry',
+  ]);
+ }
+
+ public function test_footer_shows_social_icons_without_inventing_profile_links(): void {
+  $this->get('/')
+   ->assertOk()
+   ->assertSee('aria-label="Back to top"', false)
+   ->assertSee('aria-label="Facebook profile coming soon"', false)
+   ->assertSee('aria-label="Instagram profile coming soon"', false)
+   ->assertSee('Our social profiles are coming soon.');
+ }
+
+ public function test_configured_social_profile_links_open_safely(): void {
+  config(['site.social.facebook' => 'https://www.facebook.com/kshatriyaconnect']);
+
+  $this->get('/')
+   ->assertOk()
+   ->assertSee('href="https://www.facebook.com/kshatriyaconnect"', false)
+   ->assertSee('rel="noopener noreferrer"', false);
+ }
+}

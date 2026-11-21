@@ -1,0 +1,141 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\ContentItem;
+use App\Models\Community;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+class AdminController extends Controller {
+    public function dashboard(){
+        return view('admin.dashboard',[
+            'pending'=>User::where('status','pending')->count(),
+            'members'=>User::count(),
+            'items'=>ContentItem::count(),
+            'communities'=>Community::count(),
+            'pendingCommunities'=>Community::where('status','pending')->count(),
+            'recent'=>User::latest()->take(8)->get(),
+            'recentCommunities'=>Community::with('submitter')->where('status','pending')->latest()->take(5)->get(),
+        ]);
+    }
+    public function users(Request $request){
+        $filters=$request->validate([
+            'q'=>'nullable|string|max:120',
+            'status'=>['nullable',Rule::in(['pending','active','suspended','rejected'])],
+        ]);
+        $users=User::query()
+            ->when($filters['q']??null,function($query,$term){$query->where(function($search)use($term){$search->where('name','like','%'.$term.'%')->orWhere('email','like','%'.$term.'%')->orWhere('mobile','like','%'.$term.'%');});})
+            ->when($filters['status']??null,fn($query,$status)=>$query->where('status',$status))
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.users',compact('users'));
+    }
+    public function updateUser(Request $request, User $user) {
+        $data=$request->validate(['status'=>'required|in:pending,active,suspended,rejected','is_admin'=>'nullable|boolean']);
+        $user->update(['status'=>$data['status'],'is_admin'=>$request->boolean('is_admin')]);
+        return back()->with('success','Member account updated.');
+    }
+    public function content(Request $request) {
+        $filters=$request->validate([
+            'q'=>'nullable|string|max:120',
+            'module'=>['nullable',Rule::in(ContentItem::MODULES)],
+            'status'=>['nullable',Rule::in(['draft','pending','published','rejected'])],
+            'community_id'=>['nullable','integer',Rule::exists('communities','id')],
+        ]);
+        $items=ContentItem::query()
+            ->with('community:id,name')
+            ->when($filters['q']??null,function($query,$term){$query->where(function($search)use($term){$search->where('title','like','%'.$term.'%')->orWhere('summary','like','%'.$term.'%');});})
+            ->when($filters['module']??null,fn($query,$module)=>$query->where('module',$module))
+            ->when($filters['status']??null,fn($query,$status)=>$query->where('status',$status))
+            ->when($filters['community_id'] ?? null, fn($query, $communityId) => $query->where('community_id', $communityId))
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+        $communities=Community::query()->orderBy('name')->get(['id','name']);
+        return view('admin.content.index',compact('items','communities'));
+    }
+    public function createContent(){ return view('admin.content.form',['item'=>new ContentItem,'communities'=>Community::query()->where('status','approved')->orderBy('name')->get(['id','name'])]); }
+    public function storeContent(Request $request) {
+        $data=$this->validateContent($request); $data['slug']=Str::slug($data['title']).'-'.Str::lower(Str::random(5)); $data['created_by']=$request->user()->id;
+        unset($data['image'], $data['remove_image']);
+        $imagePath = null;
+        try {
+            if ($request->hasFile('image')) {
+                $imagePath = $this->storeContentImage($request);
+                $data['image_path'] = $imagePath;
+            }
+            ContentItem::create($data);
+        } catch (Throwable $exception) {
+            if ($imagePath) {
+                Storage::disk('public')->delete($imagePath);
+            }
+            throw $exception;
+        }
+        return redirect()->route('admin.content')->with('success','Content created.');
+    }
+    public function editContent(ContentItem $item){ return view('admin.content.form',['item'=>$item,'communities'=>Community::query()->where('status','approved')->orderBy('name')->get(['id','name'])]); }
+    public function updateContent(Request $request, ContentItem $item) {
+        $data=$this->validateContent($request);
+        if ($data['module'] !== 'organization') {
+            $data['parent_id'] = null;
+        }
+        $removeImage = $request->boolean('remove_image');
+        unset($data['image'], $data['remove_image']);
+        $oldImagePath = $item->image_path;
+        $newImagePath = null;
+        try {
+            if ($request->hasFile('image')) {
+                $newImagePath = $this->storeContentImage($request);
+                $data['image_path'] = $newImagePath;
+            } elseif ($removeImage) {
+                $data['image_path'] = null;
+            }
+            $item->update($data);
+        } catch (Throwable $exception) {
+            if ($newImagePath) {
+                Storage::disk('public')->delete($newImagePath);
+            }
+            throw $exception;
+        }
+        if ($oldImagePath && ($newImagePath || $removeImage)) {
+            Storage::disk('public')->delete($oldImagePath);
+        }
+        return redirect()->route('admin.content')->with('success','Content updated.');
+    }
+    public function deleteContent(ContentItem $item){ $item->delete(); if ($item->image_path) { Storage::disk('public')->delete($item->image_path); } return back()->with('success','Content deleted.'); }
+    private function validateContent(Request $request): array {
+        return $request->validate([
+            'community_id'=>['nullable','integer',Rule::exists('communities','id')->where(fn($query)=>$query->where('status','approved'))],
+            'module'=>['required',Rule::in(ContentItem::MODULES)],
+            'title'=>'required|string|max:180',
+            'summary'=>'nullable|string|max:400',
+            'body'=>'required|string|max:20000',
+            'location'=>'nullable|string|max:180',
+            'source_url'=>'nullable|url|max:500',
+            'reviewed_at'=>'nullable|date',
+            'status'=>'required|in:draft,pending,published,rejected',
+            'featured'=>'nullable|boolean',
+            'published_at'=>'nullable|date',
+            'parent_id'=>['nullable','integer',Rule::exists('content_items','id')->where(function ($query) use ($request) { $query->where('module','organization'); $request->filled('community_id') ? $query->where('community_id',$request->input('community_id')) : $query->whereNull('community_id'); })],
+            'image'=>'nullable|image|mimes:jpeg,png,webp|max:5120',
+            'remove_image'=>'nullable|boolean',
+        ]);
+    }
+
+    private function storeContentImage(Request $request): string
+    {
+        $path = $request->file('image')->storePublicly('community-content', 'public');
+        if (!$path) {
+            throw ValidationException::withMessages([
+                'image' => 'The content image could not be saved. Please try again.',
+            ]);
+        }
+
+        return $path;
+    }
+}

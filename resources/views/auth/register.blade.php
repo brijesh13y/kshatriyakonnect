@@ -1,0 +1,175 @@
+@extends('layouts.app')
+@section('title', 'Member Registration')
+@section('content')
+<section class="registration-page">
+    <div class="container registration-shell">
+        <div class="registration-heading">
+            <h1>{{ __('site.auth.registration') }}</h1>
+        </div>
+
+        @php($tenantCommunity = request()->attributes->get('community_tenant'))
+        <form class="registration-form" method="POST" action="{{ $tenantCommunity ? route('tenant.register.store', ['tenant' => $tenantCommunity->tenant_slug]) : route('register.store') }}" enctype="multipart/form-data" novalidate>
+            @csrf
+            @if($selectedCommunity)
+                <input type="hidden" name="community_id" value="{{ $selectedCommunity->id }}">
+                <p class="notice">{{ __('site.auth.selected_community', ['community' => $selectedCommunity->name]) }} @unless($tenantCommunity)<a href="{{ route('register') }}">{{ __('site.auth.change_community') }}</a>@endunless</p>
+            @else
+                <p class="notice">{{ __('site.auth.no_community') }}</p>
+            @endif
+            <p class="registration-required-note" role="note"><span aria-hidden="true">*</span> Required fields are highlighted and must be completed before submitting.</p>
+            @if($errors->any())
+                <div class="registration-error-summary" role="alert" tabindex="-1">
+                    <strong>Please correct the highlighted fields before continuing.</strong>
+                    <ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul>
+                </div>
+            @endif
+            <section class="registration-section" aria-labelledby="personal-heading">
+                <div class="registration-section-heading">
+                    <span>01</span>
+                    <div><h2 id="personal-heading">Personal Information <small>व्यक्तिगत जानकारी</small></h2></div>
+                </div>
+                <div class="registration-fields">
+                    @include('partials.rajvansh-fields', ['required' => true, 'selectedClanId' => old('rajvansh_clan_id'), 'selectedRajvansh' => $selectedRajvansh])
+                    <label>Full Name <small>पूरा नाम</small><input name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120" required></label>
+                    <label>Father's Name <small>पिता का नाम</small><input name="father_name" value="{{ old('father_name') }}" maxlength="160" required></label>
+                    <label>Mother's Name <small>माता का नाम</small><input name="mother_name" value="{{ old('mother_name') }}" maxlength="160"></label>
+                    <label>Husband's / Wife's Name <small>पति / पत्नी का नाम</small><input name="spouse_name" value="{{ old('spouse_name') }}" maxlength="160"></label>
+                    <label>Date of Birth <small>जन्म तिथि</small><input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" max="{{ now()->toDateString() }}" required></label>
+                    <label>Gender <small>लिंग</small><select name="gender" required><option value="">Select / चुनें</option>@foreach(['male'=>'Male / पुरुष','female'=>'Female / महिला','other'=>'Other / अन्य'] as $value => $label)<option value="{{ $value }}" @selected(old('gender') === $value)>{{ $label }}</option>@endforeach</select></label>
+                    <label>Mobile Number <small>मोबाइल नंबर</small><input type="tel" name="mobile" value="{{ old('mobile') }}" autocomplete="tel" maxlength="20" required></label>
+                    <label>Alternate Mobile Number <small>वैकल्पिक मोबाइल नंबर</small><input type="tel" name="alternate_mobile" value="{{ old('alternate_mobile') }}" maxlength="20"></label>
+                    <label>Email Address <small>ईमेल पता</small><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required></label>
+                    <label>Occupation / Profession <small>व्यवसाय / पेशा</small><select name="occupation" required><option value="">Select / चुनें</option>@foreach(['Business','Agriculture','Government Service','Private Service','Professional','Student','Homemaker','Other'] as $occupation)<option value="{{ $occupation }}" @selected(old('occupation') === $occupation)>{{ $occupation }}</option>@endforeach</select></label>
+                    <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
+                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPG, PNG (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
+                    <label>Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small><input name="referred_by" value="{{ old('referred_by') }}" maxlength="160"></label>
+                </div>
+            </section>
+
+            <section class="registration-section" aria-labelledby="address-heading">
+                <div class="registration-section-heading">
+                    <span>02</span>
+                    <div><h2 id="address-heading">Address Details <small>आवासीय पता</small></h2></div>
+                </div>
+                <div class="registration-fields">
+                    <label class="registration-field-wide">Residential Address <small>आवासीय पता</small><textarea name="residential_address" rows="2" maxlength="500" required>{{ old('residential_address') }}</textarea></label>
+                    <label>Village / Locality <small>ग्राम / मोहल्ला</small><input name="village_locality" value="{{ old('village_locality') }}" maxlength="120"></label>
+                    <label>City / Town <small>शहर / कस्बा</small><input name="city" value="{{ old('city') }}" maxlength="100" required></label>
+                    @include('partials.location-fields', ['locationIds' => $locationIds, 'manualState' => '', 'manualDistrict' => ''])
+                    <label>PIN Code <small>पिन कोड</small><input name="pin_code" inputmode="numeric" value="{{ old('pin_code') }}" maxlength="12" required></label>
+                </div>
+            </section>
+
+            <section class="registration-section" aria-labelledby="professional-heading">
+                <div class="registration-section-heading">
+                    <span>03</span>
+                    <div><h2 id="professional-heading">Professional &amp; Social Details <small>व्यावसायिक एवं सामाजिक विवरण</small></h2><p>Optional information to help members connect and support one another.</p></div>
+                </div>
+                <div class="registration-fields">
+                    <label>Business / Company Name <small>व्यापार / कंपनी का नाम</small><input name="business_name" value="{{ old('business_name') }}" maxlength="160"></label>
+                    <label>Business Category <small>व्यवसाय की श्रेणी</small><input name="business_category" value="{{ old('business_category') }}" maxlength="120"></label>
+                    <label>Designation <small>पदनाम</small><input name="designation" value="{{ old('designation') }}" maxlength="120"></label>
+                    <label>Organisation Name <small>संस्था / संगठन का नाम</small><input name="organisation_name" value="{{ old('organisation_name') }}" maxlength="160"></label>
+                    <label>Industry / Sector <small>उद्योग / कार्यक्षेत्र</small><input name="industry" value="{{ old('industry') }}" maxlength="120"></label>
+                    <label>Work Experience (Years) <small>कार्य अनुभव (वर्ष)</small><input type="number" name="work_experience" min="0" max="80" value="{{ old('work_experience') }}"></label>
+                    <label class="registration-field-wide">Professional Skills <small>व्यावसायिक कौशल · Select all that apply</small><select name="professional_skills[]" multiple size="4">@foreach(['Agriculture','Business','Education','Engineering','Finance','Healthcare','Law','Technology','Other'] as $skill)<option value="{{ $skill }}" @selected(in_array($skill, old('professional_skills', [])))>{{ $skill }}</option>@endforeach</select></label>
+                    <label>Business / Professional Website <small>व्यवसाय / पेशेवर वेबसाइट</small><input type="url" name="website" value="{{ old('website') }}" maxlength="255" placeholder="https://"></label>
+                    <label>LinkedIn Profile <small>लिंक्डइन प्रोफाइल</small><input type="url" name="linkedin" value="{{ old('linkedin') }}" maxlength="255" placeholder="https://"></label>
+                </div>
+            </section>
+
+            <section class="registration-section" aria-labelledby="membership-heading">
+                <div class="registration-section-heading">
+                    <span>04</span>
+                    <div><h2 id="membership-heading">Membership Details <small>सदस्यता विवरण</small></h2></div>
+                </div>
+                <label class="registration-membership">Membership Category <small>सदस्यता श्रेणी</small>
+                    <select name="membership_type" required>
+                        <option value="">Select a membership / सदस्यता चुनें</option>
+                        <option value="general" @selected(old('membership_type') === 'general')>General Membership – सामान्य सदस्यता</option>
+                        <option value="lifetime" @selected(old('membership_type') === 'lifetime')>Lifetime Membership – आजीवन सदस्यता</option>
+                        <option value="patron" @selected(old('membership_type') === 'patron')>Patron Membership – संरक्षक सदस्यता</option>
+                    </select>
+                </label>
+                <p class="registration-note">Your membership ID and registration date are generated after registration. Membership status remains pending until reviewed. Payment is not collected on this form.</p>
+            </section>
+
+            <section class="registration-section" aria-labelledby="declaration-heading">
+                <div class="registration-section-heading">
+                    <span>05</span>
+                    <div><h2 id="declaration-heading">Declaration &amp; Consent <small>घोषणा एवं सहमति</small></h2></div>
+                </div>
+                <div class="registration-consents">
+                    <label class="registration-consent"><input type="checkbox" name="terms" value="1" @checked(old('terms')) required><span>I have read and understood the organisation's objectives and rules, and agree to follow them with dedication and honesty. I accept the Membership Terms &amp; Conditions.<small>मैंने संगठन के उद्देश्यों एवं नियमों को पढ़ एवं समझ लिया है और उनका निष्ठा एवं ईमानदारी से पालन करने तथा सदस्यता शर्तों को स्वीकार करता/करती हूं।</small></span></label>
+                    <label class="registration-consent"><input type="checkbox" name="privacy_consent" value="1" @checked(old('privacy_consent')) required><span>I consent to the authorised use of my information for community activities.<small>मैं सामाजिक गतिविधियों हेतु अपनी जानकारी के अधिकृत उपयोग की सहमति देता/देती हूं।</small></span></label>
+                </div>
+            </section>
+
+            <section class="registration-account" aria-label="Account security">
+                <h2>Create your sign-in <small>लॉगिन बनाएं</small></h2>
+                <div class="registration-fields">
+                    <label>Password <small>Minimum 10 characters, including letters and numbers</small><input type="password" name="password" autocomplete="new-password" required></label>
+                    <label>Confirm Password <small>पासवर्ड की पुष्टि करें</small><input type="password" name="password_confirmation" autocomplete="new-password" required></label>
+                </div>
+            </section>
+
+            <div class="registration-submit">
+                <button class="btn btn-primary" type="submit">Submit Registration · पंजीकरण जमा करें <span aria-hidden="true">↗</span></button>
+                <p>Already registered? <a href="{{ $tenantCommunity ? route('tenant.login', ['tenant' => $tenantCommunity->tenant_slug]) : route('login') }}">Sign in</a></p>
+            </div>
+            @if($errors->any())
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const errors = @json($errors->messages());
+                        Object.entries(errors).forEach(([field, messages]) => {
+                            const base = field.replace(/\.\d+$/, '');
+                            const input = Array.from(document.querySelectorAll('[name]')).find((element) =>
+                                element.name === field || element.name === field + '[]' || element.name === base || element.name === base + '[]'
+                            );
+                            if (!input) return;
+                            const label = input.closest('label');
+                            if (!label || label.querySelector('.field-error')) return;
+                            input.setAttribute('aria-invalid', 'true');
+                            const error = document.createElement('span');
+                            error.className = 'field-error';
+                            error.setAttribute('role', 'alert');
+                            error.textContent = messages[0];
+                            label.appendChild(error);
+                        });
+                    });
+                </script>
+            @endif
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const form = document.querySelector('.registration-form');
+                    if (!form) return;
+                    form.addEventListener('submit', function (event) {
+                        form.querySelectorAll('.client-field-error').forEach((error) => error.remove());
+                        form.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute('aria-invalid'));
+                        const invalid = Array.from(form.querySelectorAll('[required]')).filter((field) => {
+                            if (field.disabled) return false;
+                            return field.type === 'checkbox' ? !field.checked : !String(field.value || '').trim();
+                        });
+                        if (!invalid.length) return;
+                        event.preventDefault();
+                        invalid.forEach((field) => {
+                            const label = field.closest('label');
+                            if (!label) return;
+                            field.setAttribute('aria-invalid', 'true');
+                            const error = document.createElement('span');
+                            error.className = 'field-error client-field-error';
+                            error.setAttribute('role', 'alert');
+                            error.textContent = field.type === 'checkbox'
+                                ? 'Please accept this item to continue.'
+                                : 'Please enter details in this field.';
+                            label.appendChild(error);
+                        });
+                        invalid[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        invalid[0].focus({ preventScroll: true });
+                    });
+                });
+            </script>
+        </form>
+    </div>
+</section>
+@endsection

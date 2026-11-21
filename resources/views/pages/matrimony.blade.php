@@ -1,0 +1,4 @@
+@extends('layouts.app') @section('title', __('site.home.service_items.matrimony.title')) @section('content')
+<section class="page-hero"><div class="container"><span class="eyebrow eyebrow-light">{{ __('site.home.service_items.matrimony.title') }}</span><h1>{{ __('site.matrimony.title') }}<br><em>{{ __('site.matrimony.accent') }}</em></h1><p>{{ __('site.matrimony.description') }}</p><a class="btn btn-gold" href="{{ route('register') }}">{{ __('site.matrimony.join') }} ↗</a></div></section>
+<section class="section"><div class="container narrow"><h2>{{ __('site.matrimony.consent') }}</h2><ul class="feature-list"><li>{{ __('site.matrimony.adult') }}</li><li>{{ __('site.matrimony.separate') }}</li><li>{{ __('site.matrimony.visibility') }}</li><li>{{ __('site.matrimony.contact_privacy') }}</li><li>{{ __('site.matrimony.workflows') }}</li></ul><p class="notice">{{ __('site.matrimony.notice') }}</p></div></section>
+@endsection

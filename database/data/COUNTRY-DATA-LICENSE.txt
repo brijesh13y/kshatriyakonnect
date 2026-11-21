@@ -1,0 +1,9 @@
+Country display names in countries.json are based on the English region data
+distributed by Symfony Intl, sourced from Unicode CLDR:
+https://github.com/symfony/intl
+
+The Unicode CLDR data is made available under the Unicode License v3:
+https://www.unicode.org/license.txt
+
+The country names are data, not application code. Keep this attribution with
+the dataset when redistributing it.

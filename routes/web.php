@@ -1,0 +1,98 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,DocumentController,SitePreferenceController,PaymentController};
+use App\Http\Middleware\ResolveCommunityTenant;
+
+Route::get('/',HomeController::class)->name('home');
+Route::post('/preferences/language',[SitePreferenceController::class,'updateLocale'])->name('preferences.locale');
+Route::post('/preferences/community',[SitePreferenceController::class,'updateCommunity'])->middleware('auth')->name('preferences.community');
+Route::view('/about','pages.about')->name('about');
+Route::view('/services','pages.services')->name('services');
+Route::view('/matrimony','pages.matrimony')->name('matrimony');
+Route::view('/contact','pages.contact')->name('contact');
+Route::post('/grievance',[GrievanceController::class,'store'])->middleware('throttle:5,1')->name('grievance.store');
+Route::get('/register',[AuthController::class,'showRegister'])->middleware('guest')->name('register');
+Route::post('/register',[AuthController::class,'register'])->middleware(['guest','throttle:5,1'])->name('register.store');
+Route::get('/login',[AuthController::class,'showLogin'])->middleware('guest')->name('login');
+Route::post('/login',[AuthController::class,'login'])->middleware(['guest','throttle:5,1'])->name('login.store');
+Route::post('/logout',[AuthController::class,'logout'])->middleware('auth')->name('logout');
+Route::get('/communities',[CommunityController::class,'index'])->name('communities.index');
+Route::get('/communities/apply',[CommunityController::class,'apply'])->name('communities.apply');
+Route::post('/communities',[CommunityController::class,'store'])->middleware('throttle:5,1')->name('communities.store');
+Route::get('/communities/{community}/pages',[CommunityController::class,'pages'])->name('communities.pages.index');
+Route::get('/communities/{community}/pages/{slug}',[CommunityController::class,'page'])->name('communities.pages.show');
+Route::get('/communities/{community}',[CommunityController::class,'show'])->name('communities.show');
+Route::get('/verify/community-certificate/{document}',[DocumentController::class,'verify'])->middleware('throttle:30,1')->name('documents.verify');
+Route::post('/communities/{community}/join',[CommunityController::class,'join'])->middleware(['auth','throttle:10,1'])->name('communities.join');
+Route::get('/communities/{community}/manage',[CommunityController::class,'manage'])->middleware('auth')->name('communities.manage');
+Route::get('/communities/{community}/settings',[CommunityController::class,'editSettings'])->middleware('auth')->name('communities.settings.edit');
+Route::put('/communities/{community}/settings',[CommunityController::class,'updateSettings'])->middleware(['auth','throttle:10,1'])->name('communities.settings.update');
+Route::patch('/communities/{community}/members/{user}',[CommunityController::class,'updateMembership'])->middleware(['auth','throttle:20,1'])->name('communities.members.update');
+Route::middleware('auth')->prefix('/communities/{community}/content')->name('communities.content.')->group(function () {
+    Route::get('/',[CommunityContentController::class,'index'])->name('index');
+    Route::get('/create',[CommunityContentController::class,'create'])->name('create');
+    Route::post('/',[CommunityContentController::class,'store'])->name('store');
+    Route::get('/{item}/edit',[CommunityContentController::class,'edit'])->name('edit');
+    Route::put('/{item}',[CommunityContentController::class,'update'])->name('update');
+    Route::delete('/{item}',[CommunityContentController::class,'destroy'])->name('delete');
+});
+Route::get('/directory/{module}',[DirectoryController::class,'index'])->name('directory');
+Route::get('/directory/{module}/{slug}',[DirectoryController::class,'show'])->name('directory.show');
+Route::middleware('auth')->get('/dashboard',[MemberController::class,'dashboard'])->name('member.dashboard');
+Route::middleware('auth')->prefix('member')->name('member.')->group(function(){
+ Route::get('/community-payment/{payment}',[PaymentController::class,'show'])->name('community-payment.show');
+ Route::post('/community-payment/{payment}',[PaymentController::class,'pay'])->middleware('throttle:5,1')->name('community-payment.pay');
+ Route::get('/profile',[MemberController::class,'profile'])->name('profile');
+ Route::put('/profile',[MemberController::class,'updateProfile'])->name('profile.update');
+ Route::get('/documents/{document}/download',[DocumentController::class,'download'])->name('documents.download');
+});
+Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function(){
+ Route::get('/',[AdminController::class,'dashboard'])->name('dashboard');
+ Route::get('/members',[AdminController::class,'users'])->name('users');
+ Route::get('/communities',[CommunityController::class,'adminIndex'])->name('communities');
+ Route::patch('/communities/{community}',[CommunityController::class,'review'])->name('communities.review');
+ Route::get('/community-roles',[CommunityRoleController::class,'index'])->name('community-roles');
+ Route::post('/community-roles',[CommunityRoleController::class,'store'])->name('community-roles.store');
+ Route::patch('/community-roles/{communityRole}',[CommunityRoleController::class,'update'])->name('community-roles.update');
+ Route::patch('/members/{user}',[AdminController::class,'updateUser'])->name('users.update');
+ Route::get('/content',[AdminController::class,'content'])->name('content');
+ Route::get('/content/create',[AdminController::class,'createContent'])->name('content.create');
+ Route::post('/content',[AdminController::class,'storeContent'])->name('content.store');
+ Route::get('/content/{item}/edit',[AdminController::class,'editContent'])->name('content.edit');
+ Route::put('/content/{item}',[AdminController::class,'updateContent'])->name('content.update');
+ Route::delete('/content/{item}',[AdminController::class,'deleteContent'])->name('content.delete');
+});
+
+Route::prefix('{tenant}')
+    ->middleware(ResolveCommunityTenant::class)
+    ->name('tenant.')
+    ->group(function () {
+        Route::get('/',[CommunityController::class,'tenantHome'])->name('home');
+        Route::get('/pages',[CommunityController::class,'tenantPages'])->name('pages.index');
+        Route::get('/pages/{slug}',[CommunityController::class,'tenantPage'])->name('pages.show');
+        Route::get('/directory/{module}',[DirectoryController::class,'tenantIndex'])->name('directory');
+        Route::get('/directory/{module}/{slug}',[DirectoryController::class,'tenantShow'])->name('directory.show');
+        Route::get('/register',[AuthController::class,'tenantRegister'])->middleware('guest')->name('register');
+        Route::post('/register',[AuthController::class,'tenantStoreRegistration'])->middleware(['guest','throttle:5,1'])->name('register.store');
+        Route::post('/preferences/language',[SitePreferenceController::class,'updateLocale'])->name('preferences.locale');
+        Route::get('/login',[AuthController::class,'tenantLogin'])->middleware('guest')->name('login');
+        Route::post('/login',[AuthController::class,'tenantAuthenticate'])->middleware(['guest','throttle:5,1'])->name('login.store');
+        Route::post('/logout',[AuthController::class,'tenantLogout'])->middleware('auth')->name('logout');
+        Route::post('/join',[CommunityController::class,'tenantJoin'])->middleware(['auth','throttle:10,1'])->name('join');
+        Route::get('/member/dashboard',[MemberController::class,'dashboard'])->middleware('auth')->name('member.dashboard');
+        Route::get('/member/profile',[MemberController::class,'profile'])->middleware('auth')->name('member.profile');
+        Route::put('/member/profile',[MemberController::class,'updateProfile'])->middleware(['auth','throttle:10,1'])->name('member.profile.update');
+        Route::get('/member/documents/{document}/download',[DocumentController::class,'tenantDownload'])->middleware('auth')->name('member.documents.download');
+        Route::get('/manage',[CommunityController::class,'tenantManage'])->middleware('auth')->name('manage');
+        Route::get('/settings',[CommunityController::class,'tenantEditSettings'])->middleware('auth')->name('settings.edit');
+        Route::put('/settings',[CommunityController::class,'tenantUpdateSettings'])->middleware(['auth','throttle:10,1'])->name('settings.update');
+        Route::patch('/members/{user}',[CommunityController::class,'tenantUpdateMembership'])->middleware(['auth','throttle:20,1'])->name('members.update');
+        Route::middleware('auth')->prefix('/content')->name('content.')->group(function () {
+            Route::get('/',[CommunityContentController::class,'tenantIndex'])->name('index');
+            Route::get('/create',[CommunityContentController::class,'tenantCreate'])->name('create');
+            Route::post('/',[CommunityContentController::class,'tenantStore'])->name('store');
+            Route::get('/{item}/edit',[CommunityContentController::class,'tenantEdit'])->name('edit');
+            Route::put('/{item}',[CommunityContentController::class,'tenantUpdate'])->name('update');
+            Route::delete('/{item}',[CommunityContentController::class,'tenantDestroy'])->name('delete');
+        });
+    });
