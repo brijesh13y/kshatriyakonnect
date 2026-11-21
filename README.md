@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Kshatriya Connect — Laravel 12 Website
 
 A responsive Laravel 12 community website and initial member/admin portal.
@@ -163,3 +164,6 @@ Requirements: PHP 8.2 or newer, Composer 2, MySQL/MariaDB, and Node.js with npm.
 To make the footer social icons clickable, add your official profile URLs to `.env` using `SOCIAL_FACEBOOK_URL`, `SOCIAL_INSTAGRAM_URL`, `SOCIAL_YOUTUBE_URL`, and `SOCIAL_LINKEDIN_URL`. Unconfigured profiles remain visibly marked as coming soon.
 
 This package is a starter implementation. Configure production credentials, mail, storage, security, and any unfinished workflows before deployment.
+=======
+# kshatriyakonnect
+>>>>>>> f3ede0c976d063420afbe7598afb47a4932918a1
