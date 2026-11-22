@@ -230,6 +230,14 @@
 .community-rich-editor-surface ul,.community-rich-editor-surface ol{padding-left:24px}
 .community-profile-copy p:last-child,.article-body p:last-child{margin-bottom:0}
 
+/* Our Products page */
+.products-hero{background:radial-gradient(circle at 84% 15%,#c58a3830,transparent 30%),linear-gradient(135deg,#4a211d,#702d26 58%,#8c482f)}
+.products-page{background:linear-gradient(135deg,#fffaf1,#fbf2e4)}
+.products-intro{max-width:700px;margin:0 auto 38px;text-align:center}.products-intro h2{margin:8px 0 10px;color:#48241d;font:700 clamp(2.2rem,4vw,3.5rem)/1.08 Lora,Georgia,serif}.products-intro p{max-width:600px;margin:0 auto;color:#806d60}
+.products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.product-card{position:relative;display:flex;min-height:300px;flex-direction:column;padding:30px;border:1px solid #e5d6c2;border-radius:18px;background:#fffdf9;box-shadow:0 14px 34px #482a1d0d;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.product-card:hover{transform:translateY(-5px);border-color:#c58a38;box-shadow:0 20px 42px #482a1d18}.product-icon{display:grid;width:50px;height:50px;place-items:center;border-radius:15px;background:#f3e5cd;color:#a14b2d;font-size:24px}.product-number{position:absolute;top:34px;right:30px;color:#b58b4d;font:700 .75rem Manrope;letter-spacing:.12em}.product-card h3{margin:30px 0 10px;color:#48241d;font:700 1.55rem/1.15 Lora,Georgia,serif}.product-card p{margin:0;color:#76665b;line-height:1.75}.product-status{margin-top:auto;padding-top:22px;color:#a14b2d;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.product-status:before{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:#79a67e;content:""}
+@media(max-width:850px){.products-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.products-page{padding:60px 0}.products-intro{text-align:left}.products-intro p{margin:0}.products-grid{grid-template-columns:1fr}.product-card{min-height:260px;padding:25px}}
+
 /* Final reference-layout cascade */
 .community-detail-reference-page .community-hero-tagline{max-width:460px;margin:10px 0 0;color:#f1ddc6;font-size:.9rem;line-height:1.6}
 .community-detail-reference-page .community-hero-rule{margin-top:18px}
