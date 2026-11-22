@@ -14,6 +14,7 @@ return [
         'home' => 'मुखपृष्ठ',
         'about' => 'परिचय',
         'services' => 'सेवाएँ',
+        'products' => 'हमारे उत्पाद',
         'communities' => 'समुदाय',
         'events' => 'कार्यक्रम',
         'news' => 'समाचार',

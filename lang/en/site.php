@@ -14,6 +14,7 @@ return [
         'home' => 'Home',
         'about' => 'About',
         'services' => 'Services',
+        'products' => 'Our Products',
         'communities' => 'Communities',
         'events' => 'Events',
         'news' => 'News',

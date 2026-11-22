@@ -8,6 +8,7 @@ Route::post('/preferences/language',[SitePreferenceController::class,'updateLoca
 Route::post('/preferences/community',[SitePreferenceController::class,'updateCommunity'])->middleware('auth')->name('preferences.community');
 Route::view('/about','pages.about')->name('about');
 Route::view('/services','pages.services')->name('services');
+Route::view('/products','pages.products')->name('products');
 Route::view('/matrimony','pages.matrimony')->name('matrimony');
 Route::view('/contact','pages.contact')->name('contact');
 Route::post('/grievance',[GrievanceController::class,'store'])->middleware('throttle:5,1')->name('grievance.store');

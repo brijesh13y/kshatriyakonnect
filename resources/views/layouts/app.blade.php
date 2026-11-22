@@ -64,6 +64,7 @@
                 <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('site.nav.home') }}</a>
                 <a href="{{ route('about') }}" @if(request()->routeIs('about')) aria-current="page" @endif>{{ __('site.nav.about') }}</a>
                 <a href="{{ route('services') }}" @if(request()->routeIs('services')) aria-current="page" @endif>{{ __('site.nav.services') }}</a>
+                <a href="{{ route('products') }}" @if(request()->routeIs('products')) aria-current="page" @endif>{{ __('site.nav.products') }}</a>
                 <a href="{{ route('communities.index') }}" @if(request()->routeIs('communities.*')) aria-current="page" @endif>{{ __('site.nav.communities') }}</a>
                 <a href="{{ route('directory', 'events') }}" @if(request()->is('directory/events*')) aria-current="page" @endif>{{ __('site.nav.events') }}</a>
                 <a href="{{ route('directory', 'news') }}" @if(request()->is('directory/news*')) aria-current="page" @endif>{{ __('site.nav.news') }}</a>
