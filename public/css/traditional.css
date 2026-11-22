@@ -3610,6 +3610,247 @@ a.footer-social-link:hover {
 }
 .site-header .navactions .account-menu-dropdown form button.account-menu-link { color:#8c4032; }
 
+/* Keep the supplied six-panel warrior artwork fully visible at its native wide ratio. */
+.traditional-home .heritage-slide-community::before {
+    top:50%;
+    height:min(232px, 18.35vw);
+    transform:translateY(-50%);
+    background-image:url("../images/banners/warrior-kings-queens.png");
+    background-position:center;
+    background-size:cover;
+}
+@media (max-width:760px) {
+    .traditional-home .heritage-slide-community::before {
+        top:0;
+        height:min(258px, 42.67vw);
+        transform:none;
+        background-size:100% 100%;
+    }
+    .traditional-home .heritage-slide-community .heritage-slide-inner {
+        padding-top:calc(42.67vw + 16px);
+    }
+}
+
+/* Last cascade layer for the consistent three-banner slider layout. */
+.traditional-home .heritage-slide::before,
+.traditional-home .heritage-slide::after {
+    top:50%;
+    right:max(24px, calc((100% - 1200px) / 2));
+    width:min(50vw, 720px);
+    height:auto;
+    aspect-ratio:1800 / 768;
+    transform:translateY(-50%);
+    border-radius:22px;
+}
+.traditional-home .heritage-slide::before {
+    border:1px solid #d5ad6c;
+    background-position:center;
+    background-size:cover;
+    box-shadow:0 24px 60px #4a211d2b, inset 0 0 0 7px #fffaf12e;
+}
+.traditional-home .heritage-slide::after {
+    background:linear-gradient(180deg, rgb(40 20 16 / 3%), rgb(40 20 16 / 15%));
+}
+.traditional-home .heritage-slide-community::before { background-image:url("../images/banners/warrior-kings-queens.png"); }
+.traditional-home .heritage-slide-education::before { background-image:url("../images/banners/kshatriya-education-empowering-futures.png"); }
+.traditional-home .heritage-slide-together::before { background-image:url("../images/banners/royal-kshatriya-matrimony.png"); }
+.traditional-home .heritage-slide-copy { max-width:530px; padding:30px 0; }
+.traditional-home .heritage-slide h1,
+.traditional-home .heritage-slide h2 { max-width:520px; font-size:clamp(2.65rem, 4.5vw, 4rem); line-height:1.04; text-wrap:balance; }
+@media (max-width:760px) {
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top:0;
+        right:0;
+        width:100%;
+        height:min(258px, 42.67vw);
+        aspect-ratio:auto;
+        transform:none;
+        border-radius:0 0 20px 20px;
+    }
+    .traditional-home .heritage-slide::before { background-size:100% 100%; }
+    .traditional-home .heritage-slide-copy { max-width:100%; padding:calc(min(258px, 42.67vw) + 28px) 0 20px; }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 { font-size:clamp(2.15rem, 9vw, 3.1rem); }
+}
+
+/* Final desktop hero refinement: compact spacing and a wider protected image area. */
+@media (min-width:761px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide { min-height:520px; }
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after { width:min(54vw, 760px); }
+    .traditional-home .heritage-slide-copy { max-width:480px; padding:18px 0 34px; }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 {
+        max-width:480px;
+        font-size:clamp(2.55rem, 4vw, 3.55rem);
+        line-height:1.06;
+    }
+    .traditional-home .heritage-slide-copy > p { max-width:440px; line-height:1.7; }
+    .traditional-home .heritage-slider-controls { bottom:20px; }
+}
+
+/* Desktop hero refinement: reduce empty space and separate copy from artwork. */
+@media (min-width:761px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide { min-height:520px; }
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        width:min(54vw, 760px);
+    }
+    .traditional-home .heritage-slide-copy {
+        max-width:480px;
+        padding:18px 0 34px;
+    }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 {
+        max-width:480px;
+        font-size:clamp(2.55rem, 4vw, 3.55rem);
+        line-height:1.06;
+    }
+    .traditional-home .heritage-slide-copy > p { max-width:440px; line-height:1.7; }
+    .traditional-home .heritage-slider-controls { bottom:20px; }
+}
+
+/* Standardized homepage carousel presentation for the supplied 1800x768 banners. */
+.traditional-home .heritage-slider,
+.traditional-home .heritage-slides,
+.traditional-home .heritage-slide {
+    min-height:620px;
+}
+.traditional-home .heritage-slide::before,
+.traditional-home .heritage-slide::after {
+    top:50%;
+    right:max(24px, calc((100% - 1200px) / 2));
+    width:min(50vw, 720px);
+    height:auto;
+    aspect-ratio:1800 / 768;
+    transform:translateY(-50%);
+    border-radius:22px;
+}
+.traditional-home .heritage-slide::before {
+    border:1px solid #d5ad6c;
+    background-position:center;
+    background-size:cover;
+    box-shadow:0 24px 60px #4a211d2b, inset 0 0 0 7px #fffaf12e;
+}
+.traditional-home .heritage-slide::after {
+    background:linear-gradient(180deg, rgb(40 20 16 / 3%), rgb(40 20 16 / 15%));
+    pointer-events:none;
+}
+.traditional-home .heritage-slide-community::before { background-image:url("../images/banners/warrior-kings-queens.png"); }
+.traditional-home .heritage-slide-education::before { background-image:url("../images/banners/kshatriya-education-empowering-futures.png"); }
+.traditional-home .heritage-slide-together::before { background-image:url("../images/banners/royal-kshatriya-matrimony.png"); }
+.traditional-home .heritage-slide-copy {
+    position:relative;
+    z-index:2;
+    max-width:530px;
+    padding:30px 0;
+}
+.traditional-home .heritage-slide h1,
+.traditional-home .heritage-slide h2 {
+    max-width:520px;
+    font-size:clamp(2.65rem, 4.5vw, 4rem);
+    line-height:1.04;
+    text-wrap:balance;
+}
+.traditional-home .heritage-slider-controls {
+    bottom:26px;
+}
+@media (max-width:760px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide {
+        min-height:700px;
+    }
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top:0;
+        right:0;
+        width:100%;
+        height:min(258px, 42.67vw);
+        aspect-ratio:auto;
+        transform:none;
+        border-radius:0 0 20px 20px;
+    }
+    .traditional-home .heritage-slide::before { background-size:100% 100%; }
+    .traditional-home .heritage-slide-copy {
+        max-width:100%;
+        padding:calc(min(258px, 42.67vw) + 28px) 0 20px;
+    }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 {
+        font-size:clamp(2.15rem, 9vw, 3.1rem);
+    }
+    .traditional-home .heritage-slider-controls { bottom:16px; }
+}
+
+/* Final homepage spacing correction: keep the slider content close to the header. */
+@media (min-width:761px) {
+    .traditional-home {
+        margin-top:0;
+        padding-top:0;
+    }
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide {
+        min-height:620px;
+    }
+    .traditional-home .heritage-slide {
+        align-items:flex-start;
+    }
+    .traditional-home .heritage-slide .heritage-slide-inner {
+        align-items:flex-start;
+        padding-top:24px;
+        padding-bottom:70px;
+    }
+    .traditional-home .heritage-slide .heritage-slide-copy {
+        padding-top:18px;
+    }
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top:24px;
+        transform:none;
+    }
+}
+
+/* Supplied homepage carousel artwork */
+.traditional-home .heritage-slide-community::before {
+    background-image:url("../images/banners/warrior-kings-queens.png");
+    background-position:center;
+    background-size:cover;
+}
+.traditional-home .heritage-slide-education::before {
+    background-image:url("../images/banners/kshatriya-education-empowering-futures.png");
+    background-position:center;
+    background-size:cover;
+}
+.traditional-home .heritage-slide-together::before {
+    background-image:url("../images/banners/royal-kshatriya-matrimony.png");
+    background-position:center;
+    background-size:cover;
+}
+
+/* Homepage hero image treatment. The first slide uses a six-panel heritage collage
+   from the project’s approved heritage portraits while keeping the copy readable. */
+.traditional-home .heritage-slide-community::before {
+    background-image:
+        linear-gradient(180deg, rgb(46 24 18 / 8%), rgb(46 24 18 / 24%)),
+        url("../images/heritage/maharana-pratap.jpg"),
+        url("../images/heritage/shivaji.jpg"),
+        url("../images/heritage/prithviraj-chauhan.jpg"),
+        url("../images/heritage/maharana-pratap.jpg"),
+        url("../images/heritage/shivaji.jpg"),
+        url("../images/heritage/prithviraj-chauhan.jpg");
+    background-repeat:no-repeat;
+    background-size:cover, 15.5% 78%, 15.5% 78%, 15.5% 78%, 15.5% 78%, 15.5% 78%, 15.5% 78%;
+    background-position:center, 2% center, 21% center, 40% center, 60% center, 79% center, 98% center;
+    background-color:#6b2a22;
+}
+
 /* Refined account-menu chevron */
 .site-header .navactions .account-menu .account-menu-chevron {
     display:grid;
@@ -3642,4 +3883,937 @@ a.footer-social-link:hover {
 }
 @media (prefers-reduced-motion: reduce) {
     .site-header .navactions .account-menu .account-menu-chevron { transition:none; }
+}
+
+/* Final first-slide override: show the supplied six-panel artwork, not the legacy collage. */
+.traditional-home .heritage-slide-community::before {
+    top:50%;
+    height:min(232px, 18.35vw);
+    transform:translateY(-50%);
+    background-image:url("../images/banners/warrior-kings-queens.png");
+    background-position:center;
+    background-size:cover;
+}
+@media (max-width:760px) {
+    .traditional-home .heritage-slide-community::before {
+        top:0;
+        height:min(258px, 42.67vw);
+        transform:none;
+        background-size:100% 100%;
+    }
+    .traditional-home .heritage-slide-community .heritage-slide-inner {
+        padding-top:calc(42.67vw + 16px);
+    }
+}
+
+/* Final carousel sizing overrides. */
+.traditional-home .heritage-slide-standard { min-height:620px; }
+.traditional-home .heritage-slide-standard::before,
+.traditional-home .heritage-slide-standard::after {
+    top:50%;
+    right:max(24px, calc((100% - 1200px) / 2));
+    width:min(58vw, 820px);
+    height:auto;
+    aspect-ratio:1800 / 768;
+    transform:translateY(-50%);
+    border-radius:22px;
+}
+.traditional-home .heritage-slide-standard::before {
+    border:1px solid #d5ad6c;
+    background-position:center;
+    background-size:cover;
+    box-shadow:0 24px 60px #4a211d2b, inset 0 0 0 7px #fffaf12e;
+}
+.traditional-home .heritage-slide-standard::after {
+    background:linear-gradient(180deg, rgb(40 20 16 / 3%), rgb(40 20 16 / 15%));
+}
+.traditional-home .heritage-slide-standard .heritage-slide-copy { max-width:480px; padding:18px 0 34px; }
+.traditional-home .heritage-slide-standard h1,
+.traditional-home .heritage-slide-standard h2 { max-width:480px; font-size:clamp(2.55rem, 4vw, 3.55rem); line-height:1.06; }
+@media (min-width:761px) {
+    .traditional-home .heritage-slide-standard {
+        align-items:flex-start;
+    }
+    .traditional-home .heritage-slide-standard .heritage-slide-inner {
+        align-items:flex-start;
+        padding-top:64px;
+    }
+    .traditional-home .heritage-slide-standard::before,
+    .traditional-home .heritage-slide-standard::after {
+        top:40px;
+        transform:none;
+    }
+}
+@media (max-width:760px) {
+    .traditional-home .heritage-slide-standard { min-height:760px; }
+    .traditional-home .heritage-slide-standard::before,
+    .traditional-home .heritage-slide-standard::after {
+        top:0;
+        right:0;
+        width:100%;
+        height:min(300px, 42.67vw);
+        aspect-ratio:auto;
+        transform:none;
+        border-radius:0 0 20px 20px;
+    }
+    .traditional-home .heritage-slide-standard::before { background-size:100% 100%; }
+    .traditional-home .heritage-slide-standard .heritage-slide-copy { max-width:100%; padding:calc(min(300px, 42.67vw) + 28px) 0 20px; }
+    .traditional-home .heritage-slide-standard h1,
+    .traditional-home .heritage-slide-standard h2 { font-size:clamp(2.15rem, 9vw, 3.1rem); }
+}
+.traditional-home .heritage-slider,
+.traditional-home .heritage-slides,
+.traditional-home .heritage-slide { min-height:620px; }
+.traditional-home .heritage-slide::before,
+.traditional-home .heritage-slide::after {
+    top:50%;
+    right:max(24px, calc((100% - 1200px) / 2));
+    width:min(50vw, 720px);
+    height:auto;
+    aspect-ratio:1800 / 768;
+    transform:translateY(-50%);
+    border-radius:22px;
+}
+.traditional-home .heritage-slide::before {
+    border:1px solid #d5ad6c;
+    background-position:center;
+    background-size:cover;
+    box-shadow:0 24px 60px #4a211d2b, inset 0 0 0 7px #fffaf12e;
+}
+.traditional-home .heritage-slide::after {
+    background:linear-gradient(180deg, rgb(40 20 16 / 3%), rgb(40 20 16 / 15%));
+}
+.traditional-home .heritage-slide-community::before { background-image:url("../images/banners/warrior-kings-queens.png"); }
+.traditional-home .heritage-slide-education::before { background-image:url("../images/banners/kshatriya-education-empowering-futures.png"); }
+.traditional-home .heritage-slide-together::before { background-image:url("../images/banners/royal-kshatriya-matrimony.png"); }
+.traditional-home .heritage-slide-copy { max-width:530px; padding:30px 0; }
+.traditional-home .heritage-slide h1,
+.traditional-home .heritage-slide h2 { max-width:520px; font-size:clamp(2.65rem, 4.5vw, 4rem); line-height:1.04; text-wrap:balance; }
+@media (max-width:760px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide { min-height:700px; }
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top:0;
+        right:0;
+        width:100%;
+        height:min(258px, 42.67vw);
+        aspect-ratio:auto;
+        transform:none;
+        border-radius:0 0 20px 20px;
+    }
+    .traditional-home .heritage-slide::before { background-size:100% 100%; }
+    .traditional-home .heritage-slide-copy { max-width:100%; padding:calc(min(258px, 42.67vw) + 28px) 0 20px; }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 { font-size:clamp(2.15rem, 9vw, 3.1rem); }
+}
+
+
+/* Homepage welcome section: use one wide heritage banner only. */
+.traditional-home .heritage-welcome-grid,
+.heritage-welcome .heritage-welcome-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
+}
+
+.traditional-home .heritage-welcome-gallery,
+.heritage-welcome .heritage-welcome-gallery {
+    display: block !important;
+    min-width: 0;
+    width: 100%;
+}
+
+.traditional-home .heritage-welcome-banner,
+.heritage-welcome .heritage-welcome-banner {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1800 / 768;
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid #d5ad6c;
+    border-radius: 14px;
+    background: #6b2a22;
+    box-shadow: 0 16px 38px rgb(74 33 29 / 14%);
+}
+
+.traditional-home .heritage-welcome-banner img,
+.heritage-welcome .heritage-welcome-banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.traditional-home .heritage-welcome-content,
+.heritage-welcome .heritage-welcome-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 145px;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .traditional-home .heritage-welcome-grid,
+    .heritage-welcome .heritage-welcome-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+        gap: 28px;
+    }
+    .traditional-home .heritage-welcome-content,
+    .heritage-welcome .heritage-welcome-content {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 760px) {
+    .traditional-home .heritage-welcome-grid,
+    .heritage-welcome .heritage-welcome-grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+    .traditional-home .heritage-welcome-banner,
+    .heritage-welcome .heritage-welcome-banner {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* ================================================================
+   Kshatriya Connect — homepage layout repair (V5)
+   Scoped to the homepage hero, welcome panel and mobile header only.
+   This deliberately overrides the conflicting legacy slider rules above.
+   ================================================================ */
+
+/* Desktop header: compact, balanced navigation. */
+@media (min-width: 761px) {
+    .site-header { height: 82px !important; }
+    .site-header .navwrap { min-height: 82px; gap: clamp(14px, 2vw, 28px); }
+    .site-header .brand { min-width: 190px; flex: 0 0 210px; }
+    .site-header .brandmark { width: 174px; height: auto; max-height: 58px; object-fit: contain; }
+    .site-header .mainnav { flex: 1 1 auto; justify-content: center; gap: clamp(12px, 1.45vw, 22px); }
+    .site-header .mainnav > a { white-space: nowrap; font-size: 11px; }
+    .site-header .navactions { flex: 0 0 auto; gap: 14px; }
+}
+
+/* Desktop hero: fixed two-column composition, image and copy share one baseline. */
+@media (min-width: 761px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide { min-height: 548px !important; height: 548px; }
+
+    .traditional-home .heritage-slide { align-items: stretch; }
+    .traditional-home .heritage-slide .heritage-slide-inner {
+        width: min(1200px, calc(100% - 64px));
+        min-height: 100%;
+        align-items: center;
+        padding: 36px 0 62px !important;
+    }
+    .traditional-home .heritage-slide .heritage-slide-copy {
+        width: 39%;
+        max-width: 455px !important;
+        padding: 0 !important;
+        margin: 0;
+    }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 {
+        max-width: 455px !important;
+        margin: 0 0 18px;
+        font-size: clamp(2.75rem, 4.1vw, 3.8rem) !important;
+        line-height: 1.04 !important;
+        letter-spacing: -.045em;
+    }
+    .traditional-home .heritage-slide-copy > p {
+        max-width: 430px;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .traditional-home .heritage-actions { gap: 12px; margin-top: 24px; }
+    .traditional-home .heritage-button { min-height: 46px; padding: 11px 20px; }
+    .traditional-home .heritage-slide-caption { margin-top: 20px; }
+
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top: 50% !important;
+        right: max(32px, calc((100% - 1200px) / 2)) !important;
+        left: auto !important;
+        width: min(56%, 730px) !important;
+        height: auto !important;
+        aspect-ratio: 1800 / 768;
+        transform: translateY(-50%) !important;
+        border-radius: 20px;
+    }
+    .traditional-home .heritage-slide::before {
+        background-position: center !important;
+        background-size: 100% 100% !important;
+        border: 1px solid #d5ad6c;
+        box-shadow: 0 20px 48px rgb(74 33 29 / 18%), inset 0 0 0 5px rgb(255 250 241 / 20%);
+    }
+    .traditional-home .heritage-slide::after {
+        background: linear-gradient(180deg, transparent 65%, rgb(40 20 16 / 10%));
+        pointer-events: none;
+    }
+    .traditional-home .heritage-slider-controls {
+        right: max(32px, calc((100% - 1200px) / 2));
+        bottom: 16px !important;
+        left: auto;
+        width: min(56%, 730px);
+        justify-content: center;
+        margin: 0;
+    }
+}
+
+/* Welcome panel: one complete banner, then copy and three compact metrics. */
+.traditional-home .heritage-welcome {
+    padding: 54px 0 58px !important;
+    overflow: hidden;
+}
+.traditional-home .heritage-welcome-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: clamp(26px, 3.2vw, 48px) !important;
+    width: min(1200px, calc(100% - 64px));
+    margin-inline: auto;
+}
+.traditional-home .heritage-welcome-gallery {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0 !important;
+}
+.traditional-home .heritage-welcome-banner {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1800 / 768 !important;
+    margin: 0 !important;
+    overflow: hidden;
+    border: 1px solid #d5ad6c;
+    border-radius: 16px;
+    background: #6b2a22;
+    box-shadow: 0 14px 34px rgb(74 33 29 / 15%);
+}
+.traditional-home .heritage-welcome-banner img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+.traditional-home .heritage-welcome-content {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 225px !important;
+    align-items: center !important;
+    gap: 22px !important;
+    width: 100%;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+.traditional-home .heritage-welcome-copy { min-width: 0; }
+.traditional-home .heritage-welcome-copy .heritage-section-label { margin-bottom: 12px; }
+.traditional-home .heritage-welcome-copy h2 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+}
+.traditional-home .heritage-welcome-copy > p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.75;
+}
+.traditional-home .heritage-welcome-stats {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0;
+    border-left: 1px solid #d6c5aa;
+}
+.traditional-home .heritage-welcome-stats > div {
+    padding: 12px 0 12px 18px;
+    border-bottom: 1px solid #e5dac9;
+}
+.traditional-home .heritage-welcome-stats b { font-size: 27px; line-height: 1.1; }
+.traditional-home .heritage-welcome-stats span { font-size: 11px; line-height: 1.4; }
+
+/* Tablet: retain a clear hierarchy without squeezing the metrics beside copy. */
+@media (min-width: 761px) and (max-width: 1100px) {
+    .traditional-home .heritage-slide .heritage-slide-inner { width: calc(100% - 48px); }
+    .traditional-home .heritage-slide .heritage-slide-copy { width: 40%; }
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after { right: 24px !important; width: 54% !important; }
+    .traditional-home .heritage-welcome-grid { width: calc(100% - 48px); grid-template-columns: 1fr 1fr !important; gap: 24px !important; }
+    .traditional-home .heritage-welcome-content { grid-template-columns: 1fr !important; gap: 16px !important; }
+    .traditional-home .heritage-welcome-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; border-left: 0; border-top: 1px solid #d6c5aa; }
+    .traditional-home .heritage-welcome-stats > div { padding: 12px 8px; border-right: 1px solid #e5dac9; border-bottom: 0; text-align: center; }
+}
+
+/* Mobile: real vertical flow. Copy, full banner, then controls — no overlapping layers. */
+@media (max-width: 760px) {
+    .site-header { height: 68px !important; }
+    .site-header .navwrap { min-height: 68px; gap: 10px; }
+    .site-header .brand { min-width: 0; flex: 0 1 auto; }
+    .site-header .brandmark { display: block; width: 142px !important; height: auto !important; max-height: 52px; object-fit: contain; }
+    .site-header .navtoggle { display: inline-flex !important; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; font-size: 23px; }
+    .site-header .navactions { display: none !important; }
+    .site-header .mainnav {
+        display: none;
+        position: absolute !important;
+        top: calc(100% + 1px) !important;
+        right: 0 !important;
+        left: 0 !important;
+        width: 100%;
+        max-height: calc(100vh - 90px);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 12px 20px 20px !important;
+        border: 1px solid #eadfce;
+        border-top: 2px solid #d7a64f;
+        background: #fffdf9;
+        box-shadow: 0 16px 28px rgb(45 23 17 / 14%);
+    }
+    body.nav-open .site-header .mainnav { display: flex !important; }
+    .site-header .mainnav > a { display: flex; min-height: 44px; align-items: center; width: 100%; padding: 10px 0; font-size: 13px; }
+    .site-header .mainnav .mobile-actions { display: flex; width: 100%; flex-direction: column; gap: 10px; padding-top: 14px; }
+
+    .traditional-home .heritage-slider { min-height: 0 !important; height: auto !important; padding: 0; }
+    .traditional-home .heritage-slides { position: relative; min-height: 0 !important; height: auto !important; }
+    .traditional-home .heritage-slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible;
+        padding: 0 0 0;
+        background: linear-gradient(180deg, #fffdf9, #fbf5ea);
+    }
+    .traditional-home .heritage-slide.is-active {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        flex-direction: column;
+        align-items: stretch;
+        padding-bottom: 0;
+    }
+    .traditional-home .heritage-slide .heritage-slide-inner {
+        display: block;
+        width: calc(100% - 36px);
+        min-height: 0;
+        padding: 30px 0 0 !important;
+        margin: 0 auto;
+    }
+    .traditional-home .heritage-slide .heritage-slide-copy {
+        width: 100%;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0;
+    }
+    .traditional-home .heritage-kicker { margin-bottom: 10px; font-size: 9px; letter-spacing: .13em; }
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 {
+        max-width: 100% !important;
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 8.5vw, 2.65rem) !important;
+        line-height: 1.04 !important;
+    }
+    .traditional-home .heritage-slide-copy > p { max-width: 100%; margin: 0; font-size: 12px; line-height: 1.65; }
+    .traditional-home .heritage-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .traditional-home .heritage-button { min-height: 38px; padding: 9px 13px; gap: 8px; font-size: 10px; }
+    .traditional-home .heritage-slide-caption { margin-top: 12px; font-size: 9px; }
+
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top: auto !important;
+        right: 18px !important;
+        bottom: 16px !important;
+        left: 18px !important;
+        width: auto !important;
+        height: clamp(145px, 42vw, 205px) !important;
+        aspect-ratio: 1800 / 768;
+        transform: none !important;
+        border-radius: 12px;
+    }
+    .traditional-home .heritage-slide::before {
+        background-position: center !important;
+        background-size: 100% 100% !important;
+        border: 1px solid #d5ad6c;
+        box-shadow: 0 10px 24px rgb(74 33 29 / 15%);
+    }
+    .traditional-home .heritage-slide::after { background: linear-gradient(180deg, transparent 70%, rgb(40 20 16 / 8%)); }
+    .traditional-home .heritage-slide-community::before { background-image: url("../images/banners/warrior-kings-queens.png") !important; }
+    .traditional-home .heritage-slide-education::before { background-image: url("../images/banners/kshatriya-education-empowering-futures.png") !important; }
+    .traditional-home .heritage-slide-together::before { background-image: url("../images/banners/royal-kshatriya-matrimony.png") !important; }
+    .traditional-home .heritage-slide.is-active { padding-bottom: calc(clamp(145px, 42vw, 205px) + 32px) !important; }
+
+    .traditional-home .heritage-slider-controls {
+        position: relative !important;
+        inset: auto !important;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0 0 16px;
+        gap: 9px;
+    }
+    .traditional-home .slider-arrow { width: 30px; height: 30px; }
+    .traditional-home .slider-pause { min-height: 28px; padding: 4px 8px; font-size: 9px; }
+
+    .traditional-home .heritage-welcome { padding: 30px 0 36px !important; }
+    .traditional-home .heritage-welcome-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-items: start !important;
+        justify-items: stretch !important;
+        gap: 22px !important;
+        width: calc(100% - 36px) !important;
+        margin: 0 auto;
+        text-align: left !important;
+    }
+    .traditional-home .heritage-welcome-gallery {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0;
+    }
+    .traditional-home .heritage-welcome-banner {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        aspect-ratio: 1800 / 768 !important;
+        margin: 0 !important;
+        border-radius: 12px;
+    }
+    .traditional-home .heritage-welcome-banner img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+    }
+    .traditional-home .heritage-welcome-content {
+        display: grid !important;
+        position: relative !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+        gap: 16px !important;
+        margin: 0;
+        text-align: left !important;
+    }
+    .traditional-home .heritage-welcome-copy { position: relative; width: 100%; }
+    .traditional-home .heritage-welcome-copy .heritage-section-label { margin-bottom: 9px; font-size: 9px; }
+    .traditional-home .heritage-welcome-copy h2 { margin: 0 0 11px; font-size: clamp(1.75rem, 7vw, 2.2rem); line-height: 1.08; }
+    .traditional-home .heritage-welcome-copy > p { max-width: 100%; margin: 0 0 12px; font-size: 12px; line-height: 1.7; }
+    .traditional-home .heritage-welcome-stats {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0;
+        width: 100%;
+        border: 1px solid #e5d6c2;
+        border-radius: 10px;
+        background: #fffdf9;
+        overflow: hidden;
+    }
+    .traditional-home .heritage-welcome-stats > div {
+        min-width: 0;
+        padding: 12px 6px !important;
+        border: 0 !important;
+        border-right: 1px solid #eadfce !important;
+        text-align: center;
+    }
+    .traditional-home .heritage-welcome-stats > div:last-child { border-right: 0 !important; }
+    .traditional-home .heritage-welcome-stats b { font-size: 21px; }
+    .traditional-home .heritage-welcome-stats span { font-size: 9px; line-height: 1.35; }
+}
+
+@media (max-width: 380px) {
+    .site-header .brandmark { width: 126px !important; }
+    .traditional-home .heritage-actions { flex-wrap: wrap; }
+    .traditional-home .heritage-button { font-size: 9px; }
+    .traditional-home .heritage-welcome-stats span { font-size: 8px; }
+}
+
+
+/* ================================================================
+   KSHATRIYA CONNECT — FINAL HOMEPAGE LAYOUT (V10)
+   Complete stylesheet: original site styles + homepage refinements.
+   Scope: header sizing, homepage hero, and welcome panel only.
+   ================================================================ */
+
+/* Keep the desktop header compact and prevent the hero from starting too low. */
+@media (min-width: 761px) {
+    .site-header {
+        height: 82px !important;
+    }
+    .site-header .navwrap {
+        min-height: 82px !important;
+    }
+
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides {
+        height: 500px !important;
+        min-height: 500px !important;
+    }
+
+    .traditional-home .heritage-slide {
+        height: 500px !important;
+        min-height: 500px !important;
+        align-items: stretch !important;
+    }
+
+    .traditional-home .heritage-slide .heritage-slide-inner {
+        display: flex !important;
+        width: min(1200px, calc(100% - 64px)) !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        align-items: center !important;
+        padding: 0 0 42px !important;
+        margin-inline: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .traditional-home .heritage-slide .heritage-slide-copy {
+        width: 39% !important;
+        max-width: 470px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .traditional-home .heritage-slide .heritage-kicker {
+        margin: 0 0 14px !important;
+    }
+
+    .traditional-home .heritage-slide h1,
+    .traditional-home .heritage-slide h2 {
+        max-width: 470px !important;
+        margin: 0 0 16px !important;
+        font-size: clamp(2.7rem, 4.1vw, 3.75rem) !important;
+        line-height: 1.04 !important;
+    }
+
+    .traditional-home .heritage-slide-copy > p {
+        max-width: 455px !important;
+        margin: 0 !important;
+        font-size: 15px !important;
+        line-height: 1.7 !important;
+    }
+
+    .traditional-home .heritage-actions {
+        gap: 12px !important;
+        margin-top: 22px !important;
+    }
+
+    .traditional-home .heritage-button {
+        min-height: 46px !important;
+        padding: 10px 19px !important;
+    }
+
+    .traditional-home .heritage-slide-caption {
+        margin-top: 16px !important;
+    }
+
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        top: 50% !important;
+        right: max(32px, calc((100% - 1200px) / 2)) !important;
+        left: auto !important;
+        width: min(55%, 730px) !important;
+        height: auto !important;
+        aspect-ratio: 1800 / 768 !important;
+        transform: translateY(-50%) !important;
+        border-radius: 18px !important;
+    }
+
+    .traditional-home .heritage-slide::before {
+        background-position: center !important;
+        background-size: 100% 100% !important;
+        border: 1px solid #d5ad6c !important;
+        box-shadow: 0 18px 42px rgb(74 33 29 / 16%), inset 0 0 0 5px rgb(255 250 241 / 18%) !important;
+    }
+
+    .traditional-home .heritage-slider-controls {
+        right: max(32px, calc((100% - 1200px) / 2)) !important;
+        bottom: 10px !important;
+        left: auto !important;
+        width: min(55%, 730px) !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+/* Welcome: one image on the left; all copy and the three metrics on the right.
+   Metrics intentionally sit UNDER the copy, never in a third side column. */
+.traditional-home .heritage-welcome {
+    position: relative;
+    padding: 48px 0 52px !important;
+    overflow: hidden;
+}
+
+.traditional-home .heritage-welcome-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr) !important;
+    align-items: center !important;
+    gap: clamp(28px, 3.5vw, 52px) !important;
+    width: min(1200px, calc(100% - 64px)) !important;
+    margin: 0 auto !important;
+}
+
+.traditional-home .heritage-welcome-gallery {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+}
+
+.traditional-home .heritage-welcome-banner {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1800 / 768 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid #d5ad6c !important;
+    border-radius: 16px !important;
+    background: #6b2a22 !important;
+    box-shadow: 0 16px 36px rgb(74 33 29 / 15%) !important;
+}
+
+.traditional-home .heritage-welcome-banner img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+.traditional-home .heritage-welcome-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 22px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+
+.traditional-home .heritage-welcome-copy {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.traditional-home .heritage-welcome-copy .heritage-section-label {
+    margin: 0 0 12px !important;
+}
+
+.traditional-home .heritage-welcome-copy h2 {
+    max-width: 100% !important;
+    margin: 0 0 14px !important;
+    font-size: clamp(2rem, 3.1vw, 2.8rem) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.04em !important;
+}
+
+.traditional-home .heritage-welcome-copy > p {
+    max-width: 100% !important;
+    margin: 0 0 16px !important;
+    font-size: 14px !important;
+    line-height: 1.75 !important;
+}
+
+.traditional-home .heritage-welcome-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    border-top: 1px solid #e5d6c2 !important;
+    border-left: 0 !important;
+    background: transparent !important;
+}
+
+.traditional-home .heritage-welcome-stats > div {
+    display: flex !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 14px 12px 8px !important;
+    border: 0 !important;
+    border-right: 1px solid #e5d6c2 !important;
+    text-align: center !important;
+}
+
+.traditional-home .heritage-welcome-stats > div:first-child {
+    padding-left: 4px !important;
+}
+
+.traditional-home .heritage-welcome-stats > div:last-child {
+    padding-right: 4px !important;
+    border-right: 0 !important;
+}
+
+.traditional-home .heritage-welcome-stats b {
+    display: block !important;
+    margin: 0 0 4px !important;
+    color: var(--heritage-maroon) !important;
+    font: 600 clamp(1.55rem, 2.2vw, 2rem) / 1.1 Lora, Georgia, serif !important;
+}
+
+.traditional-home .heritage-welcome-stats span {
+    display: block !important;
+    color: var(--heritage-muted) !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+}
+
+/* Tablet: preserve two columns while keeping metrics beneath the welcome copy. */
+@media (min-width: 761px) and (max-width: 1100px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides,
+    .traditional-home .heritage-slide {
+        height: 490px !important;
+        min-height: 490px !important;
+    }
+
+    .traditional-home .heritage-slide .heritage-slide-inner {
+        width: calc(100% - 48px) !important;
+    }
+
+    .traditional-home .heritage-slide .heritage-slide-copy {
+        width: 41% !important;
+    }
+
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        right: 24px !important;
+        width: 53% !important;
+    }
+
+    .traditional-home .heritage-welcome-grid {
+        width: calc(100% - 48px) !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 24px !important;
+    }
+
+    .traditional-home .heritage-welcome-copy h2 {
+        font-size: clamp(1.8rem, 3vw, 2.35rem) !important;
+    }
+
+    .traditional-home .heritage-welcome-stats > div {
+        padding-inline: 7px !important;
+    }
+
+    .traditional-home .heritage-welcome-stats span {
+        font-size: 10px !important;
+    }
+}
+
+/* Mobile: stack the single banner above the welcome copy and metrics. */
+@media (max-width: 760px) {
+    .traditional-home .heritage-slider,
+    .traditional-home .heritage-slides {
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .traditional-home .heritage-slide {
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .traditional-home .heritage-welcome {
+        padding: 30px 0 38px !important;
+    }
+
+    .traditional-home .heritage-welcome-grid {
+        width: calc(100% - 36px) !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 22px !important;
+    }
+
+    .traditional-home .heritage-welcome-banner {
+        aspect-ratio: 1800 / 768 !important;
+        border-radius: 12px !important;
+    }
+
+    .traditional-home .heritage-welcome-content {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+
+    .traditional-home .heritage-welcome-copy h2 {
+        font-size: clamp(1.8rem, 7vw, 2.3rem) !important;
+    }
+
+    .traditional-home .heritage-welcome-copy > p {
+        font-size: 13px !important;
+        line-height: 1.7 !important;
+    }
+
+    .traditional-home .heritage-welcome-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        border: 1px solid #e5d6c2 !important;
+        border-radius: 10px !important;
+        background: #fffdf9 !important;
+        overflow: hidden !important;
+    }
+
+    .traditional-home .heritage-welcome-stats > div {
+        padding: 11px 5px !important;
+        border-right: 1px solid #eadfce !important;
+        text-align: center !important;
+    }
+
+    .traditional-home .heritage-welcome-stats > div:last-child {
+        border-right: 0 !important;
+    }
+
+    .traditional-home .heritage-welcome-stats b {
+        font-size: 20px !important;
+    }
+
+    .traditional-home .heritage-welcome-stats span {
+        font-size: 9px !important;
+    }
+}
+
+/* ================================================================
+   FINAL BANNER HEIGHT REFINEMENT (V11)
+   Increase the desktop hero artwork upward while preserving its
+   lower edge and keeping the existing copy/control positioning.
+   Mobile layout remains unchanged.
+   ================================================================ */
+@media (min-width: 1101px) {
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        height: 340px !important;
+        aspect-ratio: auto !important;
+        /* Raise the top edge by about 28px; keep the lower edge steady. */
+        transform: translateY(calc(-50% - 14px)) !important;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+    .traditional-home .heritage-slide::before,
+    .traditional-home .heritage-slide::after {
+        height: 236px !important;
+        aspect-ratio: auto !important;
+        transform: translateY(calc(-50% - 10px)) !important;
+    }
 }

@@ -89,7 +89,9 @@ class AuthController extends Controller {
             'email'=>'required|email:rfc|max:255|unique:users,email',
             'occupation'=>'required|string|max:150',
             'education'=>'nullable|string|max:180',
-            'profile_photo'=>'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'profile_photo'=>'required|image|mimes:jpeg,png,webp|max:2048',
+            'government_id_type'=>'required|in:Aadhaar Card,PAN Card,Driving Licence',
+            'government_id_document'=>'required|file|mimes:jpeg,png,pdf|max:5120',
             'referred_by'=>'nullable|string|max:160',
             'residential_address'=>'required|string|max:500',
             'village_locality'=>'nullable|string|max:120',
@@ -114,13 +116,19 @@ class AuthController extends Controller {
         $location = $locations->resolve($data);
 
         $photoPath = null;
+        $governmentIdPath = null;
         try {
-            $user = DB::transaction(function () use ($request, $data, $location, &$photoPath) {
+            $user = DB::transaction(function () use ($request, $data, $location, &$photoPath, &$governmentIdPath) {
                 if ($request->hasFile('profile_photo')) {
                     $photoPath = $request->file('profile_photo')->storePublicly('member-photos', 'public');
                     if (!$photoPath) {
                         throw ValidationException::withMessages(['profile_photo'=>'The profile photograph could not be saved. Please try again.']);
                     }
+                }
+
+                $governmentIdPath = $request->file('government_id_document')->store('member-government-documents', 'local');
+                if (!$governmentIdPath) {
+                    throw ValidationException::withMessages(['government_id_document'=>'The government ID document could not be saved. Please try again.']);
                 }
 
                 $user = User::create([
@@ -144,6 +152,8 @@ class AuthController extends Controller {
                     'occupation'=>$data['occupation'],
                     'education'=>$data['education'] ?? null,
                     'profile_photo_path'=>$photoPath,
+                    'government_id_type'=>$data['government_id_type'],
+                    'government_id_path'=>$governmentIdPath,
                     'referred_by'=>$data['referred_by'] ?? null,
                     'residential_address'=>$data['residential_address'],
                     'village_locality'=>$data['village_locality'] ?? null,
@@ -193,6 +203,9 @@ class AuthController extends Controller {
         } catch (Throwable $exception) {
             if ($photoPath) {
                 Storage::disk('public')->delete($photoPath);
+            }
+            if ($governmentIdPath) {
+                Storage::disk('local')->delete($governmentIdPath);
             }
             throw $exception;
         }

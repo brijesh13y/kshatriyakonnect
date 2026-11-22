@@ -53,7 +53,7 @@
                     @forelse($memberships as $membership)
                         <tr>
                             @php($managedDistrict = $membership->district ?: $membership->user->profile?->district)
-                            <td>{{ $membership->user->name }}<small class="block">{{ $membership->user->email }}</small></td>
+                            <td>{{ $membership->user->name }}<small class="block">{{ $membership->user->email }}</small>@if($membership->user->profile?->government_id_path)<a class="text-link block" target="_blank" rel="noopener" href="{{ $tenantCommunity ? route('tenant.members.government-document', ['tenant' => $community->tenant_slug, 'user' => $membership->user]) : route('communities.members.government-document', [$community, $membership->user]) }}">View {{ $membership->user->profile->government_id_type ?? 'government ID' }}</a>@else<small class="block">Government ID missing</small>@endif</td>
                             <td><span class="status status-{{ $membership->status }}">{{ ucfirst($membership->status) }}</span>@if($membership->payment_status === 'pending')<small class="block">Payment pending</small>@elseif($membership->payment_status === 'paid')<small class="block">Payment received</small>@endif</td>
                             <td>{{ $membership->communityRole?->name ?? __('site.community.unknown_role') }}@if($managedDistrict)<small class="block">{{ $managedDistrict }}</small>@endif</td>
                             <td>

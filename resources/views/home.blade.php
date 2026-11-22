@@ -4,7 +4,7 @@
 <div class="traditional-home">
     <section class="heritage-slider" aria-label="{{ __('site.brand.name') }}">
         <div class="heritage-slides" data-slider aria-roledescription="carousel" aria-label="{{ __('site.home.carousel') }}">
-            <article class="heritage-slide heritage-slide-community is-active" data-slide aria-hidden="false">
+            <article class="heritage-slide heritage-slide-standard heritage-slide-community is-active" data-slide aria-hidden="false">
                 <div class="container heritage-slide-inner">
                     <div class="heritage-slide-copy">
                         <span class="heritage-kicker"><span aria-hidden="true">✦</span> {{ __('site.home.slide_1_kicker') }}</span>
@@ -19,7 +19,7 @@
                 </div>
             </article>
 
-            <article class="heritage-slide heritage-slide-education" data-slide aria-hidden="true" inert>
+            <article class="heritage-slide heritage-slide-standard heritage-slide-education" data-slide aria-hidden="true" inert>
                 <div class="container heritage-slide-inner">
                     <div class="heritage-slide-copy">
                         <span class="heritage-kicker"><span aria-hidden="true">✦</span> {{ __('site.home.slide_2_kicker') }}</span>
@@ -34,15 +34,15 @@
                 </div>
             </article>
 
-            <article class="heritage-slide heritage-slide-together" data-slide aria-hidden="true" inert>
+            <article class="heritage-slide heritage-slide-standard heritage-slide-together" data-slide aria-hidden="true" inert>
                 <div class="container heritage-slide-inner">
                     <div class="heritage-slide-copy">
                         <span class="heritage-kicker"><span aria-hidden="true">✦</span> {{ __('site.home.slide_3_kicker') }}</span>
                         <h2>{{ __('site.home.slide_3_title') }}<br><em>{{ __('site.home.slide_3_accent') }}</em></h2>
                         <p>{{ __('site.home.slide_3_description') }}</p>
                         <div class="heritage-actions">
-                            <a class="heritage-button heritage-button-gold" href="{{ route('directory', 'events') }}">{{ __('site.home.events') }} <span aria-hidden="true">→</span></a>
-                            <a class="heritage-button heritage-button-light" href="{{ route('directory', 'businesses') }}">{{ __('site.home.businesses') }}</a>
+                            <a class="heritage-button heritage-button-gold" href="{{ route('matrimony') }}">{{ __('site.home.slide_3_cta_primary') }} <span aria-hidden="true">→</span></a>
+                            <a class="heritage-button heritage-button-light" href="{{ route('communities.index') }}">{{ __('site.home.slide_3_cta_secondary') }}</a>
                         </div>
                         <span class="heritage-slide-caption">{{ __('site.home.slide_3_caption') }}</span>
                     </div>
@@ -65,17 +65,12 @@
     <section class="heritage-welcome">
         <div class="container heritage-welcome-grid">
             <div class="heritage-welcome-gallery">
-                <figure class="heritage-welcome-portrait heritage-welcome-portrait-primary">
-                    <img src="{{ asset('images/heritage/maharana-pratap.jpg') }}" alt="Maharana Pratap">
-                    <figcaption>Maharana Pratap</figcaption>
-                </figure>
-                <figure class="heritage-welcome-portrait heritage-welcome-portrait-shivaji">
-                    <img src="{{ asset('images/heritage/shivaji.jpg') }}" alt="Chhatrapati Shivaji Maharaj">
-                    <figcaption>Chhatrapati Shivaji Maharaj</figcaption>
-                </figure>
-                <figure class="heritage-welcome-portrait heritage-welcome-portrait-prithviraj">
-                    <img src="{{ asset('images/heritage/prithviraj-chauhan.jpg') }}" alt="Prithviraj Chauhan and Samyukta">
-                    <figcaption>Prithviraj Chauhan &amp; Samyukta</figcaption>
+                <figure class="heritage-welcome-banner">
+                    <img
+                        src="{{ asset('images/banners/warrior-kings-queens.png') }}"
+                        alt="Kshatriya heritage banner featuring six historic warrior figures"
+                        loading="lazy"
+                    >
                 </figure>
             </div>
             <div class="heritage-welcome-content">

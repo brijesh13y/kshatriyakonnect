@@ -45,6 +45,24 @@ class CommunityController extends Controller
         return $this->manage($this->resolvedTenant($request, $tenant));
     }
 
+    public function tenantGovernmentDocument(Request $request, string $tenant, User $user)
+    {
+        return $this->governmentDocument($request, $this->resolvedTenant($request, $tenant), $user);
+    }
+
+    public function governmentDocument(Request $request, Community $community, User $user)
+    {
+        $this->authorizeManager($request, $community);
+        $membership = $community->memberships()->where('user_id', $user->id)->firstOrFail();
+        $path = $membership->user->profile?->government_id_path;
+
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return response()->file(Storage::disk('local')->path($path), [
+            'Content-Disposition' => 'inline; filename="'.$user->id.'-government-id"',
+        ]);
+    }
+
     public function tenantEditSettings(Request $request, string $tenant)
     {
         return $this->editSettings($request, $this->resolvedTenant($request, $tenant));
@@ -340,6 +358,9 @@ class CommunityController extends Controller
                 'approved_by' => $data['status'] === 'active' ? $request->user()->id : null,
                 'approved_at' => $data['status'] === 'active' ? now() : null,
             ]);
+            if ($data['status'] === 'active') {
+                $membership->user()->update(['status' => 'active']);
+            }
             $certificateService->synchronize($membership, $request->user());
         });
 

@@ -8,7 +8,7 @@
 <section class="page-hero compact member-dashboard-hero"><div class="container member-dashboard-hero-inner"><div><span class="eyebrow eyebrow-light">{{ __('site.member.portal') }}</span><h1>{{ __('site.member.hello') }}, {{ auth()->user()->name }}.</h1><p>{{ __('site.member.dashboard_description') }}</p></div><div class="member-dashboard-seal" aria-hidden="true">✦</div></div></section>
 <section class="section member-dashboard-section"><div class="container">
     <div class="member-stat-grid">
-        <div class="member-stat-card"><span class="member-stat-icon">✦</span><small>Account status</small><strong>{{ ucfirst(auth()->user()->status) }}</strong><em>Keep your profile current</em></div>
+        <div class="member-stat-card"><span class="member-stat-icon">✦</span><small>Account status</small><strong>{{ $activeMemberships > 0 ? 'Active' : ucfirst(auth()->user()->status) }}</strong><em>{{ $activeMemberships > 0 ? 'Community membership approved' : 'Keep your profile current' }}</em></div>
         <div class="member-stat-card"><span class="member-stat-icon">♧</span><small>Communities</small><strong>{{ $memberships->count() }}</strong><em>{{ $activeMemberships }} active · {{ $pendingMemberships }} pending</em></div>
         <div class="member-stat-card"><span class="member-stat-icon">▣</span><small>Certificates</small><strong>{{ $documents->count() }}</strong><em>Official community documents</em></div>
     </div>

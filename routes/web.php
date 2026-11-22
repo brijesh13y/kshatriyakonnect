@@ -28,6 +28,7 @@ Route::get('/communities/{community}/manage',[CommunityController::class,'manage
 Route::get('/communities/{community}/settings',[CommunityController::class,'editSettings'])->middleware('auth')->name('communities.settings.edit');
 Route::put('/communities/{community}/settings',[CommunityController::class,'updateSettings'])->middleware(['auth','throttle:10,1'])->name('communities.settings.update');
 Route::patch('/communities/{community}/members/{user}',[CommunityController::class,'updateMembership'])->middleware(['auth','throttle:20,1'])->name('communities.members.update');
+Route::get('/communities/{community}/members/{user}/government-document',[CommunityController::class,'governmentDocument'])->middleware('auth')->name('communities.members.government-document');
 Route::middleware('auth')->prefix('/communities/{community}/content')->name('communities.content.')->group(function () {
     Route::get('/',[CommunityContentController::class,'index'])->name('index');
     Route::get('/create',[CommunityContentController::class,'create'])->name('create');
@@ -87,6 +88,7 @@ Route::prefix('{tenant}')
         Route::get('/settings',[CommunityController::class,'tenantEditSettings'])->middleware('auth')->name('settings.edit');
         Route::put('/settings',[CommunityController::class,'tenantUpdateSettings'])->middleware(['auth','throttle:10,1'])->name('settings.update');
         Route::patch('/members/{user}',[CommunityController::class,'tenantUpdateMembership'])->middleware(['auth','throttle:20,1'])->name('members.update');
+        Route::get('/members/{user}/government-document',[CommunityController::class,'tenantGovernmentDocument'])->middleware('auth')->name('members.government-document');
         Route::middleware('auth')->prefix('/content')->name('content.')->group(function () {
             Route::get('/',[CommunityContentController::class,'tenantIndex'])->name('index');
             Route::get('/create',[CommunityContentController::class,'tenantCreate'])->name('create');

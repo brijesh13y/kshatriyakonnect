@@ -30,6 +30,8 @@
                 </div>
                 <div class="registration-fields">
                     @include('partials.rajvansh-fields', ['required' => true, 'selectedClanId' => old('rajvansh_clan_id'), 'selectedRajvansh' => $selectedRajvansh])
+                    <label>Government ID Type <small>Required · Aadhaar, PAN or Driving Licence</small><select name="government_id_type" required><option value="">Select document type</option>@foreach(['Aadhaar Card','PAN Card','Driving Licence'] as $documentType)<option value="{{ $documentType }}" @selected(old('government_id_type') === $documentType)>{{ $documentType }}</option>@endforeach</select></label>
+                    <label>Government ID Document <small>Required · JPG, PNG or PDF (max 5 MB)</small><input type="file" name="government_id_document" accept="image/jpeg,image/png,application/pdf" required></label>
                     <label>Full Name <small>पूरा नाम</small><input name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120" required></label>
                     <label>Father's Name <small>पिता का नाम</small><input name="father_name" value="{{ old('father_name') }}" maxlength="160" required></label>
                     <label>Mother's Name <small>माता का नाम</small><input name="mother_name" value="{{ old('mother_name') }}" maxlength="160"></label>
@@ -143,6 +145,9 @@
                 document.addEventListener('DOMContentLoaded', function () {
                     const form = document.querySelector('.registration-form');
                     if (!form) return;
+                    const profilePhoto = form.querySelector('input[name="profile_photo"]');
+                    if (profilePhoto) profilePhoto.required = true;
+                    form.querySelector('option[value="patron"]')?.remove();
                     form.addEventListener('submit', function (event) {
                         form.querySelectorAll('.client-field-error').forEach((error) => error.remove());
                         form.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute('aria-invalid'));
