@@ -88,7 +88,7 @@ class Community extends Model
             return asset('storage/'.$this->logo_path);
         }
 
-        return asset('images/kshatriya-community-logo.webp');
+        return asset('images/kshatriya-connect-warrior-emblem.png');
     }
 
     public function submitter(): BelongsTo

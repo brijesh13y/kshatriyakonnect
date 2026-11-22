@@ -3201,6 +3201,19 @@ a.footer-social-link:hover {
 .community-module-grid-organized .community-module-actions { margin-top:auto; padding-top:16px; border-top:1px solid #eee3d5; }
 .admin-section-label-members { margin-top:42px; }
 .community-admin-page .table-wrap { border:1px solid #e5d6c2; border-radius:16px; box-shadow:0 10px 24px #5b302010; }
+.community-admin-page .table-wrap table { min-width:1040px; }
+.community-admin-page .table-wrap th { white-space:nowrap; }
+.community-admin-page .table-wrap td { vertical-align:middle; }
+.community-admin-page .table-wrap td:first-child { min-width:190px; }
+.community-admin-page .table-wrap td:nth-child(2) { min-width:145px; }
+.community-admin-page .table-wrap td:nth-child(3) { min-width:145px; }
+.community-admin-page .table-wrap td:last-child { min-width:505px; }
+.community-admin-page .table-wrap .inline-form { display:grid; grid-template-columns:126px 136px minmax(145px,1fr) 72px; align-items:center; gap:8px; width:100%; }
+.community-admin-page .table-wrap .inline-form select { min-width:0; width:100%; min-height:37px; padding:8px 10px; }
+.community-admin-page .table-wrap .inline-form .btn { width:72px; min-height:37px; padding:9px 10px; }
+.government-id-link { display:inline-block; margin-top:3px; color:#a14b2d; font-weight:700; }
+.government-id-link:hover { color:#702d26; }
+.government-id-missing { color:#a08372; }
 .content-admin-heading {
     display:flex;
     justify-content:space-between;

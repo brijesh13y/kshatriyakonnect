@@ -161,22 +161,28 @@ class CommunityRoleCertificateService
 
     private function communityLogoDataUri(?string $logoPath): ?string
     {
-        if (!$logoPath) {
-            return null;
-        }
-
         $disk = Storage::disk('public');
-        if (!$disk->exists($logoPath)) {
-            throw ValidationException::withMessages([
-                'certificate' => 'The community logo file is missing. Restore or replace it before issuing certificates.',
-            ]);
-        }
+        if ($logoPath && $disk->exists($logoPath)) {
+            $mimeType = $disk->mimeType($logoPath);
+            if (!in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                throw ValidationException::withMessages([
+                    'certificate' => 'The community logo must be a JPEG, PNG, or WebP image to issue a certificate.',
+                ]);
+            }
 
-        $mimeType = $disk->mimeType($logoPath);
-        if (!in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-            throw ValidationException::withMessages([
-                'certificate' => 'The community logo must be a JPEG, PNG, or WebP image to issue a certificate.',
-            ]);
+            $logoContents = $disk->get($logoPath);
+        } else {
+            // Keep certificate issuance available when an older community record
+            // points to a logo that was removed from public storage.
+            $fallbackPath = public_path('images/kshatriya-connect-warrior-emblem.png');
+            if (!File::exists($fallbackPath)) {
+                throw ValidationException::withMessages([
+                    'certificate' => 'The community logo and the main Kshatriya Konnect logo are both missing.',
+                ]);
+            }
+
+            $mimeType = File::mimeType($fallbackPath) ?: 'image/png';
+            $logoContents = File::get($fallbackPath);
         }
 
         if (!extension_loaded('gd')) {
@@ -185,7 +191,7 @@ class CommunityRoleCertificateService
             ]);
         }
 
-        return 'data:'.$mimeType.';base64,'.base64_encode($disk->get($logoPath));
+        return 'data:'.$mimeType.';base64,'.base64_encode($logoContents);
     }
 
     private function hindiTitleDataUri(): string
