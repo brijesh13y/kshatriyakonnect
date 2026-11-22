@@ -88,6 +88,10 @@ class Community extends Model
             return asset('storage/'.$this->logo_path);
         }
 
+        if ($this->slug === 'kshatriya-mahasabha-lhmyzx') {
+            return asset('images/kshatriya-mahasabha-logo.jpg');
+        }
+
         return asset('images/kshatriya-connect-warrior-emblem.png');
     }
 

@@ -22,7 +22,7 @@ class CommunityRoleCertificateService
 {
     // Increment whenever the visual certificate template changes so issued
     // certificates are regenerated with the latest approved design.
-    private const TEMPLATE_VERSION = 10;
+    private const TEMPLATE_VERSION = 11;
 
     public function synchronize(CommunityMembership $membership, User $actor): ?DocumentRecord
     {
@@ -106,7 +106,7 @@ class CommunityRoleCertificateService
                     'qrDataUri' => $qrDataUri,
                     'hindiTitleDataUri' => $this->hindiTitleDataUri(),
                     'watermarkDataUri' => $this->watermarkDataUri(),
-                    'logoDataUri' => $this->communityLogoDataUri($community->logo_path),
+                    'logoDataUri' => $this->communityLogoDataUri($community->logo_path, $community->slug),
                 ])->setPaper('a4', 'portrait')->output();
 
                 $storedKey = 'community-certificates/'.$documentId.'.pdf';
@@ -159,7 +159,7 @@ class CommunityRoleCertificateService
         }
     }
 
-    private function communityLogoDataUri(?string $logoPath): ?string
+    private function communityLogoDataUri(?string $logoPath, ?string $communitySlug = null): ?string
     {
         $disk = Storage::disk('public');
         if ($logoPath && $disk->exists($logoPath)) {
@@ -174,7 +174,9 @@ class CommunityRoleCertificateService
         } else {
             // Keep certificate issuance available when an older community record
             // points to a logo that was removed from public storage.
-            $fallbackPath = public_path('images/kshatriya-connect-warrior-emblem.png');
+            $fallbackPath = $communitySlug === 'kshatriya-mahasabha-lhmyzx'
+                ? public_path('images/kshatriya-mahasabha-logo.jpg')
+                : public_path('images/kshatriya-connect-warrior-emblem.png');
             if (!File::exists($fallbackPath)) {
                 throw ValidationException::withMessages([
                     'certificate' => 'The community logo and the main Kshatriya Konnect logo are both missing.',
