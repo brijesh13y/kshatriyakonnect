@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Community;
+use App\Models\CommunityApplicationPayment;
 use App\Models\CommunityMembership;
 use App\Models\CommunityRole;
+use App\Models\CommunityProfileSetting;
 use App\Models\ContentItem;
+use App\Models\DocumentRecord;
 use App\Models\User;
 use App\Services\CommunityRoleCertificateService;
 use App\Support\RichTextSanitizer;
@@ -101,6 +104,11 @@ class CommunityController extends Controller
 
     public function show(Request $request, Community $community)
     {
+        // Always render the latest administrator changes, including the related
+        // landing/profile settings, instead of relying on the route-bound model's
+        // already-loaded relationship state.
+        $community = $community->fresh(['profileSettings']);
+        abort_unless($community, 404);
         abort_unless($community->status === 'approved', 404);
         $community->loadCount('activeMemberships');
         $hasHierarchy = Schema::hasColumn('content_items', 'parent_id');
@@ -109,12 +117,12 @@ class CommunityController extends Controller
             ->whereIn('module', ContentItem::COMMUNITY_PROFILE_MODULES);
         if ($hasHierarchy) {
             $profileItemsQuery
-                ->with('parent:id,title')
+                ->with('parent:id,title,translations')
                 ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END');
         }
         $profileItems = $profileItemsQuery
-            ->orderBy('title')
             ->get()
+            ->sortBy(fn (ContentItem $item) => $item->localizedTitle())
             ->groupBy('module');
         $websiteItemsByModule = $community->contentItems()
             ->published()
@@ -130,7 +138,12 @@ class CommunityController extends Controller
             ? $community->memberships()->where('user_id', $request->user()->id)->first()
             : null;
 
-        return view('communities.show', compact('community', 'hasHierarchy', 'membership', 'profileItems', 'websiteItems'));
+        $profileSettings = $community->profileSettings;
+        if (!$profileSettings) {
+            $profileSettings = new CommunityProfileSetting(CommunityProfileSetting::defaults());
+        }
+
+        return view('communities.show', compact('community', 'hasHierarchy', 'membership', 'profileItems', 'websiteItems', 'profileSettings'));
     }
 
     public function page(Community $community, string $slug)
@@ -162,11 +175,11 @@ class CommunityController extends Controller
         return view('communities.apply');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, RichTextSanitizer $richTextSanitizer)
     {
         $data = $request->validate([
             'name' => 'required|string|max:160',
-            'description' => 'required|string|max:5000',
+            'description' => 'required|string|max:10000',
             'applicant_name' => 'required|string|max:160',
             'applicant_email' => 'required|email:rfc|max:255',
             'applicant_phone' => 'required|string|max:20',
@@ -177,9 +190,11 @@ class CommunityController extends Controller
             'headquarters' => 'nullable|string|max:180',
         ]);
 
+        $data['description'] = $richTextSanitizer->sanitize($data['description']);
         $logoPath = null;
+        $community = null;
         try {
-            DB::transaction(function () use ($request, $data, &$logoPath) {
+            DB::transaction(function () use ($request, $data, &$logoPath, &$community) {
                 if ($request->hasFile('logo')) {
                     $logoPath = $request->file('logo')->storePublicly('community-logos', 'public');
                     if (!$logoPath) {
@@ -189,7 +204,7 @@ class CommunityController extends Controller
                     }
                 }
 
-                Community::create([
+                $community = Community::create([
                     'submitted_by' => $request->user()?->id,
                     'applicant_name' => $data['applicant_name'],
                     'applicant_email' => $data['applicant_email'],
@@ -204,6 +219,16 @@ class CommunityController extends Controller
                     'headquarters' => $data['headquarters'] ?? null,
                     'status' => 'pending',
                 ]);
+
+                CommunityApplicationPayment::create([
+                    'community_id' => $community->id,
+                    'amount' => (float) config('community.onboarding_fee', 1000),
+                    'currency' => 'INR',
+                    'gateway' => 'test',
+                    'status' => 'pending',
+                    'payment_token' => Str::random(64),
+                    'gateway_order_id' => 'COMM-'.Str::upper(Str::random(16)),
+                ]);
             });
         } catch (Throwable $exception) {
             if ($logoPath) {
@@ -212,8 +237,9 @@ class CommunityController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('communities.index')
-            ->with('success', __('site.feedback.application_received'));
+        $payment = $community->applicationPayments()->latest()->firstOrFail();
+
+        return redirect()->route('communities.application-payment.show', ['token' => $payment->payment_token]);
     }
 
     public function join(Request $request, Community $community)
@@ -264,22 +290,151 @@ class CommunityController extends Controller
     {
         $this->authorizeManager($request, $community);
 
-        return view('communities.settings', compact('community'));
+        $profileSettings = $community->profileSettings;
+        if (!$profileSettings) {
+            $profileSettings = new CommunityProfileSetting(CommunityProfileSetting::defaults());
+        }
+
+        return view('communities.settings', compact('community', 'profileSettings'));
     }
 
     public function updateSettings(Request $request, Community $community, RichTextSanitizer $richTextSanitizer)
     {
         $this->authorizeManager($request, $community);
+        $isHindi = app()->getLocale() === 'hi';
+        $englishText = fn (string $type, int $max) => $isHindi ? "sometimes|nullable|{$type}|max:{$max}" : "sometimes|required|{$type}|max:{$max}";
+        // Hindi translations are optional per section; an empty Hindi value
+        // falls back to the English content until it is translated.
+        $hindiText = fn (string $type, int $max) => "sometimes|nullable|{$type}|max:{$max}";
         $data = $request->validate([
-            'name' => 'required|string|max:160',
-            'description' => 'required|string|max:5000',
+            'name' => $isHindi ? 'nullable|string|max:160' : 'required|string|max:160',
+            'description' => $isHindi ? 'nullable|string|max:5000' : 'required|string|max:5000',
+            'name_hi' => $isHindi ? 'required|string|max:160' : 'nullable|string|max:160',
+            'description_hi' => $isHindi ? 'required|string|max:5000' : 'nullable|string|max:5000',
             'email' => 'nullable|email:rfc|max:255',
             'phone' => 'nullable|string|max:20',
             'website' => 'nullable|url|max:255',
             'headquarters' => 'nullable|string|max:180',
             'logo' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'hero_kicker' => $englishText('string', 180),
+            'hero_kicker_hi' => $hindiText('string', 180),
+            'hero_heading' => $englishText('string', 255),
+            'hero_heading_hi' => $hindiText('string', 255),
+            'hero_body' => 'sometimes|nullable|string|max:10000',
+            'hero_body_hi' => 'sometimes|nullable|string|max:10000',
+            'purpose_kicker' => $englishText('string', 180),
+            'purpose_kicker_hi' => $hindiText('string', 180),
+            'purpose_heading' => $englishText('string', 255),
+            'purpose_heading_hi' => $hindiText('string', 255),
+            'purpose_body' => 'sometimes|nullable|string|max:10000',
+            'purpose_body_hi' => 'sometimes|nullable|string|max:10000',
+            'purpose_enabled' => 'nullable|boolean',
+            'vision_heading' => $englishText('string', 180),
+            'vision_heading_hi' => $hindiText('string', 180),
+            'vision_body' => $englishText('string', 20000),
+            'vision_body_hi' => $hindiText('string', 20000),
+            'vision_enabled' => 'nullable|boolean',
+            'mission_heading' => $englishText('string', 180),
+            'mission_heading_hi' => $hindiText('string', 180),
+            'mission_body' => $englishText('string', 20000),
+            'mission_body_hi' => $hindiText('string', 20000),
+            'mission_enabled' => 'nullable|boolean',
+            'leadership_name' => 'sometimes|required|string|max:180',
+            'leadership_designation' => 'sometimes|required|string|max:180',
+            'leadership_title_en' => $englishText('string', 180),
+            'leadership_title_hi' => $hindiText('string', 180),
+            'leadership_contacts' => 'sometimes|required|array|min:1|max:5',
+            'leadership_contacts.*' => 'sometimes|required|string|max:30',
+            'leadership_enabled' => 'nullable|boolean',
+            'cta_heading' => $englishText('string', 180),
+            'cta_heading_hi' => $hindiText('string', 180),
+            'cta_description' => $englishText('string', 500),
+            'cta_description_hi' => $hindiText('string', 500),
+            'cta_button_text' => $englishText('string', 120),
+            'cta_button_text_hi' => $hindiText('string', 120),
+            'cta_url' => 'sometimes|nullable|url|max:500',
+            'cta_enabled' => 'nullable|boolean',
         ]);
-        $data['description'] = $richTextSanitizer->sanitize($data['description']);
+        if (array_key_exists('description', $data)) {
+            $data['description'] = $richTextSanitizer->sanitize($data['description']);
+        }
+        if (array_key_exists('description_hi', $data)) {
+            $data['description_hi'] = $richTextSanitizer->sanitize($data['description_hi'] ?? '');
+        }
+        $communityTranslations = $community->translations ?? [];
+        $existingCommunityHindi = $communityTranslations['hi'] ?? [];
+        $communityTranslations['hi'] = array_filter([
+            'name' => $data['name_hi'] ?? ($existingCommunityHindi['name'] ?? null),
+            'description' => $data['description_hi'] ?? ($existingCommunityHindi['description'] ?? null),
+        ], fn ($value) => filled($value));
+        $data['translations'] = $communityTranslations;
+        unset($data['name_hi'], $data['description_hi']);
+
+        $currentProfile = array_merge(
+            CommunityProfileSetting::defaults(),
+            $community->profileSettings?->toArray() ?? [],
+        );
+        $profileFormSubmitted = $request->hasAny(['hero_kicker', 'hero_kicker_hi', 'purpose_heading', 'purpose_heading_hi', 'vision_heading', 'vision_heading_hi', 'mission_heading', 'mission_heading_hi', 'leadership_name', 'leadership_title_en', 'leadership_title_hi', 'cta_heading', 'cta_heading_hi']);
+        $profileData = [
+            'hero_kicker' => $data['hero_kicker'] ?? $currentProfile['hero_kicker'],
+            'hero_kicker_hi' => $data['hero_kicker_hi'] ?? ($currentProfile['hero_kicker_hi'] ?? null),
+            'hero_heading' => $data['hero_heading'] ?? $currentProfile['hero_heading'],
+            'hero_heading_hi' => $data['hero_heading_hi'] ?? ($currentProfile['hero_heading_hi'] ?? null),
+            'hero_body' => array_key_exists('hero_body', $data) ? $richTextSanitizer->sanitize($data['hero_body'] ?? '') : $currentProfile['hero_body'],
+            'hero_body_hi' => array_key_exists('hero_body_hi', $data) ? $richTextSanitizer->sanitize($data['hero_body_hi'] ?? '') : ($currentProfile['hero_body_hi'] ?? null),
+            'purpose_kicker' => $data['purpose_kicker'] ?? $currentProfile['purpose_kicker'],
+            'purpose_kicker_hi' => $data['purpose_kicker_hi'] ?? ($currentProfile['purpose_kicker_hi'] ?? null),
+            'purpose_heading' => $data['purpose_heading'] ?? $currentProfile['purpose_heading'],
+            'purpose_heading_hi' => $data['purpose_heading_hi'] ?? ($currentProfile['purpose_heading_hi'] ?? null),
+            'purpose_body' => array_key_exists('purpose_body', $data) ? $richTextSanitizer->sanitize($data['purpose_body'] ?? '') : $currentProfile['purpose_body'],
+            'purpose_body_hi' => array_key_exists('purpose_body_hi', $data) ? $richTextSanitizer->sanitize($data['purpose_body_hi'] ?? '') : ($currentProfile['purpose_body_hi'] ?? null),
+            'purpose_enabled' => $profileFormSubmitted ? $request->boolean('purpose_enabled') : $currentProfile['purpose_enabled'],
+            'vision_heading' => $data['vision_heading'] ?? $currentProfile['vision_heading'],
+            'vision_heading_hi' => $data['vision_heading_hi'] ?? ($currentProfile['vision_heading_hi'] ?? null),
+            'vision_body' => $richTextSanitizer->sanitize($data['vision_body'] ?? $currentProfile['vision_body']),
+            'vision_body_hi' => array_key_exists('vision_body_hi', $data) ? $richTextSanitizer->sanitize($data['vision_body_hi'] ?? '') : ($currentProfile['vision_body_hi'] ?? null),
+            'vision_enabled' => $profileFormSubmitted ? $request->boolean('vision_enabled') : $currentProfile['vision_enabled'],
+            'mission_heading' => $data['mission_heading'] ?? $currentProfile['mission_heading'],
+            'mission_heading_hi' => $data['mission_heading_hi'] ?? ($currentProfile['mission_heading_hi'] ?? null),
+            'mission_body' => $richTextSanitizer->sanitize($data['mission_body'] ?? $currentProfile['mission_body']),
+            'mission_body_hi' => array_key_exists('mission_body_hi', $data) ? $richTextSanitizer->sanitize($data['mission_body_hi'] ?? '') : ($currentProfile['mission_body_hi'] ?? null),
+            'mission_enabled' => $profileFormSubmitted ? $request->boolean('mission_enabled') : $currentProfile['mission_enabled'],
+            'leadership_name' => $data['leadership_name'] ?? $currentProfile['leadership_name'],
+            'leadership_designation' => $data['leadership_designation'] ?? $currentProfile['leadership_designation'],
+            'leadership_title_en' => $data['leadership_title_en'] ?? $currentProfile['leadership_title_en'],
+            'leadership_title_hi' => $data['leadership_title_hi'] ?? $currentProfile['leadership_title_hi'],
+            'leadership_contacts' => array_values(array_filter(array_map('trim', $data['leadership_contacts'] ?? $currentProfile['leadership_contacts']))),
+            'leadership_enabled' => $profileFormSubmitted ? $request->boolean('leadership_enabled') : $currentProfile['leadership_enabled'],
+            'cta_heading' => $data['cta_heading'] ?? $currentProfile['cta_heading'],
+            'cta_heading_hi' => $data['cta_heading_hi'] ?? ($currentProfile['cta_heading_hi'] ?? null),
+            'cta_description' => $data['cta_description'] ?? $currentProfile['cta_description'],
+            'cta_description_hi' => $data['cta_description_hi'] ?? ($currentProfile['cta_description_hi'] ?? null),
+            'cta_button_text' => $data['cta_button_text'] ?? $currentProfile['cta_button_text'],
+            'cta_button_text_hi' => $data['cta_button_text_hi'] ?? ($currentProfile['cta_button_text_hi'] ?? null),
+            'cta_url' => array_key_exists('cta_url', $data) ? $data['cta_url'] : $currentProfile['cta_url'],
+            'cta_enabled' => $profileFormSubmitted ? $request->boolean('cta_enabled') : $currentProfile['cta_enabled'],
+        ];
+        $profileTranslations = $currentProfile['translations'] ?? [];
+        $existingProfileHindi = $profileTranslations['hi'] ?? [];
+        $profileTranslations['hi'] = array_filter([
+            'hero_kicker' => $data['hero_kicker_hi'] ?? ($existingProfileHindi['hero_kicker'] ?? null),
+            'hero_heading' => $data['hero_heading_hi'] ?? ($existingProfileHindi['hero_heading'] ?? null),
+            'hero_body' => array_key_exists('hero_body_hi', $data) ? $richTextSanitizer->sanitize($data['hero_body_hi'] ?? '') : ($existingProfileHindi['hero_body'] ?? null),
+            'purpose_kicker' => $data['purpose_kicker_hi'] ?? ($existingProfileHindi['purpose_kicker'] ?? null),
+            'purpose_heading' => $data['purpose_heading_hi'] ?? ($existingProfileHindi['purpose_heading'] ?? null),
+            'purpose_body' => array_key_exists('purpose_body_hi', $data) ? $richTextSanitizer->sanitize($data['purpose_body_hi'] ?? '') : ($existingProfileHindi['purpose_body'] ?? null),
+            'vision_heading' => $data['vision_heading_hi'] ?? ($existingProfileHindi['vision_heading'] ?? null),
+            'vision_body' => array_key_exists('vision_body_hi', $data) ? $richTextSanitizer->sanitize($data['vision_body_hi'] ?? '') : ($existingProfileHindi['vision_body'] ?? null),
+            'mission_heading' => $data['mission_heading_hi'] ?? ($existingProfileHindi['mission_heading'] ?? null),
+            'mission_body' => array_key_exists('mission_body_hi', $data) ? $richTextSanitizer->sanitize($data['mission_body_hi'] ?? '') : ($existingProfileHindi['mission_body'] ?? null),
+            'cta_heading' => $data['cta_heading_hi'] ?? ($existingProfileHindi['cta_heading'] ?? null),
+            'cta_description' => $data['cta_description_hi'] ?? ($existingProfileHindi['cta_description'] ?? null),
+            'cta_button_text' => $data['cta_button_text_hi'] ?? ($existingProfileHindi['cta_button_text'] ?? null),
+        ], fn ($value) => filled($value));
+        $profileData['translations'] = $profileTranslations;
+        foreach (['hero_kicker_hi', 'hero_heading_hi', 'hero_body_hi', 'purpose_kicker_hi', 'purpose_heading_hi', 'purpose_body_hi', 'vision_heading_hi', 'vision_body_hi', 'mission_heading_hi', 'mission_body_hi', 'cta_heading_hi', 'cta_description_hi', 'cta_button_text_hi'] as $translationField) {
+            unset($profileData[$translationField]);
+        }
 
         $newLogoPath = null;
         if ($request->hasFile('logo')) {
@@ -298,6 +453,7 @@ class CommunityController extends Controller
                 ...$data,
                 'logo_path' => $newLogoPath ?? $oldLogoPath,
             ]);
+            $community->profileSettings()->updateOrCreate([], $profileData);
         } catch (Throwable $exception) {
             if ($newLogoPath) {
                 Storage::disk('public')->delete($newLogoPath);
@@ -374,7 +530,7 @@ class CommunityController extends Controller
             'status' => ['nullable', Rule::in(['pending', 'approved', 'rejected'])],
         ]);
         $communities = Community::query()
-            ->with(['submitter', 'reviewer', 'managerMembership.user'])
+            ->with(['submitter', 'reviewer', 'verificationConfirmer', 'managerMembership.user'])
             ->withCount('memberships')
             ->when($filters['q'] ?? null, function ($query, $term) {
                 $query->where(function ($search) use ($term) {
@@ -385,10 +541,15 @@ class CommunityController extends Controller
             })
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()
-            ->paginate(20);
+            ->paginate(10)
+            ->withQueryString();
         $activeUsers = User::where('status', 'active')->orderBy('name')->get(['id', 'name', 'email']);
+        $communityMetrics = Community::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-        return view('admin.communities', compact('communities', 'activeUsers'));
+        return view('admin.communities', compact('communities', 'activeUsers', 'communityMetrics'));
     }
 
     public function review(
@@ -417,6 +578,9 @@ class CommunityController extends Controller
                 'reviewed_by' => $request->user()->id,
                 'reviewed_at' => now(),
                 'review_note' => $data['review_note'] ?? null,
+                'verification_confirmed' => $data['status'] === 'approved',
+                'verification_confirmed_at' => $data['status'] === 'approved' ? now() : null,
+                'verification_confirmed_by' => $data['status'] === 'approved' ? $request->user()->id : null,
             ]);
 
             $community->memberships()->where('role', 'community_admin')->update(['role' => 'member']);
@@ -439,6 +603,59 @@ class CommunityController extends Controller
         }
 
         return back()->with('success', 'Community review saved.');
+    }
+
+    public function destroy(Request $request, Community $community)
+    {
+        $communityLogo = $community->logo_path;
+        $assetPaths = [];
+
+        DB::transaction(function () use ($community, &$assetPaths): void {
+            $membershipIds = $community->memberships()->pluck('id');
+
+            $assetPaths = array_merge(
+                DocumentRecord::query()
+                    ->where(function ($query) use ($community, $membershipIds) {
+                        $query->where('community_id', $community->id)
+                            ->when($membershipIds->isNotEmpty(), fn ($documentQuery) => $documentQuery->orWhereIn('community_membership_id', $membershipIds));
+                    })
+                    ->whereNotNull('file_storage_key')
+                    ->pluck('file_storage_key')
+                    ->all(),
+                ContentItem::query()
+                    ->where('community_id', $community->id)
+                    ->whereNotNull('image_path')
+                    ->pluck('image_path')
+                    ->all(),
+            );
+
+            DocumentRecord::query()
+                ->where(function ($query) use ($community, $membershipIds) {
+                    $query->where('community_id', $community->id)
+                        ->when($membershipIds->isNotEmpty(), fn ($documentQuery) => $documentQuery->orWhereIn('community_membership_id', $membershipIds));
+                })
+                ->delete();
+
+            ContentItem::query()
+                ->where('community_id', $community->id)
+                ->get()
+                ->each
+                ->delete();
+
+            $community->delete();
+        });
+
+        if ($communityLogo) {
+            $assetPaths[] = $communityLogo;
+        }
+
+        foreach (array_unique(array_filter($assetPaths)) as $assetPath) {
+            Storage::disk('public')->delete($assetPath);
+            Storage::disk('local')->delete($assetPath);
+        }
+
+        return redirect()->route('admin.communities')
+            ->with('success', 'Community and all related data were permanently deleted. Member user accounts were retained.');
     }
 
     private function authorizeManager(Request $request, Community $community): void

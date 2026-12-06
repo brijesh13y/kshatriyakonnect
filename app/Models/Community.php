@@ -27,6 +27,7 @@ class Community extends Model
         'slug',
         'tenant_slug',
         'description',
+        'translations',
         'logo_path',
         'email',
         'phone',
@@ -35,11 +36,35 @@ class Community extends Model
         'status',
         'review_note',
         'reviewed_at',
+        'verification_confirmed',
+        'verification_confirmed_at',
+        'verification_confirmed_by',
     ];
 
     protected function casts(): array
     {
-        return ['reviewed_at' => 'datetime'];
+        return [
+            'reviewed_at' => 'datetime',
+            'verification_confirmed' => 'boolean',
+            'verification_confirmed_at' => 'datetime',
+            'translations' => 'array',
+        ];
+    }
+
+    public function translated(string $field, string $locale = null): ?string
+    {
+        $locale ??= app()->getLocale();
+        return data_get($this->translations, $locale.'.'.$field) ?: $this->{$field};
+    }
+
+    public function getNameHiAttribute(): ?string
+    {
+        return data_get($this->translations, 'hi.name');
+    }
+
+    public function getDescriptionHiAttribute(): ?string
+    {
+        return data_get($this->translations, 'hi.description');
     }
 
     protected static function booted(): void
@@ -105,9 +130,19 @@ class Community extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    public function verificationConfirmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verification_confirmed_by');
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(CommunityMembership::class);
+    }
+
+    public function applicationPayments(): HasMany
+    {
+        return $this->hasMany(CommunityApplicationPayment::class);
     }
 
     public function managerMembership(): HasOne
@@ -123,6 +158,16 @@ class Community extends Model
     public function contentItems(): HasMany
     {
         return $this->hasMany(ContentItem::class);
+    }
+
+    public function profileSettings(): HasOne
+    {
+        return $this->hasOne(CommunityProfileSetting::class);
+    }
+
+    public function certificateTemplate(): HasOne
+    {
+        return $this->hasOne(CommunityCertificateTemplate::class);
     }
 
     public function canBeManagedBy(User $user): bool

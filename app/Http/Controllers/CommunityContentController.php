@@ -81,8 +81,8 @@ class CommunityContentController extends Controller
             'modules' => $modules,
             'organizationParents' => $community->contentItems()
                 ->where('module', 'organization')
-                ->orderBy('title')
-                ->get(['id', 'title', 'location']),
+                ->get(['id', 'title', 'location', 'translations'])
+                ->sortBy(fn (ContentItem $parent) => $parent->localizedTitle()),
         ]);
     }
 
@@ -119,8 +119,8 @@ class CommunityContentController extends Controller
         $organizationParents = $community->contentItems()
             ->where('module', 'organization')
             ->where('id', '!=', $item->id)
-            ->orderBy('title')
-            ->get(['id', 'title', 'location']);
+            ->get(['id', 'title', 'location', 'translations'])
+            ->sortBy(fn (ContentItem $parent) => $parent->localizedTitle());
         $modules = ContentItem::COMMUNITY_MANAGEABLE_MODULES;
         if (!in_array($item->module, $modules, true)) {
             $modules[] = $item->module;
@@ -234,6 +234,22 @@ class CommunityContentController extends Controller
             throw ValidationException::withMessages([
                 'parent_id' => 'An organization entry cannot be assigned beneath one of its own descendants.',
             ]);
+        }
+
+        if (app()->getLocale() === 'hi') {
+            $translations = $item?->translations ?? [];
+            $translations['hi'] = array_merge($translations['hi'] ?? [], array_filter([
+                'title' => $data['title'],
+                'summary' => $data['summary'] ?? null,
+                'body' => $data['body'],
+                'location' => $data['location'] ?? null,
+            ], static fn ($value) => $value !== null && $value !== ''));
+            $data['translations'] = $translations;
+
+            // Keep the English/base fields intact when editing Hindi content.
+            if ($item) {
+                unset($data['title'], $data['summary'], $data['body'], $data['location']);
+            }
         }
 
         return $data;

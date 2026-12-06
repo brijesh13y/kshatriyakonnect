@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DocumentRecord;
 use App\Models\Community;
+use App\Services\CommunityRoleCertificateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -24,7 +25,7 @@ class DocumentController extends Controller
             ->header('Cache-Control', 'no-store, private');
     }
 
-    public function download(Request $request, DocumentRecord $document)
+    public function download(Request $request, DocumentRecord $document, CommunityRoleCertificateService $certificateService)
     {
         $user = $request->user();
         $isCommunityManager = $document->community_id
@@ -34,6 +35,17 @@ class DocumentController extends Controller
                 ->where('role', 'community_admin')
                 ->exists();
         abort_unless($user->is_admin || $user->id === $document->user_id || $isCommunityManager, 403);
+
+        // Rebuild older certificates when the template/data renderer has been
+        // updated. This also repairs certificates issued with a background but
+        // without the member details rendered on top.
+        $membership = $document->membership()->with(['community', 'user.profile', 'communityRole'])->first();
+        if ($membership && $membership->status === 'active' && $membership->role !== 'member') {
+            $refreshed = $certificateService->synchronize($membership, $user);
+            if ($refreshed) {
+                $document = $refreshed;
+            }
+        }
 
         abort_unless(
             $document->document_status === 'Issued'
@@ -50,7 +62,7 @@ class DocumentController extends Controller
         );
     }
 
-    public function tenantDownload(Request $request, string $tenant, DocumentRecord $document)
+    public function tenantDownload(Request $request, string $tenant, DocumentRecord $document, CommunityRoleCertificateService $certificateService)
     {
         $community = $request->attributes->get('community_tenant');
         abort_unless(
@@ -60,7 +72,7 @@ class DocumentController extends Controller
             404,
         );
 
-        return $this->download($request, $document);
+        return $this->download($request, $document, $certificateService);
     }
 
     private function hasValidPdfHash(DocumentRecord $document): bool

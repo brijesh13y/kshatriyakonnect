@@ -22,6 +22,7 @@
                 <h3>Our LMS</h3>
                 <p>Learn, teach and grow with structured courses, educational resources, mentorship and skill-development pathways.</p>
                 <span class="product-status">Learning platform</span>
+                <a class="card-enquire-button" href="{{ route('contact', ['subject' => 'Our LMS']) }}">Enquire Now <span aria-hidden="true">↗</span></a>
             </article>
             <article class="product-card">
                 <span class="product-icon" aria-hidden="true">▦</span>
@@ -29,6 +30,7 @@
                 <h3>Our Inventory Management</h3>
                 <p>Organise products, stock, purchases and sales with a clear inventory experience for growing businesses.</p>
                 <span class="product-status">Business operations</span>
+                <a class="card-enquire-button" href="{{ route('contact', ['subject' => 'Our Inventory Management']) }}">Enquire Now <span aria-hidden="true">↗</span></a>
             </article>
             <article class="product-card">
                 <span class="product-icon" aria-hidden="true">◇</span>
@@ -36,6 +38,7 @@
                 <h3>Boutique Management</h3>
                 <p>Manage boutique collections, customers, orders and daily operations from one elegant workspace.</p>
                 <span class="product-status">Retail management</span>
+                <a class="card-enquire-button" href="{{ route('contact', ['subject' => 'Boutique Management']) }}">Enquire Now <span aria-hidden="true">↗</span></a>
             </article>
         </div>
     </div>

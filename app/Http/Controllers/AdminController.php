@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rules\Password;
 use Throwable;
 class AdminController extends Controller {
     public function dashboard(){
@@ -21,22 +22,62 @@ class AdminController extends Controller {
             'recentCommunities'=>Community::with('submitter')->where('status','pending')->latest()->take(5)->get(),
         ]);
     }
+    public function createCommunityAdmin(Request $request) {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')],
+            'mobile' => ['required', 'string', 'max:20', Rule::unique('users', 'mobile')],
+            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+        ]);
+
+        User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'mobile' => $data['mobile'],
+            'password' => $data['password'],
+            'is_admin' => false,
+            'status' => 'active',
+        ]);
+
+        return back()->with('success', 'Community Admin account created and activated. Select it during community approval.');
+    }
     public function users(Request $request){
         $filters=$request->validate([
             'q'=>'nullable|string|max:120',
             'status'=>['nullable',Rule::in(['pending','active','suspended','rejected'])],
+            'role'=>['nullable',Rule::in(['super_admin','community_admin','member'])],
         ]);
         $users=User::query()
+            ->with('communityMemberships.community:id,name')
             ->when($filters['q']??null,function($query,$term){$query->where(function($search)use($term){$search->where('name','like','%'.$term.'%')->orWhere('email','like','%'.$term.'%')->orWhere('mobile','like','%'.$term.'%');});})
             ->when($filters['status']??null,fn($query,$status)=>$query->where('status',$status))
+            ->when($filters['role'] ?? null, function ($query, $role) {
+                if ($role === 'super_admin') {
+                    $query->where('is_admin', true);
+                } elseif ($role === 'community_admin') {
+                    $query->where('is_admin', false)->whereHas('communityMemberships', fn ($membership) => $membership->where('role', 'community_admin'));
+                } else {
+                    $query->where('is_admin', false)->whereDoesntHave('communityMemberships', fn ($membership) => $membership->where('role', 'community_admin'));
+                }
+            })
             ->latest()
-            ->paginate(20)
+            ->paginate(10)
             ->withQueryString();
 
-        return view('admin.users',compact('users'));
+        $roleMetrics = [
+            'total' => User::count(),
+            'super_admin' => User::where('is_admin', true)->count(),
+            'community_admin' => User::where('is_admin', false)->whereHas('communityMemberships', fn ($membership) => $membership->where('role', 'community_admin'))->count(),
+            'member' => User::where('is_admin', false)->whereDoesntHave('communityMemberships', fn ($membership) => $membership->where('role', 'community_admin'))->count(),
+        ];
+
+        return view('admin.users',compact('users', 'roleMetrics'));
     }
     public function updateUser(Request $request, User $user) {
         $data=$request->validate(['status'=>'required|in:pending,active,suspended,rejected','is_admin'=>'nullable|boolean']);
+        if ($request->user()->is($user) && (!$request->boolean('is_admin') || $data['status'] !== 'active')) {
+            return back()->withErrors(['user' => 'You cannot remove your own super-admin access or deactivate your signed-in account.']);
+        }
         $user->update(['status'=>$data['status'],'is_admin'=>$request->boolean('is_admin')]);
         return back()->with('success','Member account updated.');
     }
@@ -54,7 +95,7 @@ class AdminController extends Controller {
             ->when($filters['status']??null,fn($query,$status)=>$query->where('status',$status))
             ->when($filters['community_id'] ?? null, fn($query, $communityId) => $query->where('community_id', $communityId))
             ->latest()
-            ->paginate(20)
+            ->paginate(10)
             ->withQueryString();
         $communities=Community::query()->orderBy('name')->get(['id','name']);
         return view('admin.content.index',compact('items','communities'));

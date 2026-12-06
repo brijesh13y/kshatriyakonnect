@@ -1,7 +1,9 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,DocumentController,SitePreferenceController,PaymentController};
+use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,AdminCertificateTemplateController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,DocumentController,SitePreferenceController,PaymentController,CommunityApplicationPaymentController};
 use App\Http\Middleware\ResolveCommunityTenant;
+
+Route::prefix('{locale?}')->where(['locale' => 'en|hi'])->group(function () {
 
 Route::get('/',HomeController::class)->name('home');
 Route::post('/preferences/language',[SitePreferenceController::class,'updateLocale'])->name('preferences.locale');
@@ -12,6 +14,7 @@ Route::view('/products','pages.products')->name('products');
 Route::view('/matrimony','pages.matrimony')->name('matrimony');
 Route::view('/contact','pages.contact')->name('contact');
 Route::post('/grievance',[GrievanceController::class,'store'])->middleware('throttle:5,1')->name('grievance.store');
+Route::post('/feedback',[GrievanceController::class,'feedback'])->middleware('throttle:5,1')->name('feedback.store');
 Route::get('/register',[AuthController::class,'showRegister'])->middleware('guest')->name('register');
 Route::post('/register',[AuthController::class,'register'])->middleware(['guest','throttle:5,1'])->name('register.store');
 Route::get('/login',[AuthController::class,'showLogin'])->middleware('guest')->name('login');
@@ -20,6 +23,8 @@ Route::post('/logout',[AuthController::class,'logout'])->middleware('auth')->nam
 Route::get('/communities',[CommunityController::class,'index'])->name('communities.index');
 Route::get('/communities/apply',[CommunityController::class,'apply'])->name('communities.apply');
 Route::post('/communities',[CommunityController::class,'store'])->middleware('throttle:5,1')->name('communities.store');
+Route::get('/communities/application-payment/{token}',[CommunityApplicationPaymentController::class,'show'])->name('communities.application-payment.show');
+Route::post('/communities/application-payment/{token}',[CommunityApplicationPaymentController::class,'pay'])->middleware('throttle:5,1')->name('communities.application-payment.pay');
 Route::get('/communities/{community}/pages',[CommunityController::class,'pages'])->name('communities.pages.index');
 Route::get('/communities/{community}/pages/{slug}',[CommunityController::class,'page'])->name('communities.pages.show');
 Route::get('/communities/{community}',[CommunityController::class,'show'])->name('communities.show');
@@ -51,13 +56,19 @@ Route::middleware('auth')->prefix('member')->name('member.')->group(function(){
 Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function(){
  Route::get('/',[AdminController::class,'dashboard'])->name('dashboard');
  Route::get('/members',[AdminController::class,'users'])->name('users');
+ Route::post('/members/community-admin',[AdminController::class,'createCommunityAdmin'])->name('users.community-admin.store');
  Route::get('/communities',[CommunityController::class,'adminIndex'])->name('communities');
  Route::patch('/communities/{community}',[CommunityController::class,'review'])->name('communities.review');
+ Route::delete('/communities/{community}',[CommunityController::class,'destroy'])->name('communities.delete');
  Route::get('/community-roles',[CommunityRoleController::class,'index'])->name('community-roles');
  Route::post('/community-roles',[CommunityRoleController::class,'store'])->name('community-roles.store');
  Route::patch('/community-roles/{communityRole}',[CommunityRoleController::class,'update'])->name('community-roles.update');
  Route::patch('/members/{user}',[AdminController::class,'updateUser'])->name('users.update');
- Route::get('/content',[AdminController::class,'content'])->name('content');
+    Route::get('/content',[AdminController::class,'content'])->name('content');
+    Route::get('/certificate-templates',[AdminCertificateTemplateController::class,'index'])->name('certificate-templates');
+    Route::get('/certificate-templates/{community}/edit',[AdminCertificateTemplateController::class,'edit'])->name('certificate-templates.edit');
+    Route::get('/certificate-templates/{community}/preview',[AdminCertificateTemplateController::class,'preview'])->name('certificate-templates.preview');
+    Route::put('/certificate-templates/{community}',[AdminCertificateTemplateController::class,'update'])->name('certificate-templates.update');
  Route::get('/content/create',[AdminController::class,'createContent'])->name('content.create');
  Route::post('/content',[AdminController::class,'storeContent'])->name('content.store');
  Route::get('/content/{item}/edit',[AdminController::class,'editContent'])->name('content.edit');
@@ -99,3 +110,5 @@ Route::prefix('{tenant}')
             Route::delete('/{item}',[CommunityContentController::class,'tenantDestroy'])->name('delete');
         });
     });
+
+});

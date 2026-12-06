@@ -2,10 +2,12 @@
 @section('title', 'Manage Community Roles')
 @section('content')
 <section class="admin-page-heading"><div><span class="eyebrow">COMMUNITY MANAGEMENT</span><h1>Community roles</h1><p>Create role titles that community administrators can assign to their approved members.</p></div></section>
-<section class="admin-dashboard-content">
+<section class="admin-dashboard-content admin-management-page">
+        <div class="admin-management-grid">
         <form class="form-card community-role-form" method="POST" action="{{ route('admin.community-roles.store') }}">
             @csrf
-            <h2>Create a role</h2>
+            <div class="admin-card-heading"><span class="admin-card-icon">+</span><div><span class="eyebrow">ROLE SETUP</span><h2>Create a role</h2></div></div>
+            <p class="admin-card-copy">Add a reusable position for community administrators to assign to members.</p>
             <div class="form-row">
                 <label>Role name
                     <input name="name" value="{{ old('name') }}" maxlength="100" placeholder="For example: Block Coordinator" required>
@@ -20,6 +22,10 @@
             </label>
             <button class="btn btn-primary" type="submit">Create role</button>
         </form>
+        <div class="panel admin-guidance-card"><span class="eyebrow">ACCESS CONTROL</span><h2>Keep responsibilities clear</h2><p>Role titles describe community positions. They do not grant platform administration access.</p><div class="admin-guidance-list"><span><b>Protected</b> system roles cannot be renamed or disabled.</span><span><b>District required</b> ensures assignments include local coverage.</span></div></div>
+        </div>
+
+        <div class="admin-list-heading"><div><span class="eyebrow">ROLE DIRECTORY</span><h2>Available roles</h2></div><span class="admin-section-note">{{ number_format($roles->total()) }} total roles</span></div>
 
         <form class="admin-filter-bar" method="GET" action="{{ route('admin.community-roles') }}">
             <label class="admin-search-field"><span class="sr-only">Search roles</span><input type="search" name="q" value="{{ request('q') }}" placeholder="Search role name or key"></label>
@@ -63,7 +69,14 @@
                 </tbody>
             </table>
         </div>
-        <div class="pagination">{{ $roles->links() }}</div>
-        <p class="notice">Custom roles describe community positions. They do not grant administrative permissions. Only the protected Community Admin role can manage community memberships.</p>
+        @if($roles->hasPages())
+            <nav class="admin-pagination" aria-label="Community roles pagination">
+                @if($roles->onFirstPage())<span class="is-disabled">Previous</span>@else<a href="{{ $roles->previousPageUrl() }}" rel="prev">Previous</a>@endif
+                @foreach($roles->getUrlRange(max(1, $roles->currentPage() - 2), min($roles->lastPage(), $roles->currentPage() + 2)) as $page => $url)
+                    @if($page === $roles->currentPage())<span class="is-current" aria-current="page">{{ $page }}</span>@else<a href="{{ $url }}">{{ $page }}</a>@endif
+                @endforeach
+                @if($roles->hasMorePages())<a href="{{ $roles->nextPageUrl() }}" rel="next">Next</a>@else<span class="is-disabled">Next</span>@endif
+            </nav>
+        @endif
 </section>
 @endsection

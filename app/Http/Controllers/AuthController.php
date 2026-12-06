@@ -62,8 +62,12 @@ class AuthController extends Controller {
         $clans = RajvanshClan::orderBy('sort_order')->get();
         $selectedClan = $clans->firstWhere('id', old('rajvansh_clan_id'));
         $selectedRajvansh = old('rajvansh', $selectedClan?->rajvansh);
+        $registeredUsers = User::query()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
 
-        return view('auth.register', compact('selectedCommunity', 'locationIds', 'clans', 'selectedRajvansh'));
+        return view('auth.register', compact('selectedCommunity', 'locationIds', 'clans', 'selectedRajvansh', 'registeredUsers'));
     }
     public function register(Request $request, LocationInputService $locations) {
         $tenant = $request->attributes->get('community_tenant');
@@ -92,7 +96,11 @@ class AuthController extends Controller {
             'profile_photo'=>'required|image|mimes:jpeg,png,webp|max:2048',
             'government_id_type'=>'required|in:Aadhaar Card,PAN Card,Driving Licence',
             'government_id_document'=>'required|file|mimes:jpeg,png,pdf|max:5120',
-            'referred_by'=>'nullable|string|max:160',
+            'referred_by_user_id'=>[
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where(fn ($query) => $query->where('status', 'active')),
+            ],
             'residential_address'=>'required|string|max:500',
             'village_locality'=>'nullable|string|max:120',
             'city'=>'required|string|max:100',
@@ -154,7 +162,10 @@ class AuthController extends Controller {
                     'profile_photo_path'=>$photoPath,
                     'government_id_type'=>$data['government_id_type'],
                     'government_id_path'=>$governmentIdPath,
-                    'referred_by'=>$data['referred_by'] ?? null,
+                    'referred_by_user_id'=>$data['referred_by_user_id'] ?? null,
+                    'referred_by'=>!empty($data['referred_by_user_id'])
+                        ? User::query()->whereKey($data['referred_by_user_id'])->value('name')
+                        : null,
                     'residential_address'=>$data['residential_address'],
                     'village_locality'=>$data['village_locality'] ?? null,
                     'city'=>$data['city'],
@@ -227,8 +238,18 @@ class AuthController extends Controller {
     }
     public function showLogin(){ return view('auth.login'); }
     public function login(Request $request, ?Community $tenant = null) {
-        $credentials=$request->validate(['email'=>'required|email','password'=>'required|string']);
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) return back()->withErrors(['email'=>'The supplied credentials could not be verified.'])->onlyInput('email');
+        $data=$request->validate(['login'=>'nullable|string|max:255','email'=>'nullable|email|max:255','password'=>'required|string']);
+        $identifier = trim($data['login'] ?? $data['email'] ?? '');
+        if ($identifier === '') {
+            throw ValidationException::withMessages(['login'=>__('site.social.login_identifier_required')]);
+        }
+        $user = User::query()
+            ->where(fn ($query) => $query->where('email', $identifier)->orWhere('mobile', $identifier))
+            ->first();
+        $credentials = $user
+            ? ['email' => $user->email, 'password' => $data['password']]
+            : ['email' => $identifier, 'password' => $data['password']];
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) return back()->withErrors(['login'=>__('site.social.login_failed')])->onlyInput('login');
         $request->session()->regenerate();
         $user = $request->user();
 

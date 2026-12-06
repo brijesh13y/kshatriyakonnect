@@ -1,138 +1,51 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <style>
-        @font-face {
-            font-family: 'Nirmala';
-            src: url("{{ str_replace('\\', '/', resource_path('fonts/Nirmala.ttf')) }}");
-        }
-        @page { margin: 10px; }
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #f5eee4; color: #332622; font-family: 'Nirmala', DejaVu Sans, sans-serif; font-size: 11px; }
-        .certificate { border: 6px solid #681d19; background: #d49b42; padding: 4px; }
-        .inner { position: relative; border: 1px solid #8b4929; background: #fffdf8; overflow: hidden; }
-        .watermark { position: absolute; z-index: 0; top: 255px; left: 145px; width: 300px; height: 390px; object-fit: cover; opacity: .09; }
-        .inner > *:not(.watermark) { position: relative; z-index: 1; }
-        .letterhead { background: #f2b47d; border-bottom: 7px solid #c9411e; padding: 8px 15px 9px; text-align: center; }
-        .motto { color: #7c201a; font-size: 9px; font-weight: bold; letter-spacing: .2px; margin-bottom: 4px; }
-        .promise { color: #3b2923; font-size: 10px; font-weight: bold; margin-bottom: 5px; }
-        .brand-table, .meta, .fields, .footer-table { border-collapse: collapse; width: 100%; }
-        .brand-table td { vertical-align: middle; }
-        .logo-cell { text-align: center; width: 78px; }
-        .logo { height: 74px; max-width: 78px; }
-        .community { color: #a3281e; font-size: 23px; font-weight: bold; line-height: 1.2; text-transform: uppercase; }
-        .brand-detail { color: #58382a; font-size: 9px; margin-top: 3px; }
-        .office { background: #fffdf9; border-bottom: 2px solid #9f3b27; padding: 7px 15px; color: #633025; line-height: 1.45; }
-        .office strong { color: #a1281e; font-size: 15px; }
-        .meta { background: #fffdf9; border-bottom: 1px solid #b86842; margin: 9px 20px 7px; width: calc(100% - 40px); }
-        .meta td { color: #57372b; font-size: 9px; padding: 3px 7px; }
-        .meta td:last-child { text-align: right; }
-        .ribbon { background: #c52d20; border: 2px solid #efb24f; box-shadow: 0 2px 0 #741c16; margin: 3px auto 10px; padding: 5px 14px 4px; text-align: center; width: 240px; }
-        .hindi-title { display: block; margin: 0 auto; width: 190px; }
-        .ribbon-label { color: #fff; font-size: 8px; letter-spacing: 1.2px; margin-top: 2px; }
-        .content { margin: 0 35px; }
-        .fields { background: transparent; margin-bottom: 11px; padding: 3px 0; }
-        .fields td { border-bottom: 1px dotted #5e4b40; padding: 4px 0; vertical-align: top; }
-        .fields tr:last-child td { border-bottom: 0; }
-        .fields td:first-child { color: #2d2723; font-weight: bold; width: 145px; }
-        .member { color: #a1251d; font-size: 12px; font-weight: bold; }
-        .role { color: #742b21; font-size: 11px; font-weight: bold; }
-        .body-copy { color: #332b27; font-size: 10.5px; line-height: 1.55; margin: 9px 0; text-align: justify; }
-        .closing { color: #6f2c24; font-size: 10px; font-weight: bold; margin: 6px 0; text-align: center; }
-        .certificate-footer { border-top: 1px solid #b8895e; margin: 12px 20px 0; padding: 8px 0 3px; }
-        .footer-table td { vertical-align: bottom; }
-        .qr { width: 90px; }
-        .qr-code { border: 1px solid #d2a666; height: 54px; padding: 2px; width: 54px; }
-        .qr-note { color: #6b5145; font-size: 7px; line-height: 1.3; width: 80px; }
-        .signature-cell { text-align: right; }
-        .signature { border-top: 1px solid #8e6958; display: inline-block; min-width: 175px; padding-top: 4px; text-align: center; font-size: 8.5px; }
-        .issuer-name { color: #92271e; font-weight: bold; }
+        @font-face{font-family:Nirmala;src:url("{{ str_replace('\\', '/', resource_path('fonts/Nirmala.ttf')) }}")}
+        @page{margin:0}
+        *{box-sizing:border-box}
+        html,body{margin:0;padding:0;background:#fff;font-family:Nirmala,DejaVu Sans,sans-serif;color:#382821}
+        .certificate{width:100%;max-width:768px;margin:0 auto;padding:0;background:var(--accent,#d09a32)}
+        .canvas{position:relative;width:100%;height:835px;overflow:hidden;border:6px solid var(--primary,#641b19);background:#fff8e7}
+        .background{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:fill;opacity:1}
+        .header,.meta,.date-meta,.title,.content,.footer,.bottom{position:absolute;z-index:2}
+        .header{top:12px;left:18px;width:calc(100% - 36px);height:155px;color:#fff8dc;text-align:left}
+        .certificate-community-contact{display:none}.certificate-community-name{display:block;max-width:250px;color:#FFF8E7;font-size:16px;font-weight:bold;line-height:1.08;text-align:center;text-shadow:0 1px 2px #4d1110}
+        .certificate-motto{position:absolute;top:8px;left:179px;width:100%;font-size:9px;font-weight:bold;letter-spacing:.25px;white-space:nowrap}.certificate-promise{position:absolute;top:13px;left:0;width:100%;color:#ffe09a;font-size:8px;font-weight:bold;white-space:nowrap;display:none}
+        .certificate-brand{position:absolute;top:27px;left:19px;width:calc(100% - 38px);border-collapse:collapse}.certificate-brand td{vertical-align:middle}.certificate-brand-logo{width:145px;padding-left:8px;visibility:visible;text-align:left}.certificate-brand-logo img{display:block;width:100px;height:100px;border:3px solid #e7b952;border-radius:50%;background:#fff;object-fit:cover}.certificate-brand-name{max-width:285px;color:#ffd46b;font-size:13px;font-weight:bold;line-height:1.08;text-align:left;text-shadow:0 1px 2px #4d1110}.certificate-brand-subtitle{margin-top:4px;color:#fff6dc;font-size:7px;text-align:left;text-shadow:0 1px 2px #4d1110}.certificate-issuer-head{position:absolute;top:87px;right:10px;width:150px;padding:0;text-align:center}.certificate-issuer-head strong{display:block;color:#641b19;font-size:8px;line-height:1.15;text-shadow:0 1px 2px #4d1110}.certificate-issuer-head span{display:block;color:#641b19;font-size:8px;line-height:1.2;text-shadow:0 1px 2px #4d1110}.certificate-issuer-portrait{position:absolute;top:8px;right:66px;width:84px;height:84px;padding:0;border-radius:10px;overflow:hidden;text-align:center}.certificate-issuer-portrait img{width:100%;height:100%;border-radius:8px;object-fit:cover;object-position:center center}.certificate-issuer-portrait .certificate-issuer-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#8a5a28;font-size:22px}
+        .meta{top:202px;left:28px;width:240px;border:0;background:transparent;border-collapse:collapse}.meta td{padding:14px 7px;color:#4d372b;font-size:8px;line-height:1.1;white-space:nowrap}.meta td:last-child{display:none}.date-meta{top:222px;right:60px;padding:2px 5px;color:#4d372b;font-size:10px;line-height:1.1;white-space:nowrap;text-align:center}
+        .title{top:184px;left:calc((100% - 180px - 130px)/2);width:350px;height:56px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center}.title img{display:none}.title-hi{display:none}.title-label{margin-top:22px;color:#fff6d8;font-size:15px;font-weight:bold;line-height:1.15;letter-spacing:.35px;text-shadow:0 1px 1px #4d1415}
+        .content{top:274px;left:40px;width:calc(100% - 60px);height:304px;overflow:hidden}.intro{width:calc(100% - 180px);margin:0 0 7px;color:#76231d;font-size:9px;font-weight:bold;text-align:center;white-space:nowrap}.recipient{width:100%;height:255px;border-collapse:collapse}.details{width:calc(100% - 180px);padding-right:18px;vertical-align:top}.fields{width:100%;border-collapse:collapse}.fields td{padding:3px 5px;border-bottom:1px dotted #735743;vertical-align:middle;font-size:9px;line-height:1.18;text-align:left}.fields td:first-child{width:118px;color:#422d25;font-weight:bold;white-space:nowrap}.fields td:last-child{color:#352923}.member-name{color:#9a211b!important;font-size:12px!important;font-weight:bold}.role{color:#76231d!important;font-weight:bold}.description{margin:7px 0 0;color:#3d3029;font-size:8.2px;line-height:1.28;text-align:left}.description strong{color:#8e221b}
+        .recipient-photo{position:relative;top:0;width:180px;padding-left:12px;vertical-align:top}.photo-frame{height:156px;padding:8px 18px}.photo-frame img{width:100%;height:100%;border-radius:9px;object-fit:cover}.photo-placeholder{display:grid;width:100%;height:100%;place-items:center;border-radius:9px;background:transparent;color:#8a5a28;font-size:27px;font-weight:bold}.photo-caption{width:121px;margin:0 10px 10px 23px;padding:3px;border:1px solid #c58b2c;border-radius:8px;background:#8d221c;color:#fff5d6;font-size:8px;text-align:center}.issuer-card{display:none}
+        .wish{position:absolute;left:0;bottom:0;width:calc(100% - 180px);padding:3px 4px;border:1px solid #d1962f;border-radius:11px;color:#a1261d;font-size:7px;line-height:1.15;font-weight:bold;text-align:center}
+        .footer{left:22px;top:578px;width:calc(100% - 60px);height:190px;border-collapse:collapse}.footer td{vertical-align:top}.approval{width:42%;height:112px;padding:10px 20px;border:0;background:transparent;color:#49352b;font-size:7px;line-height:1.3;text-align:left}.approval-title{display:block;margin:0 0 5px;color:#8f241c;font-size:9px;font-weight:bold;line-height:1.1;text-align:center}.approval-copy{margin:0 0 7px;text-align:left}.approval-row{display:flex;align-items:baseline;gap:5px;margin-top:3px;white-space:nowrap}.approval-label{width:34px;font-weight:bold}.approval-rule{display:inline-block;width:125px;height:10px;border-bottom:1px solid #6d5145}.seal{width:18%;padding-top:3px;color:#8f211b;font-size:7px;font-weight:bold;text-align:center}.seal-mark{display:none}.footer-qr img{display:block;width:70px;height:70px;margin:0 auto;border:1px solid #c9953d;padding:3px;background:#fff}.footer-qr span{display:block;width:100px;margin:4px auto 0;color:#634b3e;font-size:6px;line-height:1.15;text-align:center}.signature{width:40%;padding-top:5px;text-align:center}.signature-line{display:inline-block;min-width:150px;padding-top:0;border-top:0}.signature-image{display:block;width:120px;height:30px;margin:0 auto 2px;object-fit:contain}.signature-name{display:block;padding-top:3px;border-top:1px solid #765244;color:#8f211b;font-size:11px;font-weight:bold}.signature-title{display:block;color:#44342d;font-size:7px;line-height:1.25}.bottom{position:absolute;left:30px;bottom:5px;width:calc(100% - 60px);padding-top:3px;border-top:1px solid #d3a259;color:#694b39;font-size:6px;text-align:center}
+        @media(max-width:600px){.canvas{height:auto;aspect-ratio:768/835}.header{top:1.5%;left:2.5%;width:95%;height:18.5%}.motto{font-size:1.15vw}.promise{font-size:1.15vw}.certificate-brand{top:5%;left:2.5%;width:95%}.certificate-brand-logo{width:11%}.certificate-brand-logo img{width:8vw;height:8vw}.certificate-brand-name{font-size:2.6vw}.certificate-brand-subtitle,.certificate-issuer-head span{font-size:1vw}.certificate-issuer-head{width:23%}.certificate-issuer-head strong{font-size:1.55vw}.meta{top:19.7%;left:4%;width:92%}.meta td{font-size:1.05vw}.title{top:22%;left:calc((100% - 23.5% - 45.5%)/2);width:45.5%;height:6.8%;padding:1%}.title img{width:28vw}.title-hi{font-size:2.4vw}.title-label{font-size:1vw}.content{top:32.8%;left:4%;width:92%;height:36.5%}.intro{font-size:1.05vw}.fields td{font-size:1vw;padding:.45%}.fields td:first-child{width:13%}.member-name{font-size:1.35vw!important}.description{font-size:1vw}.recipient-photo{top:-11%;width:23.5%;padding-left:1.5%}.photo-frame{height:20vw}.photo-caption{font-size:.9vw}.issuer-card{height:20vw;margin-top:3.8vw;padding:1vw}.issuer-card img{width:14vw;height:14vw}.issuer-card .issuer-placeholder{width:14vw;height:14vw}.issuer-card strong{font-size:1.15vw}.issuer-card small{font-size:.9vw}.wish{width:76.5%;font-size:1vw}.footer{left:4%;top:70.7%;width:92%;height:23%}.approval{height:13vw;font-size:.9vw}.approval strong{font-size:1.2vw}.seal{padding-top:4vw}.seal-mark{width:7.5vw;height:7.5vw;font-size:1.1vw}.signature-name{font-size:1.5vw}.signature-title,.qr-note{font-size:.8vw}.qr img{width:5vw;height:5vw}.bottom{left:4%;bottom:.6%;width:92%;font-size:.75vw}}
+        .certificate-issuer-head{position:absolute;top:110px;right:30px;width:150px;padding:0;text-align:center}
     </style>
 </head>
 <body>
-    <main class="certificate">
-        <div class="inner">
-            @if($watermarkDataUri)
-                <img class="watermark" src="{{ $watermarkDataUri }}" alt="">
-            @endif
-            <header class="letterhead">
-                <div class="motto">Jai Maa Bhawani <span>·</span> Jai Maharana Pratap <span>·</span> Jai Rajputana</div>
-                <div class="promise">“An organisation dedicated to the protection and welfare of the Kshatriya community”</div>
-                <table class="brand-table">
-                    <tr>
-                        @if($logoDataUri)
-                            <td class="logo-cell"><img class="logo" src="{{ $logoDataUri }}" alt=""></td>
-                        @endif
-                        <td>
-                            <div class="community">{{ $community->name }}</div>
-                            <div class="brand-detail">
-                                @if($community->headquarters)Headquarters: {{ $community->headquarters }}@endif
-                                @if($community->headquarters && $community->phone) · @endif
-                                @if($community->phone){{ $community->phone }}@endif
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </header>
-
-            <div class="office">
-                <strong>{{ $issuerName }}</strong><br>
-                Authorized Community Office Bearer
-                @if($issuerMobile)<br>Mobile: {{ $issuerMobile }}@endif
-            </div>
-
-            <table class="meta">
-                <tr>
-                    <td>Letter No.: <strong>{{ $letterNumber }}</strong></td>
-                    <td>Date: <strong>{{ $issuedAt->format('d M Y') }}</strong></td>
-                </tr>
-            </table>
-
-            <div class="ribbon">
-                <img class="hindi-title" src="{{ $hindiTitleDataUri }}" alt="Appointment letter">
-                <div class="ribbon-label">LETTER OF APPOINTMENT</div>
-            </div>
-
-            <section class="content">
-                <table class="fields">
-                    <tr><td>Name</td><td class="member">{{ $memberName }}</td></tr>
-                    <tr><td>Address</td><td>{{ $memberAddress }}</td></tr>
-                    <tr><td>Designation</td><td><span class="role">{{ $roleTitle }}</span>@if($district) · {{ $district }}@endif</td></tr>
-                    <tr><td>Term</td><td>As per community rules</td></tr>
-                    @if($memberId)
-                        <tr><td>Member ID</td><td>{{ $memberId }}</td></tr>
-                    @endif
-                </table>
-
-                <p class="body-copy">
-                    Dear Member,<br>
-                    You are hereby appointed to the above responsibility by {{ $community->name }}. We trust that you will uphold the dignity of this role and work with integrity, discipline and unity for the welfare of the community.
-                </p>
-                <p class="body-copy">
-                    During your term, please support community activities, coordinate with the leadership team and protect the reputation and values of the organisation. This appointment is subject to the community rules and may be reviewed by the authorised community administration.
-                </p>
-                <div class="closing">{{ $community->name }} wishes you a successful and meaningful term of service.</div>
-            </section>
-
-            <footer class="certificate-footer">
-                <table class="footer-table">
-                    <tr>
-                        <td class="qr">
-                            <img class="qr-code" src="{{ $qrDataUri }}" alt="Certificate verification QR code">
-                            <div class="qr-note">Scan to verify certificate status and PDF integrity</div>
-                        </td>
-                        <td class="signature-cell">
-                            <div class="signature">
-                                <span class="issuer-name">{{ $issuerName }}</span><br>
-                                Authorized Community Office Bearer<br>
-                                {{ $community->name }}
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </footer>
-        </div>
-    </main>
+<main class="certificate" style="--primary:{{ $certificateTemplate->primary_color }};--secondary:{{ $certificateTemplate->secondary_color }};--accent:{{ $certificateTemplate->accent_color }}"><div class="canvas">
+    @if($backgroundDataUri)<img class="background" src="{{ $backgroundDataUri }}" alt="">@endif
+    <header class="header">
+        <div class="certificate-motto">{{ $certificateTemplate->motto }}</div><div class="certificate-promise">{{ $certificateTemplate->subtitle }}</div>
+        <table class="certificate-brand"><tr><td class="certificate-brand-logo">@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="">@endif</td><td><div class="certificate-community-name">{{ $community->name }}</div><div class="certificate-community-contact">@if($community->headquarters){{ $community->headquarters }} @endif @if($community->phone) · {{ $community->phone }}@endif</div></td></tr></table>
+        <div class="certificate-issuer-head"><strong>{{ $issuerName }}</strong><span>{{ $issuerTitle }}</span>@if($issuerMobile)<span>{{ $issuerMobile }}</span>@endif</div>
+        <div class="certificate-issuer-portrait">@if($issuerImageDataUri)<img src="{{ $issuerImageDataUri }}" alt="{{ $issuerName }}">@elseif($logoDataUri)<img src="{{ $logoDataUri }}" alt="{{ $community->name }}">@else<span class="certificate-issuer-placeholder">✦</span>@endif</div>
+    </header>
+    <table class="meta"><tr><td>Certificate No.: <strong>{{ $letterNumber }}</strong></td><td>Date: <strong>{{ $issuedAt->format('d M Y') }}</strong></td></tr></table><div class="date-meta">Date: <strong>{{ $issuedAt->format('d M Y') }}</strong></div>
+    <div class="title"><div class="title-hi">{{ $certificateTemplate->title_hi ?: 'मनोनयन प्रमाण पत्र' }}</div><div class="title-label">{{ $certificateTemplate->title_en }}</div></div>
+    <section class="content">
+        <p class="intro">This certificate is proudly presented to the following community member.</p>
+        <table class="recipient"><tr>
+            <td class="details"><table class="fields"><tr><td>Member Name</td><td class="member-name">{{ $memberName }}</td></tr>@if($certificateTemplate->show_address)<tr><td>Address</td><td>{{ $memberAddress }}</td></tr>@endif<tr><td>Post / Duty</td><td class="role">{{ $roleTitle }}@if($district) · {{ $district }}@endif</td></tr><tr><td>Tenure Period</td><td>As per community rules</td></tr>@if($certificateTemplate->show_member_id && $memberId)<tr><td>Member ID</td><td>{{ $memberId }}</td></tr>@endif @if($certificateTemplate->show_contact && $memberMobile)<tr><td>Contact</td><td>{{ $memberMobile }}</td></tr>@endif</table><p class="description">Dear <strong>{{ $memberName }}</strong>,<br>You are entrusted with this responsibility by <strong>{{ $community->name }}</strong>. Please serve with integrity, discipline and unity, uphold the dignity of the post and work for the welfare of the community.</p></td>
+            <td class="recipient-photo">@if($certificateTemplate->show_recipient_photo)<div class="photo-frame">@if($memberPhotoDataUri)<img src="{{ $memberPhotoDataUri }}" alt="{{ $memberName }}">@else<span class="photo-placeholder">✦</span>@endif</div>@endif<div class="photo-caption">{{ $memberName }}</div></td>
+        </tr></table>
+        <div class="wish">{{ $community->name }} wishes you a successful, bright and meaningful term of service.</div>
+    </section>
+    <table class="footer"><tr>@if($certificateTemplate->show_acceptance)<td class="approval"><strong class="approval-title">Acceptance / Acknowledgement</strong><p class="approval-copy">I accept this appointment and agree to follow the community’s rules, objectives and discipline.</p><div class="approval-row"><span class="approval-label">Signature</span><span class="approval-rule"></span></div><div class="approval-row"><span class="approval-label">Name</span><span>{{ $memberName }}</span></div><div class="approval-row"><span class="approval-label">Date</span><span class="approval-rule"></span></div></td>@endif<td class="seal">@if($certificateTemplate->show_qr)<div class="footer-qr"><img src="{{ $qrDataUri }}" alt="Verification QR"><span>Scan to verify this certificate and its current status.</span></div>@endif</td><td class="signature"><div class="signature-line">@if($signatureDataUri)<img class="signature-image" src="{{ $signatureDataUri }}" alt="{{ $issuerName }} signature">@endif<span class="signature-name">{{ $issuerName }}</span><span class="signature-title">{{ $issuerTitle }}<br>{{ $community->name }}</span></div></td></tr></table>
+    <div class="bottom">{{ $certificateTemplate->footer_text }}</div>
+</div></main>
 </body>
 </html>

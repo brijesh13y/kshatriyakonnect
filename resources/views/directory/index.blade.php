@@ -32,15 +32,15 @@
                 <article class="listing-card">
                     <span class="tag">{{ __('site.directory.modules.'.$module) }}</span>
                     @if($item->image_path)
-                        <img class="community-gallery-image" src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $item->title }}" loading="lazy">
+                        <img class="community-gallery-image" src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $item->localizedTitle() }}" loading="lazy">
                     @endif
-                    <h3><a class="listing-title-link" href="{{ $tenantCommunity ? route('tenant.directory.show', ['tenant' => $tenantCommunity->tenant_slug, 'module' => $module, 'slug' => $item->slug]) : route('directory.show', [$module, $item->slug]) }}">{{ $item->title }}</a></h3>
+                    <h3><a class="listing-title-link" href="{{ $tenantCommunity ? route('tenant.directory.show', ['tenant' => $tenantCommunity->tenant_slug, 'module' => $module, 'slug' => $item->slug]) : route('directory.show', [$module, $item->slug]) }}">{{ $item->localizedTitle() }}</a></h3>
                     @if($item->community)
                         <small><a class="text-link" href="{{ $tenantCommunity ? route('tenant.home', ['tenant' => $tenantCommunity->tenant_slug]) : route('communities.show', $item->community) }}">{{ $item->community->name }}</a></small>
                     @endif
-                    <p>{{ $item->summary }}</p>
-                    @if($item->location)
-                        <small>⌖ {{ $item->location }}</small>
+                    <p>{{ $item->localizedSummary() }}</p>
+                    @if($item->localizedLocation())
+                        <small>⌖ {{ $item->localizedLocation() }}</small>
                     @endif
                     @if($item->reviewed_at)
                         <small>{{ __('site.directory.reviewed') }} {{ $item->reviewed_at->format('d M Y') }}</small>

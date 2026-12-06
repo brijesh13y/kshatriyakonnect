@@ -17,7 +17,7 @@
             <p>{{ __('site.auth.login_help') }}</p>
             <form method="POST" action="{{ $tenantCommunity ? route('tenant.login.store', ['tenant' => $tenantCommunity->tenant_slug]) : route('login.store') }}">
                 @csrf
-                <label>{{ __('site.auth.email') }}<input type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus></label>
+                <label>{{ __('site.social.login_identifier') }}<input type="text" name="login" value="{{ old('login', old('email')) }}" autocomplete="username" required autofocus></label>
                 <label>{{ __('site.auth.password') }}<input type="password" name="password" autocomplete="current-password" required></label>
                 <label class="checkline"><input type="checkbox" name="remember"> <span>{{ __('site.auth.remember') }}</span></label>
                 <button class="btn btn-primary btn-full" type="submit">{{ __('site.auth.sign_in') }} <span aria-hidden="true">↗</span></button>

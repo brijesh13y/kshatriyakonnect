@@ -5,7 +5,11 @@
     <div><span class="eyebrow">OVERVIEW</span><h1>Portal dashboard</h1><p>A quick view of platform activity and items that need attention.</p></div>
     <div class="admin-page-actions"><a class="btn btn-primary" href="{{ route('admin.content.create') }}">Create content</a></div>
 </section>
-<section class="admin-dashboard-content">
+<section class="admin-dashboard-content admin-dashboard-page">
+    <div class="admin-section-intro">
+        <div><span class="eyebrow">AT A GLANCE</span><h2>Today on the platform</h2></div>
+        <span class="admin-section-note">Live platform totals</span>
+    </div>
     <div class="admin-stat-grid">
         <a class="admin-stat-card" href="{{ route('admin.users') }}"><span>Platform members</span><b>{{ number_format($members) }}</b><small>All registered accounts</small></a>
         <a class="admin-stat-card admin-stat-attention" href="{{ route('admin.users', ['status' => 'pending']) }}"><span>Pending member reviews</span><b>{{ number_format($pending) }}</b><small>Accounts awaiting review</small></a>

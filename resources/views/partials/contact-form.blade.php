@@ -9,8 +9,12 @@
         <input id="contact-email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255">
     </div>
     <div class="heritage-form-row">
+        <label for="contact-phone">{{ __('site.social.phone') }}</label>
+        <input id="contact-phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" maxlength="20">
+    </div>
+    <div class="heritage-form-row">
         <label for="contact-subject">{{ __('site.contact.subject') }}</label>
-        <input id="contact-subject" name="subject" type="text" value="{{ old('subject') }}" required maxlength="180">
+    <input id="contact-subject" name="subject" type="text" value="{{ old('subject', request('subject')) }}" required maxlength="180">
     </div>
     <div class="heritage-form-row">
         <label for="contact-message">{{ __('site.contact.message') }}</label>

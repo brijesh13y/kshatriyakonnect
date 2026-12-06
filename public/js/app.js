@@ -534,3 +534,18 @@ document.querySelectorAll('details.account-menu').forEach((menu) => {
         if (menu.open && !menu.contains(event.target)) menu.removeAttribute('open');
     });
 });
+
+const feedbackModal = document.querySelector('[data-feedback-modal]');
+const feedbackOpen = document.querySelector('[data-feedback-open]');
+const feedbackClose = feedbackModal?.querySelectorAll('[data-feedback-close]') || [];
+const setFeedbackModal = (open) => {
+    if (!feedbackModal) return;
+    feedbackModal.hidden = !open;
+    document.body.classList.toggle('feedback-modal-open', open);
+    if (open) feedbackModal.querySelector('input')?.focus();
+};
+feedbackOpen?.addEventListener('click', () => setFeedbackModal(true));
+feedbackClose.forEach((element) => element.addEventListener('click', () => setFeedbackModal(false)));
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && feedbackModal && !feedbackModal.hidden) setFeedbackModal(false);
+});

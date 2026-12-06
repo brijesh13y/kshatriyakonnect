@@ -2658,6 +2658,25 @@ a.footer-social-link:hover {
     max-width: 560px;
 }
 
+.registration-membership-card {
+    width: min(100%, 720px);
+    box-sizing: border-box;
+    margin-top: 2px;
+    padding: 20px 22px;
+    border: 1px solid #e4d2b8;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fffaf1, #f8eddc);
+    box-shadow: 0 8px 20px rgba(71, 38, 24, .06);
+}
+
+.registration-membership-card .registration-membership {
+    max-width: none;
+}
+
+.registration-membership-card .searchable-select {
+    width: 100%;
+}
+
 .registration-note {
     margin: 14px 0 0;
     color: #786a60;

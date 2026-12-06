@@ -17,7 +17,8 @@
     @php($tenantCommunity = request()->attributes->get('community_tenant'))
     @php($tenantHomeUrl = $tenantCommunity ? route('tenant.home', ['tenant' => $tenantCommunity->tenant_slug]) : route('home'))
     @php($tenantPagesUrl = $tenantCommunity ? route('tenant.pages.index', ['tenant' => $tenantCommunity->tenant_slug]) : route('about'))
-    @php($tenantLocaleUrl = $tenantCommunity ? route('tenant.preferences.locale', ['tenant' => $tenantCommunity->tenant_slug]) : route('preferences.locale'))
+    @php($pathWithoutLocale = trim(preg_replace('#^(en|hi)(/|$)#', '', request()->path()), '/'))
+    @php($languageUrl = fn ($locale) => url('/'.$locale.($pathWithoutLocale ? '/'.$pathWithoutLocale : '')))
     @php($portalUrl = $tenantCommunity ? route('tenant.member.dashboard', ['tenant' => $tenantCommunity->tenant_slug]) : (auth()->user()?->is_admin ? route('admin.dashboard') : route('member.dashboard')))
     @php($profileUrl = $tenantCommunity ? route('tenant.member.profile', ['tenant' => $tenantCommunity->tenant_slug]) : route('member.profile'))
     @php($communitiesUrl = route('communities.index'))
@@ -27,14 +28,10 @@
         <div class="container topinner">
             <span>{{ __('site.common.heritage_motto') }}</span>
             <div class="site-tools">
-                <form class="site-tool-form" method="POST" action="{{ $tenantLocaleUrl }}" data-locale-form>
-                    @csrf
-                    <label class="sr-only" for="site-locale">{{ __('site.language.label') }}</label>
-                    <select id="site-locale" name="locale" data-locale-select>
-                        <option value="en" @selected(app()->getLocale() === 'en')>{{ __('site.language.english') }}</option>
-                        <option value="hi" @selected(app()->getLocale() === 'hi')>{{ __('site.language.hindi') }}</option>
-                    </select>
-                </form>
+                <div class="site-tool-form" aria-label="{{ __('site.language.label') }}">
+                    <a href="{{ $languageUrl('en') }}" @if(app()->getLocale() === 'en') aria-current="page" @endif>{{ __('site.language.english') }}</a>
+                    <a href="{{ $languageUrl('hi') }}" @if(app()->getLocale() === 'hi') aria-current="page" @endif>{{ __('site.language.hindi') }}</a>
+                </div>
                 <div class="accessibility-tools" role="group" aria-label="{{ __('site.accessibility.controls') }}">
                     <button type="button" data-text-size="decrease" aria-label="{{ __('site.accessibility.decrease_text') }}">A−</button>
                     <button type="button" data-text-size="increase" aria-label="{{ __('site.accessibility.increase_text') }}">A+</button>
@@ -48,7 +45,7 @@
         <div class="container navwrap">
             <a class="brand" href="{{ $tenantHomeUrl }}" aria-label="{{ __('site.brand.home_label') }}">
                 <img class="brandmark{{ $siteLogoIsMain ? ' brandmark-main' : '' }}" src="{{ $siteLogoUrl }}" alt="{{ $siteLogoIsMain ? __('site.brand.logo_alt') : $siteBrandName.' logo' }}" width="{{ $siteLogoIsMain ? 180 : 48 }}" height="{{ $siteLogoIsMain ? 60 : 48 }}" fetchpriority="high" decoding="async">
-                @if(!$siteLogoIsMain)
+                @if(!$siteLogoIsMain && !$tenantCommunity)
                     <span>
                         <b>{{ $siteBrandName }}</b>
                         <small>{{ __('site.brand.community_portal') }}</small>
@@ -108,6 +105,8 @@
     <main id="main-content">
         @yield('content')
     </main>
+
+    @include('partials.social-feedback-rail')
 
     @include('partials.footer')
 

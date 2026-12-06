@@ -20,7 +20,7 @@
                         <span class="community-logo community-logo-placeholder" aria-hidden="true">{{ mb_substr($community->name, 0, 1) }}</span>
                     @endif
                     <h3>{{ $community->name }}</h3>
-                    <p>{{ \Illuminate\Support\Str::limit($community->description, 140) }}</p>
+                    <p>{{ \Illuminate\Support\Str::limit(trim(strip_tags($community->description)), 140) }}</p>
                     @if($community->headquarters)<small>⌖ {{ $community->headquarters }}</small>@endif
                     <small>{{ number_format($community->active_memberships_count) }} {{ __('site.community.members') }}</small>
                     <span class="text-link">{{ __('site.community.view') }} ↗</span>

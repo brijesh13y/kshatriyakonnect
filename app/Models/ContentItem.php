@@ -10,13 +10,44 @@ class ContentItem extends Model {
     public const COMMUNITY_MANAGEABLE_MODULES = ['history','organization','leadership','gallery','jobs','scholarships','schemes','events','news','sports','legal','volunteer'];
     public const DIRECTORY_MODULES = ['businesses','professionals','jobs','scholarships','schemes','events','sports','legal','volunteer',...self::COMMUNITY_PROFILE_MODULES,'news','education'];
     public const MODULES = [...self::COMMUNITY_PROFILE_MODULES,...self::COMMUNITY_RESOURCE_MODULES];
-    protected $fillable = ['community_id','module','title','slug','summary','body','location','source_url','image_path','parent_id','reviewed_at','status','featured','published_at','created_by'];
-    protected function casts(): array { return ['reviewed_at'=>'date','published_at'=>'datetime','featured'=>'boolean']; }
+    protected $fillable = ['community_id','module','title','slug','summary','body','location','source_url','image_path','parent_id','reviewed_at','status','featured','published_at','created_by','translations'];
+    protected function casts(): array { return ['reviewed_at'=>'date','published_at'=>'datetime','featured'=>'boolean','translations'=>'array']; }
+    public function translated(string $field, ?string $locale = null): mixed
+    {
+        $locale ??= app()->getLocale();
+
+        return data_get($this->translations, $locale.'.'.$field) ?: $this->getAttribute($field);
+    }
+
+    public function localizedTitle(?string $locale = null): string
+    {
+        return (string) $this->translated('title', $locale);
+    }
+
+    public function localizedSummary(?string $locale = null): ?string
+    {
+        return $this->translated('summary', $locale);
+    }
+
+    public function localizedBody(?string $locale = null): string
+    {
+        return (string) $this->translated('body', $locale);
+    }
+
+    public function localizedLocation(?string $locale = null): ?string
+    {
+        return $this->translated('location', $locale);
+    }
     public function setBodyAttribute(?string $value): void {
         $this->attributes['body'] = app(RichTextSanitizer::class)->sanitize($value);
     }
     public function getRenderedBodyAttribute(): string {
         return app(RichTextSanitizer::class)->sanitize($this->attributes['body'] ?? '');
+    }
+
+    public function getLocalizedRenderedBodyAttribute(): string
+    {
+        return app(RichTextSanitizer::class)->sanitize($this->localizedBody());
     }
     public function scopePublished(Builder $query): Builder {
         return $query->where('status','published')

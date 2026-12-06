@@ -258,8 +258,8 @@
                             </span>
                             <span class="heritage-opportunity-type">{{ ucfirst($item->module) }}</span>
                         </div>
-                        <h3>{{ $item->title }}</h3>
-                        <p>{{ $item->summary }}</p>
+                        <h3>{{ $item->localizedTitle() }}</h3>
+                        <p>{{ $item->localizedSummary() }}</p>
                         <a class="heritage-opportunity-link" href="{{ route('directory.show', [$item->module, $item->slug]) }}">
                             <span>{{ __('site.home.explore_opportunity') }}</span><span class="heritage-opportunity-arrow" aria-hidden="true">→</span>
                         </a>
@@ -305,11 +305,11 @@
                             </span>
                             <span class="heritage-event-copy">
                                 <span class="heritage-event-type">{{ __('site.home.event_type') }}</span>
-                                <b>{{ $event->title }}</b>
-                                <span>{{ $event->summary }}</span>
+                                <b>{{ $event->localizedTitle() }}</b>
+                                <span>{{ $event->localizedSummary() }}</span>
                                 <small>
                                     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" /><circle cx="10" cy="8" r="2" /></svg>
-                                    {{ $event->location ?: __('site.home.location_soon') }}
+                                    {{ $event->localizedLocation() ?: __('site.home.location_soon') }}
                                 </small>
                             </span>
                             <span class="heritage-event-arrow" aria-hidden="true">↗</span>

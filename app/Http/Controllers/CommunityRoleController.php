@@ -28,7 +28,7 @@ class CommunityRoleController extends Controller
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('is_active', $status === 'active'))
             ->orderByDesc('is_system')
             ->orderBy('name')
-            ->paginate(30)
+            ->paginate(10)
             ->withQueryString();
 
         return view('admin.community-roles', compact('roles'));

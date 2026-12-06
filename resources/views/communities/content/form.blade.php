@@ -3,6 +3,8 @@
 @section('title', $item->exists ? 'Edit community content' : 'Add community content')
 @section('content')
 @php($tenantCommunity = request()->attributes->get('community_tenant'))
+@php($isHindi = app()->getLocale() === 'hi')
+@php($formValue = fn (string $field) => old($field, $isHindi ? ($item->translations['hi'][$field] ?? '') : $item->{$field}))
 <section class="page-hero compact community-content-hero">
     <div class="container">
         <span class="eyebrow eyebrow-light">{{ $community->name }}</span>
@@ -29,16 +31,16 @@
                     @foreach($organizationParents as $parent)
                         @continue($item->exists && $item->is($parent))
                         <option value="{{ $parent->id }}" @selected((string) old('parent_id', $item->parent_id) === (string) $parent->id)>
-                            {{ $parent->title }}@if($parent->location) — {{ $parent->location }}@endif
+                            {{ $parent->localizedTitle() }}@if($parent->localizedLocation()) — {{ $parent->localizedLocation() }}@endif
                         </option>
                     @endforeach
                 </select>
                 <small class="block">{{ __('site.community.reports_to_hint') }}</small>
             </label>
-            <label>Title<input name="title" maxlength="180" required value="{{ old('title', $item->title) }}"></label>
-            <label>Short summary<input name="summary" maxlength="400" value="{{ old('summary', $item->summary) }}"></label>
+            <label>{{ $isHindi ? 'शीर्षक' : 'Title' }}<input name="title" maxlength="180" required value="{{ $formValue('title') }}"></label>
+            <label>{{ $isHindi ? 'संक्षिप्त विवरण' : 'Short summary' }}<input name="summary" maxlength="400" value="{{ $formValue('summary') }}"></label>
             <div class="editor-form-section"><span>02</span><div><b>Story and details</b><small>Use the editor to make the information easy to read.</small></div></div>
-            <label id="community-content-body-label" for="community-content-body">Details</label>
+            <label id="community-content-body-label" for="community-content-body">{{ $isHindi ? 'विवरण' : 'Details' }}</label>
             <div class="community-rich-editor" data-rich-editor>
                 <div class="community-rich-editor-toolbar" data-rich-editor-toolbar role="toolbar" aria-label="{{ __('site.community.rich_text.toolbar') }}" hidden>
                     <button type="button" data-rich-command="bold" aria-label="{{ __('site.community.rich_text.bold') }}" title="{{ __('site.community.rich_text.bold') }}"><strong>B</strong></button>
@@ -51,17 +53,17 @@
                     <button type="button" data-rich-command="createLink" aria-label="{{ __('site.community.rich_text.link') }}" title="{{ __('site.community.rich_text.link') }}">↗</button>
                 </div>
                 <div id="community-content-body-editor" class="community-rich-editor-surface" data-rich-editor-surface contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="community-content-body-label" aria-describedby="community-content-body-help" hidden></div>
-                <textarea id="community-content-body" class="community-rich-editor-source" name="body" rows="8" maxlength="20000" required data-rich-editor-source>{{ $richTextSanitizer->sanitize(old('body', $item->body)) }}</textarea>
+                <textarea id="community-content-body" class="community-rich-editor-source" name="body" rows="8" maxlength="20000" required data-rich-editor-source>{{ $richTextSanitizer->sanitize($formValue('body')) }}</textarea>
                 <small id="community-content-body-help" class="block">{{ __('site.community.rich_text.help') }}</small>
             </div>
             <div class="editor-form-section"><span>03</span><div><b>Publishing details</b><small>Add supporting media, location and publication controls.</small></div></div>
             @if($item->image_path)
-                <p><img class="community-content-image-preview" src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $item->title }}" loading="lazy"></p>
+                <p><img class="community-content-image-preview" src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $item->localizedTitle() }}" loading="lazy"></p>
                 <label class="checkline"><input type="checkbox" name="remove_image" value="1"> {{ __('site.community.remove_image') }}</label>
             @endif
             <label>{{ __('site.community.image') }}<input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="block">{{ __('site.community.image_hint') }}</small></label>
             <div class="form-row">
-                <label>Location<input name="location" maxlength="180" value="{{ old('location', $item->location) }}"></label>
+                <label>{{ $isHindi ? 'स्थान' : 'Location' }}<input name="location" maxlength="180" value="{{ $formValue('location') }}"></label>
                 <label>Official source URL<input type="url" name="source_url" maxlength="500" value="{{ old('source_url', $item->source_url) }}"></label>
             </div>
             <div class="form-row">

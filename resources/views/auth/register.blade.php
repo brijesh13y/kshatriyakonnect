@@ -44,7 +44,18 @@
                     <label>Occupation / Profession <small>व्यवसाय / पेशा</small><select name="occupation" required><option value="">Select / चुनें</option>@foreach(['Business','Agriculture','Government Service','Private Service','Professional','Student','Homemaker','Other'] as $occupation)<option value="{{ $occupation }}" @selected(old('occupation') === $occupation)>{{ $occupation }}</option>@endforeach</select></label>
                     <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
                     <label>Profile Photograph <small>प्रोफाइल फोटो · JPG, PNG (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
-                    <label>Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small><input name="referred_by" value="{{ old('referred_by') }}" maxlength="160"></label>
+                    <label class="registration-field-wide referred-user-field">
+                        Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small>
+                        <select name="referred_by_user_id" id="referred-by-user" data-search-placeholder="Search registered user / पंजीकृत सदस्य खोजें" aria-describedby="referred-by-help">
+                            <option value="">No referrer / कोई संदर्भदाता नहीं</option>
+                            @foreach($registeredUsers as $registeredUser)
+                                <option value="{{ $registeredUser->id }}" @selected((string) old('referred_by_user_id') === (string) $registeredUser->id)>
+                                    {{ $registeredUser->name }} — {{ $registeredUser->email }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <small id="referred-by-help">Only active registered members are shown. Search by name or email, then select the member.</small>
+                    </label>
                 </div>
             </section>
 
@@ -85,6 +96,7 @@
                     <span>04</span>
                     <div><h2 id="membership-heading">Membership Details <small>सदस्यता विवरण</small></h2></div>
                 </div>
+                <div class="registration-membership-card">
                 <label class="registration-membership">Membership Category <small>सदस्यता श्रेणी</small>
                     <select name="membership_type" required>
                         <option value="">Select a membership / सदस्यता चुनें</option>
@@ -93,6 +105,7 @@
                         <option value="patron" @selected(old('membership_type') === 'patron')>Patron Membership – संरक्षक सदस्यता</option>
                     </select>
                 </label>
+                </div>
                 <p class="registration-note">Your membership ID and registration date are generated after registration. Membership status remains pending until reviewed. Payment is not collected on this form.</p>
             </section>
 
@@ -145,6 +158,89 @@
                 document.addEventListener('DOMContentLoaded', function () {
                     const form = document.querySelector('.registration-form');
                     if (!form) return;
+                    form.querySelectorAll('select:not([multiple])').forEach((select, index) => {
+                        if (select.closest('.searchable-select')) return;
+
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'searchable-select';
+                        const search = document.createElement('input');
+                        search.type = 'search';
+                        search.className = 'searchable-select-input';
+                        search.placeholder = select.dataset.searchPlaceholder || select.options[0]?.textContent.trim() || 'Search or select';
+                        search.autocomplete = 'off';
+                        search.setAttribute('role', 'combobox');
+                        search.setAttribute('aria-expanded', 'false');
+                        search.setAttribute('aria-autocomplete', 'list');
+                        search.setAttribute('aria-controls', `searchable-options-${index}`);
+                        const options = document.createElement('div');
+                        options.className = 'searchable-select-options';
+                        options.id = `searchable-options-${index}`;
+                        options.hidden = true;
+                        options.setAttribute('role', 'listbox');
+                        wrapper.append(search, options);
+                        select.parentNode.insertBefore(wrapper, select);
+                        wrapper.append(select);
+                        select.classList.add('searchable-select-native');
+
+                        const close = () => {
+                            options.hidden = true;
+                            search.setAttribute('aria-expanded', 'false');
+                        };
+                        const sync = () => {
+                            const selected = select.selectedOptions[0];
+                            search.value = selected?.value ? selected.textContent.trim() : '';
+                            search.disabled = select.disabled;
+                            options.replaceChildren();
+                            Array.from(select.options).forEach((option) => {
+                                if (option.hidden || option.disabled) return;
+                                const button = document.createElement('button');
+                                button.type = 'button';
+                                button.className = 'searchable-select-option';
+                                button.textContent = option.textContent.trim();
+                                button.setAttribute('role', 'option');
+                                button.dataset.value = option.value;
+                                button.setAttribute('aria-selected', option.selected ? 'true' : 'false');
+                                button.addEventListener('mousedown', (event) => event.preventDefault());
+                                button.addEventListener('click', () => {
+                                    select.value = option.value;
+                                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                                    sync();
+                                    close();
+                                });
+                                options.append(button);
+                            });
+                        };
+                        const open = (refresh = true) => {
+                            if (search.disabled) return;
+                            if (refresh) sync();
+                            options.hidden = false;
+                            search.setAttribute('aria-expanded', 'true');
+                        };
+                        search.addEventListener('focus', open);
+                        search.addEventListener('click', open);
+                        search.addEventListener('input', () => {
+                            // Do not call sync() while typing: sync() restores the
+                            // selected option and would erase the user's query.
+                            open(false);
+                            const query = search.value.toLowerCase().trim();
+                            options.querySelectorAll('.searchable-select-option').forEach((option) => {
+                                option.hidden = query !== '' && !option.textContent.toLowerCase().includes(query);
+                            });
+                        });
+                        search.addEventListener('keydown', (event) => {
+                            if (event.key === 'Escape') close();
+                            if (event.key === 'Enter') {
+                                const first = options.querySelector('.searchable-select-option:not([hidden])');
+                                if (first) first.click();
+                            }
+                        });
+                        select.addEventListener('change', sync);
+                        document.addEventListener('click', (event) => {
+                            if (!wrapper.contains(event.target)) close();
+                        });
+                        new MutationObserver(sync).observe(select, { attributes: true, childList: true, subtree: true });
+                        sync();
+                    });
                     const profilePhoto = form.querySelector('input[name="profile_photo"]');
                     if (profilePhoto) profilePhoto.required = true;
                     form.querySelector('option[value="patron"]')?.remove();

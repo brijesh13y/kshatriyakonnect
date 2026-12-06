@@ -222,6 +222,20 @@
                 <a class="heritage-text-link" href="{{ route('directory', 'jobs') }}">{{ __('site.home.all_opportunities') }} <span aria-hidden="true">→</span></a>
             </div>
             <div class="heritage-opportunity-grid">
+                <article class="heritage-opportunity-card heritage-opportunity-business">
+                    <div class="heritage-opportunity-card-top">
+                        <span class="heritage-opportunity-icon" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                                <path d="M9 21h30l-3-10H12L9 21ZM12 21v16h24V21M18 37V26h12v11" />
+                                <path class="service-icon-detail" d="M9 21a4 4 0 0 0 8 0 4 4 0 0 0 8 0 4 4 0 0 0 8 0 4 4 0 0 0 8 0M18 11V7h12v4" />
+                            </svg>
+                        </span>
+                        <span class="heritage-opportunity-type">{{ __('site.home.business_network_type') }}</span>
+                    </div>
+                    <h3>{{ __('site.home.business_network_title') }}</h3>
+                    <p>{{ __('site.home.business_network_description') }}</p>
+                    <a class="heritage-opportunity-link" href="{{ route('directory', 'businesses') }}"><span>{{ __('site.home.business_network_link') }}</span><span class="heritage-opportunity-arrow" aria-hidden="true">→</span></a>
+                </article>
                 @forelse($opportunities as $item)
                     @php($opportunityIcon = match($item->module) {
                         'jobs' => 'careers',
@@ -253,8 +267,8 @@
                             </span>
                             <span class="heritage-opportunity-type">{{ ucfirst($item->module) }}</span>
                         </div>
-                        <h3>{{ $item->title }}</h3>
-                        <p>{{ $item->summary }}</p>
+                        <h3>{{ $item->localizedTitle() }}</h3>
+                        <p>{{ $item->localizedSummary() }}</p>
                         <a class="heritage-opportunity-link" href="{{ route('directory.show', [$item->module, $item->slug]) }}">
                             <span>{{ __('site.home.explore_opportunity') }}</span><span class="heritage-opportunity-arrow" aria-hidden="true">→</span>
                         </a>
@@ -300,11 +314,11 @@
                             </span>
                             <span class="heritage-event-copy">
                                 <span class="heritage-event-type">{{ __('site.home.event_type') }}</span>
-                                <b>{{ $event->title }}</b>
-                                <span>{{ $event->summary }}</span>
+                                <b>{{ $event->localizedTitle() }}</b>
+                                <span>{{ $event->localizedSummary() }}</span>
                                 <small>
                                     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" /><circle cx="10" cy="8" r="2" /></svg>
-                                    {{ $event->location ?: __('site.home.location_soon') }}
+                                    {{ $event->localizedLocation() ?: __('site.home.location_soon') }}
                                 </small>
                             </span>
                             <span class="heritage-event-arrow" aria-hidden="true">↗</span>

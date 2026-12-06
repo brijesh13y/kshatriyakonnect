@@ -1,13 +1,4 @@
 @php($clansByRajvansh = $clans->groupBy('rajvansh'))
-<label>Rajvansh <small>राजवंश</small>
-    <select name="rajvansh" id="rajvansh-select" @required($required)>
-        <option value="">Select / चुनें</option>
-        @foreach($clansByRajvansh as $code => $lineageClans)
-            @php($lineage = $lineageClans->first())
-            <option value="{{ $code }}" @selected(old('rajvansh', $selectedRajvansh) === $code)>{{ $lineage->rajvansh_name }} – {{ $lineage->rajvansh_name_hi }}</option>
-        @endforeach
-    </select>
-</label>
 <label>Clan / Surname <small>कुल / उपनाम</small>
     <select name="rajvansh_clan_id" id="rajvansh-clan-select" @required($required)>
         <option value="">Select / चुनें</option>
@@ -19,6 +10,15 @@
                     </option>
                 @endforeach
             </optgroup>
+        @endforeach
+    </select>
+</label>
+<label>Rajvansh <small>राजवंश</small>
+    <select name="rajvansh" id="rajvansh-select" @required($required)>
+        <option value="">Select / चुनें</option>
+        @foreach($clansByRajvansh as $code => $lineageClans)
+            @php($lineage = $lineageClans->first())
+            <option value="{{ $code }}" @selected(old('rajvansh', $selectedRajvansh) === $code)>{{ $lineage->rajvansh_name }} – {{ $lineage->rajvansh_name_hi }}</option>
         @endforeach
     </select>
 </label>
@@ -39,6 +39,14 @@
             if (!available && option.selected) clanSelect.value = '';
         });
     };
+
+    clanSelect.addEventListener('change', () => {
+        const selectedClan = clanSelect.selectedOptions[0];
+        if (selectedClan?.dataset.rajvansh) {
+            lineageSelect.value = selectedClan.dataset.rajvansh;
+        }
+        updateClanOptions();
+    });
 
     lineageSelect.addEventListener('change', updateClanOptions);
     updateClanOptions();
