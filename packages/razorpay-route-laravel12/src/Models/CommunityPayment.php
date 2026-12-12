@@ -2,6 +2,7 @@
 
 namespace YourVendor\RazorpayRoute\Models;
 
+use App\Models\Community;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -16,6 +17,11 @@ class CommunityPayment extends Model
         'subscription_ends_at' => 'datetime',
         'gateway_response' => 'array',
     ];
+
+    public function community(): BelongsTo
+    {
+        return $this->belongsTo(Community::class, 'community_id');
+    }
 
     public function communityAccount(): BelongsTo
     {
