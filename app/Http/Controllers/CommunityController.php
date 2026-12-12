@@ -515,6 +515,20 @@ class CommunityController extends Controller
 
         $membership = $community->memberships()->where('user_id', $user->id)->firstOrFail();
         if ($data['status'] === 'active' && $membership->payment_status === 'pending') {
+            // Recover the membership state if Razorpay verification completed
+            // but the asynchronous webhook has not updated this row yet.
+            $paymentCaptured = PaymentTransaction::query()
+                ->where('user_id', $user->id)
+                ->where('community_id', $community->id)
+                ->where('community_membership_id', $membership->id)
+                ->where('status', 'paid')
+                ->exists();
+
+            if ($paymentCaptured) {
+                $membership->update(['payment_status' => 'paid']);
+            }
+        }
+        if ($data['status'] === 'active' && $membership->payment_status === 'pending') {
             throw ValidationException::withMessages([
                 'status' => 'This member must complete the registration payment before approval.',
             ]);

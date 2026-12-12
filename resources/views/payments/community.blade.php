@@ -38,7 +38,7 @@
                                 form.razorpay_signature.value = result.razorpay_signature;
                                 const verify = await fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}, credentials: 'same-origin'});
                                 if (!verify.ok) throw new Error('Payment verification failed. Please contact support before retrying.');
-                                window.location.reload();
+                                window.location.href = '{{ route('member.dashboard') }}';
                             },
                             modal: {ondismiss: () => { button.disabled = false; }}, theme: {color: '#7c2d26'}
                         });

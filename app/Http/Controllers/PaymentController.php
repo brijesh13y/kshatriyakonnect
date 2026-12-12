@@ -88,7 +88,7 @@ class PaymentController extends Controller
             $payment->update([
                 'gateway' => 'razorpay',
                 'gateway_order_id' => $order['id'],
-                'gateway_payload' => ['mode' => 'test', 'order_created' => true],
+                'gateway_payload' => ['mode' => config('razorpay-route.mode'), 'order_created' => true],
             ]);
         });
 
@@ -119,9 +119,36 @@ class PaymentController extends Controller
         abort_unless((int) ($remote['amount'] ?? -1) === (int) round(((float) $payment->amount) * 100), 422);
         abort_unless(($remote['currency'] ?? null) === $payment->currency, 422);
 
+        // Checkout verification is already protected by the Razorpay signature
+        // and the server-side payment lookup. Mark a captured payment locally
+        // now so the member is not stuck on the checkout page while waiting for
+        // the asynchronous webhook/queue. The webhook remains idempotent
+        // reconciliation for retries and later status changes.
+        if (($remote['status'] ?? null) === 'captured') {
+            DB::transaction(function () use ($payment, $data, $remote): void {
+                $payment->update([
+                    'status' => 'paid',
+                    'gateway_payment_id' => $data['razorpay_payment_id'],
+                    'gateway_payload' => $remote,
+                    'paid_at' => now(),
+                ]);
+                $payment->membership()->update(['payment_status' => 'paid']);
+
+                CommunityPayment::where('payment_transaction_id', $payment->id)->update([
+                    'razorpay_payment_id' => $data['razorpay_payment_id'],
+                    'payment_status' => 'captured',
+                    'paid_at' => now(),
+                    'gateway_response' => $remote,
+                ]);
+            });
+        }
+
         return response()->json([
             'verified' => true,
-            'message' => 'Payment verified. Membership status will update after the signed captured webhook is processed.',
+            'captured' => ($remote['status'] ?? null) === 'captured',
+            'message' => ($remote['status'] ?? null) === 'captured'
+                ? 'Payment verified and recorded successfully.'
+                : 'Payment verified and is awaiting Razorpay capture confirmation.',
         ]);
     }
 
