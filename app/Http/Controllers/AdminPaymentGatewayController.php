@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaymentGatewaySetting;
+use App\Models\PaymentTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use YourVendor\RazorpayRoute\Models\CommunityPayment;
 
 class AdminPaymentGatewayController extends Controller
 {
@@ -45,10 +45,9 @@ class AdminPaymentGatewayController extends Controller
         $query = $this->paymentQuery($filters);
         $summary = [
             'total' => (clone $query)->count(),
-            'captured' => (clone $query)->where('payment_status', 'captured')->count(),
-            'gross_paise' => (int) (clone $query)->where('payment_status', 'captured')->sum('amount'),
-            'refunded_paise' => (int) (clone $query)->sum('refunded_amount'),
-            'failed' => (clone $query)->whereIn('payment_status', ['failed', 'refunded'])->count(),
+            'captured' => (clone $query)->where('status', 'paid')->count(),
+            'gross_amount' => (float) (clone $query)->where('status', 'paid')->sum('amount'),
+            'failed' => (clone $query)->whereIn('status', ['failed', 'refunded'])->count(),
         ];
         $payments = $query
             ->latest()
@@ -72,20 +71,19 @@ class AdminPaymentGatewayController extends Controller
 
         return response()->streamDownload(function () use ($payments): void {
             $output = fopen('php://output', 'wb');
-            fputcsv($output, ['Transaction ID', 'Razorpay Order ID', 'Razorpay Payment ID', 'Member', 'Email', 'Community', 'Amount', 'Currency', 'Payment Status', 'Payout Status', 'Refunded', 'Paid At', 'Created At']);
+            fputcsv($output, ['Transaction ID', 'Gateway Order ID', 'Gateway Payment ID', 'Member', 'Email', 'Community', 'Amount', 'Currency', 'Payment Status', 'Payout Status', 'Paid At', 'Created At']);
             foreach ($payments as $payment) {
                 fputcsv($output, [
-                    $payment->transaction_uuid,
-                    $payment->razorpay_order_id,
-                    $payment->razorpay_payment_id,
+                    $payment->id,
+                    $payment->gateway_order_id,
+                    $payment->gateway_payment_id,
                     $payment->user?->name,
                     $payment->user?->email,
                     $payment->community?->name,
-                    number_format($payment->amount / 100, 2, '.', ''),
+                    number_format((float) $payment->amount, 2, '.', ''),
                     $payment->currency,
-                    $payment->payment_status,
-                    $payment->transfer?->status ?? $payment->transfer_status,
-                    number_format($payment->refunded_amount / 100, 2, '.', ''),
+                    $payment->status,
+                    $payment->communityPayment?->transfer?->status ?? $payment->communityPayment?->transfer_status ?? 'pending',
                     optional($payment->paid_at)->toIso8601String(),
                     optional($payment->created_at)->toIso8601String(),
                 ]);
@@ -99,14 +97,14 @@ class AdminPaymentGatewayController extends Controller
 
     private function paymentQuery(array $filters)
     {
-        return CommunityPayment::query()
-            ->with(['community:id,name', 'user:id,name,email', 'transfer'])
-            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('payment_status', $status))
+        return PaymentTransaction::query()
+            ->with(['community:id,name', 'user:id,name,email', 'communityPayment.transfer'])
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status === 'captured' ? 'paid' : $status))
             ->when($filters['community_id'] ?? null, fn ($query, $id) => $query->where('community_id', $id))
             ->when($filters['search'] ?? null, function ($query, $search): void {
                 $query->where(function ($query) use ($search): void {
-                    $query->where('razorpay_order_id', 'like', "%{$search}%")
-                        ->orWhere('razorpay_payment_id', 'like', "%{$search}%")
+                    $query->where('gateway_order_id', 'like', "%{$search}%")
+                        ->orWhere('gateway_payment_id', 'like', "%{$search}%")
                         ->orWhereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
                 });
             })

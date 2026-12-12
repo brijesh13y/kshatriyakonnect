@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use YourVendor\RazorpayRoute\Models\CommunityPayment;
 
 class PaymentTransaction extends Model
 {
@@ -21,4 +23,5 @@ class PaymentTransaction extends Model
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function community(): BelongsTo { return $this->belongsTo(Community::class); }
     public function membership(): BelongsTo { return $this->belongsTo(CommunityMembership::class, 'community_membership_id'); }
+    public function communityPayment(): HasOne { return $this->hasOne(CommunityPayment::class, 'payment_transaction_id'); }
 }

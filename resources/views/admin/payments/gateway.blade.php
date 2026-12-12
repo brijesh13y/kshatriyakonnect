@@ -20,8 +20,7 @@
     <div class="admin-stats-grid">
         <div class="stat-card"><span>Total records</span><strong>{{ number_format($summary['total']) }}</strong></div>
         <div class="stat-card"><span>Captured</span><strong>{{ number_format($summary['captured']) }}</strong></div>
-        <div class="stat-card"><span>Gross collected</span><strong>INR {{ number_format($summary['gross_paise'] / 100, 2) }}</strong></div>
-        <div class="stat-card"><span>Refunded</span><strong>INR {{ number_format($summary['refunded_paise'] / 100, 2) }}</strong></div>
+        <div class="stat-card"><span>Gross collected</span><strong>INR {{ number_format($summary['gross_amount'], 2) }}</strong></div>
         <div class="stat-card"><span>Failed / refunded</span><strong>{{ number_format($summary['failed']) }}</strong></div>
     </div>
     <form method="GET" action="{{ route('admin.payments.gateway') }}" class="admin-form-grid">
@@ -33,7 +32,7 @@
         <div class="admin-form-actions"><button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-secondary" href="{{ route('admin.payments.gateway') }}">Clear</a></div>
     </form>
     <div class="table-wrap"><table class="admin-table"><thead><tr><th>Transaction</th><th>Member</th><th>Community</th><th>Amount</th><th>Payment</th><th>Payout</th><th>Date</th></tr></thead><tbody>
-    @forelse($payments as $payment)<tr><td>{{ $payment->razorpay_payment_id ?: $payment->razorpay_order_id }}<small class="block">{{ $payment->transaction_uuid }}</small></td><td>{{ $payment->user?->name ?? '—' }}<small class="block">{{ $payment->user?->email }}</small></td><td>{{ $payment->community?->name ?? '—' }}</td><td>{{ $payment->currency }} {{ number_format($payment->amount / 100, 2) }}</td><td><span class="status status-{{ $payment->payment_status === 'captured' ? 'active' : 'pending' }}">{{ ucfirst(str_replace('_', ' ', $payment->payment_status)) }}</span></td><td>{{ ucfirst(str_replace('_', ' ', $payment->transfer?->status ?? $payment->transfer_status)) }}</td><td>{{ $payment->created_at?->format('d M Y H:i') }}</td></tr>@empty<tr><td colspan="7" class="muted">No payments match the selected filters.</td></tr>@endforelse
+    @forelse($payments as $payment)<tr><td>{{ $payment->gateway_payment_id ?: $payment->gateway_order_id ?: 'Transaction #'.$payment->id }}<small class="block">Transaction #{{ $payment->id }}</small></td><td>{{ $payment->user?->name ?? '—' }}<small class="block">{{ $payment->user?->email }}</small></td><td>{{ $payment->community?->name ?? '—' }}</td><td>{{ $payment->currency }} {{ number_format((float) $payment->amount, 2) }}</td><td><span class="status status-{{ $payment->status === 'paid' ? 'active' : 'pending' }}">{{ ucfirst($payment->status === 'paid' ? 'captured' : str_replace('_', ' ', $payment->status)) }}</span></td><td>{{ ucfirst(str_replace('_', ' ', $payment->communityPayment?->transfer?->status ?? $payment->communityPayment?->transfer_status ?? 'pending')) }}</td><td>{{ ($payment->paid_at ?? $payment->created_at)?->format('d M Y H:i') }}</td></tr>@empty<tr><td colspan="7" class="muted">No payments match the selected filters.</td></tr>@endforelse
     </tbody></table></div>{{ $payments->links() }}
 </section>
 @endsection
