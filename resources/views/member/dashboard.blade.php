@@ -12,6 +12,14 @@
         <div class="member-stat-card"><span class="member-stat-icon">♧</span><small>Communities</small><strong>{{ $memberships->count() }}</strong><em>{{ $activeMemberships }} active · {{ $pendingMemberships }} pending</em></div>
         <div class="member-stat-card"><span class="member-stat-icon">▣</span><small>Certificates</small><strong>{{ $documents->count() }}</strong><em>Official community documents</em></div>
     </div>
+    @if($pendingPayments->isNotEmpty())
+        <div class="panel payment-resume-panel">
+            <div class="panel-head"><div><span class="eyebrow">PAYMENT ACTION REQUIRED</span><h2>Complete your pending registration</h2><p class="muted">A previous payment was not completed. You can safely resume it below.</p></div></div>
+            @foreach($pendingPayments as $pendingPayment)
+                <div class="payment-resume-row"><div><b>{{ $pendingPayment->community?->name ?? 'Community registration' }}</b><small class="block">{{ $pendingPayment->currency }} {{ number_format((float) $pendingPayment->amount, 2) }} · Started {{ $pendingPayment->created_at?->format('d M Y, h:i A') }}</small></div><a class="btn btn-primary" href="{{ route('member.community-payment.show', $pendingPayment) }}">Complete payment</a></div>
+            @endforeach
+        </div>
+    @endif
     <div class="dashboard-grid">
         <div class="dashboard-main">
             <div class="panel">

@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use App\Models\DocumentRecord;
 use App\Models\Community;
 use App\Models\RajvanshClan;
+use App\Models\PaymentTransaction;
 use App\Services\LocationInputService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,14 @@ class MemberController extends Controller {
         return view('member.dashboard', [
             'profile' => $user->profile,
             'memberships' => $memberships,
+            'pendingPayments' => PaymentTransaction::query()
+                ->where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->whereHas('membership', fn ($query) => $query->where('payment_status', 'pending'))
+                ->when($tenant, fn ($query) => $query->where('community_id', $tenant->id))
+                ->with('community')
+                ->latest()
+                ->get(),
             'documents' => DocumentRecord::where('user_id', $user->id)
                 ->where('document_status', 'Issued')
                 ->where('is_latest_version', true)
