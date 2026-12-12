@@ -23,6 +23,11 @@ class CommunityPayment extends Model
         return $this->belongsTo(Community::class, 'community_id');
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'user_id');
+    }
+
     public function communityAccount(): BelongsTo
     {
         return $this->belongsTo(CommunityPaymentAccount::class, 'community_id', 'community_id');

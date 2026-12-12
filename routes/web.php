@@ -75,6 +75,7 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
     Route::get('/content',[AdminController::class,'content'])->name('content');
     Route::get('/certificate-templates',[AdminCertificateTemplateController::class,'index'])->name('certificate-templates');
  Route::get('/payments/gateway',[AdminPaymentGatewayController::class,'index'])->name('payments.gateway');
+ Route::get('/payments/gateway/export',[AdminPaymentGatewayController::class,'export'])->middleware('throttle:10,1')->name('payments.gateway.export');
  Route::put('/payments/gateway',[AdminPaymentGatewayController::class,'update'])->name('payments.gateway.update');
     Route::get('/certificate-templates/{community}/edit',[AdminCertificateTemplateController::class,'edit'])->name('certificate-templates.edit');
     Route::get('/certificate-templates/{community}/preview',[AdminCertificateTemplateController::class,'preview'])->name('certificate-templates.preview');
