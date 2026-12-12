@@ -15,7 +15,10 @@ class PaymentController extends Controller
 {
     public function show(Request $request, PaymentTransaction $payment)
     {
-        $this->authorizePayment($request, $payment);
+        // Razorpay membership payments use the normal membership authorization
+        // path. The old test-only gateway check would incorrectly return 404
+        // after a Razorpay order was created with gateway=razorpay.
+        $this->authorizeMembershipPayment($request, $payment);
 
         return view('payments.community', compact('payment'));
     }
