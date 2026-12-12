@@ -5,9 +5,9 @@
 <section class="section services-page">
     <div class="container">
         <div class="services-intro">
-            <span class="eyebrow">Community pathways</span>
-            <h2>Find your next <em>opportunity.</em></h2>
-            <p>Explore trusted ways to connect, learn, work, contribute and grow with the Kshatriya community.</p>
+            <span class="eyebrow">{{ __('site.pages.services_intro_label') }}</span>
+            <h2>{{ __('site.pages.services_intro_heading') }} <em>{{ __('site.pages.services_intro_accent') }}</em></h2>
+            <p>{{ __('site.pages.services_intro_description') }}</p>
         </div>
         <div class="service-grid">
             @foreach([
@@ -31,7 +31,7 @@
                         <p>{{ __('site.pages.services_items.'.$key.'.description') }}</p>
                         <span class="service-arrow" aria-hidden="true">↗</span>
                     </a>
-                    <a class="card-enquire-button" href="{{ route('contact', ['subject' => $serviceTitle]) }}">Enquire Now <span aria-hidden="true">↗</span></a>
+                    <a class="card-enquire-button" href="{{ route('contact', ['subject' => $serviceTitle]) }}">{{ __('site.pages.enquire') }} <span aria-hidden="true">↗</span></a>
                 </article>
             @endforeach
         </div>

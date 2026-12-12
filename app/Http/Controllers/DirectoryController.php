@@ -41,12 +41,19 @@ class DirectoryController extends Controller {
                 ? Community::where('slug', $request->query('community'))->where('status', 'approved')->firstOrFail()
                 : null;
         }
+        $locale = app()->getLocale();
         $items = ContentItem::published()
             ->with('community:id,name,slug,tenant_slug')
             ->where('module', $module)
             ->when($community, fn ($query) => $query->where('community_id', $community->id))
-            ->when($request->filled('q'), fn($q) => $q->where(fn($w) => $w->where('title','like','%'.$request->q.'%')->orWhere('summary','like','%'.$request->q.'%')))
-            ->when($request->filled('location'), fn($q) => $q->where('location','like','%'.$request->location.'%'))
+            ->when($request->filled('q'), fn($q) => $q->where(fn($w) => $w
+                ->where('title','like','%'.$request->q.'%')
+                ->orWhere('summary','like','%'.$request->q.'%')
+                ->orWhere('translations->'.$locale.'->title','like','%'.$request->q.'%')
+                ->orWhere('translations->'.$locale.'->summary','like','%'.$request->q.'%')))
+            ->when($request->filled('location'), fn($q) => $q->where(fn($w) => $w
+                ->where('location','like','%'.$request->location.'%')
+                ->orWhere('translations->'.$locale.'->location','like','%'.$request->location.'%')))
             ->latest('published_at')->paginate(9)->withQueryString();
         $communities = Community::where('status', 'approved')->orderBy('name')->get(['name', 'slug']);
         return view('directory.index', compact('items','module','community','communities'));

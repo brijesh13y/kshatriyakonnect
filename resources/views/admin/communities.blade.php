@@ -16,7 +16,7 @@
     @if(request()->hasAny(['q','status']))<a class="btn btn-outline" href="{{ route('admin.communities') }}">Clear</a>@endif
 </form>
 <div class="panel table-wrap"><table>
-    <thead><tr><th>Community</th><th>Applicant contact</th><th>Status</th><th>Members</th><th>Review and administrator</th></tr></thead>
+    <thead><tr><th>Community</th><th>Applicant contact</th><th>Status</th><th>Members</th><th>Payments received</th><th>Review and administrator</th></tr></thead>
     <tbody>
         @forelse($communities as $community)
             <tr>
@@ -30,7 +30,8 @@
                 </td>
                 <td>{{ $community->applicant_name ?? $community->submitter?->name ?? 'Not provided' }}<small class="block">{{ $community->applicant_email ?? $community->submitter?->email }}</small><small class="block">{{ $community->applicant_phone ?? $community->submitter?->mobile }}</small></td>
                 <td><span class="status status-{{ $community->status }}">{{ ucfirst($community->status) }}</span></td>
-                <td>{{ $community->memberships_count }}</td>
+                <td>{{ $community->memberships_count }}<small class="block">{{ $community->paid_members_count }} paid</small></td>
+                <td>{{ $community->paid_payments_count }} payments<small class="block">INR {{ number_format((float) ($community->total_payment_received ?? 0), 2) }}</small><small class="block"><a href="{{ route('admin.payouts', ['community_id' => $community->id]) }}">View payout queue</a></small></td>
                 <td>
                     <form method="POST" action="{{ route('admin.communities.review', $community) }}" class="admin-community-review-form">
                         @csrf @method('PATCH')
@@ -55,7 +56,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="5">No community submissions yet.</td></tr>
+            <tr><td colspan="6">No community submissions yet.</td></tr>
         @endforelse
     </tbody>
 </table></div>

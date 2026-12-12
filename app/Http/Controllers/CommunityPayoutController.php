@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Community;
+use App\Models\CommunityPayoutRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use YourVendor\RazorpayRoute\Models\CommunityPayment;
+
+class CommunityPayoutController extends Controller
+{
+    public function communityIndex(Request $request, Community $community)
+    {
+        $this->authorizeCommunity($request, $community);
+        $eligiblePayments = $this->eligiblePayments($community)->get();
+        $requests = CommunityPayoutRequest::with(['reviewer', 'items'])
+            ->where('community_id', $community->id)->latest()->paginate(15);
+
+        return view('payouts.community', [
+            'community' => $community,
+            'eligiblePayments' => $eligiblePayments,
+            'eligibleAmount' => $eligiblePayments->sum('community_amount'),
+            'requests' => $requests,
+        ]);
+    }
+
+    public function requestPayout(Request $request, Community $community)
+    {
+        $this->authorizeCommunity($request, $community);
+
+        $payout = DB::transaction(function () use ($request, $community): CommunityPayoutRequest {
+            $payments = $this->eligiblePayments($community)->lockForUpdate()->get();
+            abort_if($payments->isEmpty(), 422, 'No community payments are eligible for payout yet.');
+
+            $payout = CommunityPayoutRequest::create([
+                'community_id' => $community->id,
+                'requested_by' => $request->user()->id,
+                'amount' => (int) $payments->sum('community_amount'),
+                'currency' => 'INR',
+                'status' => 'pending',
+                'eligible_through' => $payments->min('paid_at'),
+                'invoice_number' => 'CPR-'.now()->format('YmdHis').'-'.Str::upper(Str::random(6)),
+            ]);
+
+            foreach ($payments as $payment) {
+                $payout->items()->create([
+                    'community_payment_id' => $payment->id,
+                    'amount' => (int) $payment->community_amount,
+                ]);
+            }
+
+            return $payout;
+        });
+
+        return back()->with('success', 'Payout request '.$payout->invoice_number.' submitted for super-admin approval.');
+    }
+
+    public function adminIndex(Request $request)
+    {
+        $communityId = $request->integer('community_id') ?: null;
+
+        return view('payouts.admin', [
+            'requests' => CommunityPayoutRequest::with(['community', 'requester', 'reviewer', 'items'])
+                ->when($communityId, fn ($query) => $query->where('community_id', $communityId))
+                ->latest()->paginate(20),
+            'communityId' => $communityId,
+        ]);
+    }
+
+    public function approve(Request $request, CommunityPayoutRequest $payout)
+    {
+        abort_unless($payout->status === 'pending', 409, 'Only pending payout requests can be approved.');
+        $payout->update([
+            'status' => 'approved',
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+            'review_note' => $request->input('review_note'),
+        ]);
+
+        return back()->with('success', 'Payout request approved. Finance can now record the bank transfer.');
+    }
+
+    public function reject(Request $request, CommunityPayoutRequest $payout)
+    {
+        $data = $request->validate(['review_note' => ['required', 'string', 'max:2000']]);
+        abort_unless(in_array($payout->status, ['pending', 'approved'], true), 409, 'This payout request cannot be rejected.');
+        $payout->update([
+            'status' => 'rejected',
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+            'review_note' => $data['review_note'],
+        ]);
+
+        return back()->with('success', 'Payout request rejected.');
+    }
+
+    public function markPaid(Request $request, CommunityPayoutRequest $payout)
+    {
+        $data = $request->validate([
+            'payment_method' => ['required', Rule::in(['NEFT', 'IMPS', 'RTGS', 'bank_transfer'])],
+            'utr_reference' => ['required', 'string', 'max:120'],
+            'proof' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+        abort_unless($payout->status === 'approved', 409, 'Only approved payout requests can be marked paid.');
+
+        $payout->update([
+            'status' => 'paid',
+            'payment_method' => $data['payment_method'],
+            'utr_reference' => $data['utr_reference'],
+            'proof_path' => $request->file('proof')?->store('payout-proofs'),
+            'paid_at' => now(),
+        ]);
+
+        return back()->with('success', 'Payout recorded as paid and linked to the bank reference.');
+    }
+
+    private function eligiblePayments(Community $community)
+    {
+        $cutoff = now()->subDays(7);
+
+        return CommunityPayment::query()
+            ->where('community_id', $community->id)
+            ->where('payment_status', 'captured')
+            ->whereNotNull('paid_at')
+            ->where('paid_at', '<=', $cutoff)
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('community_payout_request_items as item')
+                    ->join('community_payout_requests as payout', 'payout.id', '=', 'item.payout_request_id')
+                    ->whereColumn('item.community_payment_id', 'rr_community_payments.id')
+                    ->whereNotIn('payout.status', ['rejected', 'cancelled']);
+            })
+            ->orderBy('paid_at');
+    }
+
+    private function authorizeCommunity(Request $request, Community $community): void
+    {
+        abort_unless($community->canBeManagedBy($request->user()), 403);
+    }
+}

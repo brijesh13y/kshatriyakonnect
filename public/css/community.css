@@ -597,6 +597,11 @@
 .referred-user-field small:last-child{display:block;margin-top:6px;color:#907b6e;line-height:1.45}
 .registration-fields label:has(#rajvansh-clan-select),
 .registration-fields label:has(#rajvansh-select){min-width:0}
+.registration-fields label:has(#rajvansh-select){order:-2}
+.registration-fields label:has(#rajvansh-clan-select){order:-1}
+.registration-fields .address-same-toggle{display:flex!important;grid-column:1/-1;align-items:center;gap:10px;padding:12px 14px!important;border:1px solid #e6d6c2;border-radius:9px;background:#fffaf0;line-height:1.35}
+.registration-fields .address-same-toggle input{flex:0 0 auto;width:18px;height:18px;margin:0}
+.registration-fields .address-same-toggle small{display:inline;margin:0;color:#907b6e;font-size:11px}
 .searchable-select{position:relative;width:100%}
 .searchable-select-input{display:block;width:100%;box-sizing:border-box;min-height:48px;padding:10px 38px 10px 12px!important;border:1px solid #e1d3c0;border-radius:9px;background:#fff!important;color:#332a24;font:400 14px/1.35 'DM Sans',sans-serif;cursor:text}
 .registration-fields .searchable-select-input{min-height:48px;border-color:#e1d3c0;border-radius:9px}
@@ -604,9 +609,30 @@
 .searchable-select-input:disabled{cursor:not-allowed;opacity:.65}
 .searchable-select-options{position:absolute;z-index:40;top:calc(100% + 4px);right:0;left:0;max-height:240px;overflow:auto;padding:6px;border:1px solid #d8c2a3;border-radius:10px;background:#fff;box-shadow:0 14px 28px rgba(71,38,24,.16)}
 .searchable-select-option{display:block;width:100%;padding:10px 12px;border:0;border-radius:6px;background:#fff;color:#48241d;text-align:left;font:400 13px/1.35 'DM Sans',sans-serif;cursor:pointer}
+.searchable-select-option[hidden]{display:none!important}
 .searchable-select-option:hover,.searchable-select-option[aria-selected="true"]{background:#f7ead7;color:#702d26}
 .searchable-select-native{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;padding:0!important}
 .registration-membership-card{display:block;width:100%;max-width:720px;box-sizing:border-box;margin:2px 0 0;padding:20px 22px;border:1px solid #e4d2b8;border-radius:12px;background:linear-gradient(135deg,#fffaf1,#f8eddc);box-shadow:0 8px 20px rgba(71,38,24,.06)}
 .registration-membership-card .registration-membership{display:grid;max-width:none;gap:5px}
 .registration-membership-card .searchable-select{width:100%}
 @media(max-width:760px){.registration-fields .referred-user-field{grid-column:auto}}
+
+/* Address section: keep controls readable and predictable on small screens. */
+.registration-section[aria-labelledby="address-heading"] .registration-fields{align-items:start}
+.registration-section[aria-labelledby="address-heading"] [data-location-fields]{display:contents}
+.registration-section[aria-labelledby="address-heading"] [data-location-fields] [data-district-select-label]:not(.district-manual-mode){display:grid!important}
+.registration-section[aria-labelledby="address-heading"] .registration-note{grid-column:1/-1;margin:0;padding:10px 12px;border:1px solid #eee2d2;border-radius:8px;background:#fffaf1;color:#8a7463;font-size:11px;line-height:1.45}
+.registration-section[aria-labelledby="address-heading"] .referred-user-field{min-width:0}
+.registration-section[aria-labelledby="address-heading"] .registration-fields>label:has([name="pin_code"]),
+.registration-section[aria-labelledby="address-heading"] .registration-fields>.referred-user-field{grid-column:auto}
+.registration-section[aria-labelledby="address-heading"] .registration-fields>.referred-user-field{width:100%}
+.registration-section[aria-labelledby="address-heading"] .registration-fields>.referred-user-field{grid-column:1/-1!important}
+.registration-section[aria-labelledby="address-heading"] .referred-user-details{margin-top:4px;padding:9px 11px;border:1px solid #ead7bf;border-radius:8px;background:#fff9ee;color:#745441;font-size:11px;line-height:1.45}
+@media(max-width:760px){
+    .registration-section[aria-labelledby="address-heading"] .registration-fields{grid-template-columns:minmax(0,1fr)!important;gap:16px}
+    .registration-section[aria-labelledby="address-heading"] .registration-fields>label,
+    .registration-section[aria-labelledby="address-heading"] [data-location-fields]>label{grid-column:1/-1!important;width:100%;}
+    .registration-section[aria-labelledby="address-heading"] .registration-fields>.referred-user-field{grid-column:1/-1!important}
+    .registration-section[aria-labelledby="address-heading"] .address-same-toggle{min-height:52px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
+    .registration-section[aria-labelledby="address-heading"] .address-same-toggle small{flex-basis:100%;margin-left:28px!important}
+}

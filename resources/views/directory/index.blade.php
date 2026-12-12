@@ -21,7 +21,7 @@
                 <select id="directory-community" name="community">
                     <option value="">{{ __('site.directory.filter_community') }}</option>
                     @foreach($communities as $availableCommunity)
-                        <option value="{{ $availableCommunity->slug }}" @selected($community?->is($availableCommunity) ?? false)>{{ $availableCommunity->name }}</option>
+                        <option value="{{ $availableCommunity->slug }}" @selected($community?->is($availableCommunity) ?? false)>{{ $availableCommunity->translated('name') }}</option>
                     @endforeach
                 </select>
             @endunless
@@ -29,16 +29,18 @@
         </form>
         <div class="listing-grid">
             @forelse($items as $item)
+                @php($localizedItemTitle = $item->localizedTitle() ?: ($module === 'events' ? __('site.home.event_default_title') : __('site.directory.modules.'.$module)))
+                @php($localizedItemSummary = $item->localizedSummary() ?: ($module === 'events' ? __('site.home.event_default_description') : __('site.directory.no_description')))
                 <article class="listing-card">
                     <span class="tag">{{ __('site.directory.modules.'.$module) }}</span>
                     @if($item->image_path)
-                        <img class="community-gallery-image" src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $item->localizedTitle() }}" loading="lazy">
+                        <img class="community-gallery-image" src="{{ Storage::disk('public')->url($item->image_path) }}" alt="{{ $localizedItemTitle }}" loading="lazy">
                     @endif
-                    <h3><a class="listing-title-link" href="{{ $tenantCommunity ? route('tenant.directory.show', ['tenant' => $tenantCommunity->tenant_slug, 'module' => $module, 'slug' => $item->slug]) : route('directory.show', [$module, $item->slug]) }}">{{ $item->localizedTitle() }}</a></h3>
+                    <h3><a class="listing-title-link" href="{{ $tenantCommunity ? route('tenant.directory.show', ['tenant' => $tenantCommunity->tenant_slug, 'module' => $module, 'slug' => $item->slug]) : route('directory.show', [$module, $item->slug]) }}">{{ $localizedItemTitle }}</a></h3>
                     @if($item->community)
-                        <small><a class="text-link" href="{{ $tenantCommunity ? route('tenant.home', ['tenant' => $tenantCommunity->tenant_slug]) : route('communities.show', $item->community) }}">{{ $item->community->name }}</a></small>
+                        <small><a class="text-link" href="{{ $tenantCommunity ? route('tenant.home', ['tenant' => $tenantCommunity->tenant_slug]) : route('communities.show', $item->community) }}">{{ $item->community->translated('name') }}</a></small>
                     @endif
-                    <p>{{ $item->localizedSummary() }}</p>
+                    <p>{{ $localizedItemSummary }}</p>
                     @if($item->localizedLocation())
                         <small>⌖ {{ $item->localizedLocation() }}</small>
                     @endif

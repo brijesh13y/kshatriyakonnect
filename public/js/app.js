@@ -239,6 +239,9 @@ document.querySelectorAll('[data-location-fields]').forEach((fields) => {
     const stateManual = fields.querySelector('[data-state-manual]');
     const districtManual = fields.querySelector('[data-district-manual]');
     const status = fields.querySelector('[data-location-status]');
+    if (districtSelect && districtSelect.disabled && districtSelect.options[0]) {
+        districtSelect.options[0].textContent = 'Select a state first / पहले राज्य चुनें';
+    }
     const selected = {
         country: fields.dataset.selectedCountry,
         state: fields.dataset.selectedState,
@@ -285,6 +288,7 @@ document.querySelectorAll('[data-location-fields]').forEach((fields) => {
         stateManual.disabled = false;
         stateManual.required = true;
         districtSelectLabel.hidden = true;
+        districtSelectLabel.classList.add('district-manual-mode');
         districtSelect.disabled = true;
         districtSelect.required = false;
         districtManualLabel.hidden = false;
@@ -294,6 +298,7 @@ document.querySelectorAll('[data-location-fields]').forEach((fields) => {
 
     const showManualDistrict = () => {
         districtSelectLabel.hidden = true;
+        districtSelectLabel.classList.add('district-manual-mode');
         districtSelect.disabled = true;
         districtSelect.required = false;
         districtManualLabel.hidden = false;
@@ -321,7 +326,9 @@ document.querySelectorAll('[data-location-fields]').forEach((fields) => {
 
             options(districtSelect, items, 'Select a district', selectedDistrict);
             districtSelectLabel.hidden = false;
+            districtSelectLabel.classList.remove('district-manual-mode');
             setStatus('Select your district.');
+            fields.dispatchEvent(new CustomEvent('location:changed', { detail: { stateId: stateSelect.value || '', districtId: districtSelect.value || '' } }));
         } catch {
             if (requestId !== districtRequest) return;
             districtSelect.disabled = true;
@@ -391,6 +398,7 @@ document.querySelectorAll('[data-location-fields]').forEach((fields) => {
             districtManual.disabled = true;
             setStatus('Select your state or region.');
         }
+        fields.dispatchEvent(new CustomEvent('location:changed', { detail: { stateId: stateSelect.value || '', districtId: districtSelect.value || '' } }));
     });
 
     const initialize = async () => {

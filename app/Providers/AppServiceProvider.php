@@ -1,6 +1,8 @@
 <?php
 namespace App\Providers;
 use App\Models\Community;
+use App\Models\PaymentGatewaySetting;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
@@ -8,6 +10,27 @@ class AppServiceProvider extends ServiceProvider {
     public function register(): void {}
     public function boot(): void
     {
+        // Super-admin-managed values override .env without exposing encrypted
+        // credentials to the browser. Keep the env fallback during migrations.
+        if (Schema::hasTable('payment_gateway_settings')) {
+            $gateway = PaymentGatewaySetting::where('gateway', 'razorpay_route')->first();
+            if ($gateway) {
+                config([
+                    'razorpay-route.enabled' => $gateway->enabled,
+                    'razorpay-route.mode' => $gateway->mode,
+                    'razorpay-route.key_id' => $gateway->key_id ?: config('razorpay-route.key_id'),
+                    'razorpay-route.key_secret' => $gateway->key_secret ?: config('razorpay-route.key_secret'),
+                    'razorpay-route.webhook_secret' => $gateway->webhook_secret ?: config('razorpay-route.webhook_secret'),
+                    'razorpay-route.platform_percent' => 0,
+                    'razorpay-route.community_percent' => 100,
+                    // Community settlements are manual and require an approved
+                    // payout workflow. Never let a legacy Route setting trigger
+                    // an automatic transfer.
+                    'razorpay-route.auto_transfer' => false,
+                ]);
+            }
+        }
+
         View::composer('layouts.app', function ($view): void {
             $user = auth()->user();
             $tenantCommunity = request()->attributes->get('community_tenant');

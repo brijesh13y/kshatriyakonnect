@@ -3,7 +3,7 @@
 @section('content')
 <section class="admin-page-heading">
     <div><span class="eyebrow">OVERVIEW</span><h1>Portal dashboard</h1><p>A quick view of platform activity and items that need attention.</p></div>
-    <div class="admin-page-actions"><a class="btn btn-primary" href="{{ route('admin.content.create') }}">Create content</a></div>
+    <div class="admin-page-actions"><a class="btn btn-outline" href="{{ route('admin.payouts') }}">Payout approvals</a><a class="btn btn-primary" href="{{ route('admin.content.create') }}">Create content</a></div>
 </section>
 <section class="admin-dashboard-content admin-dashboard-page">
     <div class="admin-section-intro">

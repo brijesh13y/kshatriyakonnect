@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Communities')
+@section('title', __('site.nav.communities'))
 @section('content')
 <section class="page-hero compact">
     <div class="container">
@@ -15,12 +15,12 @@
             @forelse($communities as $community)
                 <a class="listing-card community-card" href="{{ route('communities.show', $community) }}">
                     @if($community->logo_path)
-                        <img class="community-logo" src="{{ $community->logo_url }}" alt="{{ $community->name }} logo" width="72" height="72" loading="lazy" decoding="async">
+                        <img class="community-logo" src="{{ $community->logo_url }}" alt="{{ $community->translated('name') }} logo" width="72" height="72" loading="lazy" decoding="async">
                     @else
-                        <span class="community-logo community-logo-placeholder" aria-hidden="true">{{ mb_substr($community->name, 0, 1) }}</span>
+                        <span class="community-logo community-logo-placeholder" aria-hidden="true">{{ mb_substr($community->translated('name'), 0, 1) }}</span>
                     @endif
-                    <h3>{{ $community->name }}</h3>
-                    <p>{{ \Illuminate\Support\Str::limit(trim(strip_tags($community->description)), 140) }}</p>
+                    <h3>{{ $community->translated('name') }}</h3>
+                    <p>{{ \Illuminate\Support\Str::limit(trim(strip_tags($community->translated('description'))), 140) }}</p>
                     @if($community->headquarters)<small>⌖ {{ $community->headquarters }}</small>@endif
                     <small>{{ number_format($community->active_memberships_count) }} {{ __('site.community.members') }}</small>
                     <span class="text-link">{{ __('site.community.view') }} ↗</span>

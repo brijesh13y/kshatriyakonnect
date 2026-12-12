@@ -9,6 +9,7 @@ use App\Models\CommunityRole;
 use App\Models\CommunityProfileSetting;
 use App\Models\ContentItem;
 use App\Models\DocumentRecord;
+use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Services\CommunityRoleCertificateService;
 use App\Support\RichTextSanitizer;
@@ -283,7 +284,19 @@ class CommunityController extends Controller
             ->groupBy('module')
             ->pluck('total', 'module');
 
-        return view('communities.manage', compact('community', 'memberships', 'pending', 'active', 'roles', 'profileModuleCounts'));
+        $paymentSummary = [
+            'total_members' => $community->memberships()->count(),
+            'paid_members' => $community->memberships()->where('payment_status', 'paid')->count(),
+            'pending_members' => $community->memberships()->where('payment_status', 'pending')->count(),
+            'paid_payments' => $community->paymentTransactions()->where('status', 'paid')->count(),
+            'total_received' => (float) $community->paymentTransactions()->where('status', 'paid')->sum('amount'),
+        ];
+        $paymentDetails = $community->paymentTransactions()
+            ->with('user:id,name,email')
+            ->latest('paid_at')
+            ->paginate(15, ['*'], 'payments_page');
+
+        return view('communities.manage', compact('community', 'memberships', 'pending', 'active', 'roles', 'profileModuleCounts', 'paymentSummary', 'paymentDetails'));
     }
 
     public function editSettings(Request $request, Community $community)
@@ -532,6 +545,9 @@ class CommunityController extends Controller
         $communities = Community::query()
             ->with(['submitter', 'reviewer', 'verificationConfirmer', 'managerMembership.user'])
             ->withCount('memberships')
+            ->withCount(['memberships as paid_members_count' => fn ($query) => $query->where('payment_status', 'paid')])
+            ->withCount(['paymentTransactions as paid_payments_count' => fn ($query) => $query->where('status', 'paid')])
+            ->withSum(['paymentTransactions as total_payment_received' => fn ($query) => $query->where('status', 'paid')], 'amount')
             ->when($filters['q'] ?? null, function ($query, $term) {
                 $query->where(function ($search) use ($term) {
                     $search->where('name', 'like', '%'.$term.'%')

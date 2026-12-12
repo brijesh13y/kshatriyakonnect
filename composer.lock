@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b3e6691f4caa1826d74b1503d252ddaa",
+    "content-hash": "208fc5f0903aeb6fccb82295162461ae",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -6691,6 +6691,59 @@
                 }
             ],
             "time": "2026-04-26T05:33:54+00:00"
+        },
+        {
+            "name": "your-vendor/laravel-razorpay-route",
+            "version": "1.0.1",
+            "dist": {
+                "type": "path",
+                "url": "packages/razorpay-route-laravel12",
+                "reference": "56d84939f5c3f8111912747a28e721a5c16f46c7"
+            },
+            "require": {
+                "illuminate/contracts": "^12.0",
+                "illuminate/database": "^12.0",
+                "illuminate/http": "^12.0",
+                "illuminate/routing": "^12.0",
+                "illuminate/support": "^12.0",
+                "illuminate/validation": "^12.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^10.0",
+                "phpunit/phpunit": "^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "YourVendor\\RazorpayRoute\\RazorpayRouteServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "YourVendor\\RazorpayRoute\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "YourVendor\\RazorpayRoute\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Laravel 12 community subscription payments with 20/80 Razorpay Route transfers",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
         }
     ],
     "packages-dev": [

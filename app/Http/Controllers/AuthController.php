@@ -69,6 +69,65 @@ class AuthController extends Controller {
 
         return view('auth.register', compact('selectedCommunity', 'locationIds', 'clans', 'selectedRajvansh', 'registeredUsers'));
     }
+
+    public function referrers(Request $request, Community $community)
+    {
+        abort_unless($community->status === 'approved', 404);
+
+        $stateId = $request->integer('state_id') ?: null;
+        $districtId = $request->integer('district_id') ?: null;
+        $query = CommunityMembership::query()
+            ->with(['user.profile', 'communityRole'])
+            ->where('community_id', $community->id)
+            ->where('status', 'active')
+            ->whereHas('user', fn ($users) => $users->where('status', 'active'))
+            ->when($districtId, fn ($memberships) => $memberships->whereHas('user.profile', fn ($profiles) => $profiles->where('district_id', $districtId)))
+            ->when(!$districtId && $stateId, fn ($memberships) => $memberships->whereHas('user.profile', fn ($profiles) => $profiles->where('state_id', $stateId)));
+
+        $memberships = $query->get();
+        if ($memberships->isEmpty()) {
+            $memberships = CommunityMembership::query()
+                ->with(['user.profile', 'communityRole'])
+                ->where('community_id', $community->id)
+                ->where('role', 'community_admin')
+                ->whereHas('user', fn ($users) => $users->where('status', 'active'))
+                ->get();
+        }
+
+        $referrers = $memberships->unique('user_id')->values()->map(function (CommunityMembership $membership) {
+            $profile = $membership->user->profile;
+            return [
+                'id' => $membership->user_id,
+                'label' => $membership->user->name.' — '.($membership->communityRole?->name ?: str_replace('_', ' ', ucfirst($membership->role))),
+                'name' => $membership->user->name,
+                'role' => $membership->communityRole?->name ?: str_replace('_', ' ', ucfirst($membership->role)),
+                'address' => collect([$profile?->residential_address, $profile?->village_locality, $profile?->city, $profile?->district, $profile?->state, $profile?->pin_code])->filter()->implode(', '),
+            ];
+        });
+
+        if ($referrers->isNotEmpty()) {
+            return $referrers;
+        }
+
+        // Last fallback: installations may use a global administrator without
+        // creating a community_admin membership row.
+        return User::query()
+            ->with('profile')
+            ->where('is_admin', true)
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get()
+            ->map(function (User $user) {
+                $profile = $user->profile;
+                return [
+                    'id' => $user->id,
+                    'label' => $user->name.' — Community Admin',
+                    'name' => $user->name,
+                    'role' => 'Community Admin',
+                    'address' => collect([$profile?->residential_address, $profile?->village_locality, $profile?->city, $profile?->district, $profile?->state, $profile?->pin_code])->filter()->implode(', '),
+                ];
+            });
+    }
     public function register(Request $request, LocationInputService $locations) {
         $tenant = $request->attributes->get('community_tenant');
         if ($tenant instanceof Community) {
@@ -102,6 +161,8 @@ class AuthController extends Controller {
                 Rule::exists('users', 'id')->where(fn ($query) => $query->where('status', 'active')),
             ],
             'residential_address'=>'required|string|max:500',
+            'permanent_address'=>'required_without:permanent_address_same|string|max:500',
+            'permanent_address_same'=>'nullable|boolean',
             'village_locality'=>'nullable|string|max:120',
             'city'=>'required|string|max:100',
             'pin_code'=>'required|string|max:12',
@@ -121,6 +182,9 @@ class AuthController extends Controller {
             'privacy_consent'=>'accepted',
             'password'=>['required','confirmed',Password::min(10)->letters()->numbers()],
         ], $locations->rules($request)));
+        if ($request->boolean('permanent_address_same')) {
+            $data['permanent_address'] = $data['residential_address'];
+        }
         $location = $locations->resolve($data);
 
         $photoPath = null;
@@ -167,6 +231,7 @@ class AuthController extends Controller {
                         ? User::query()->whereKey($data['referred_by_user_id'])->value('name')
                         : null,
                     'residential_address'=>$data['residential_address'],
+                    'permanent_address'=>$data['permanent_address'],
                     'village_locality'=>$data['village_locality'] ?? null,
                     'city'=>$data['city'],
                     'district'=>$location['district'],

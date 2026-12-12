@@ -8,12 +8,22 @@
     "portal"
   ],
   "license": "proprietary",
+  "repositories": [
+    {
+      "type": "path",
+      "url": "packages/razorpay-route-laravel12",
+      "options": {
+        "symlink": false
+      }
+    }
+  ],
   "require": {
     "bacon/bacon-qr-code": "^2.0",
     "barryvdh/laravel-dompdf": "^3.1",
     "ext-gd": "*",
     "php": "^8.2",
     "laravel/framework": "^12.0",
+    "your-vendor/laravel-razorpay-route": "*",
     "laravel/tinker": "^2.10",
     "symfony/intl": "^7.0"
   },

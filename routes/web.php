@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,AdminCertificateTemplateController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,DocumentController,SitePreferenceController,PaymentController,CommunityApplicationPaymentController};
+use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,AdminCertificateTemplateController,AdminPaymentGatewayController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,DocumentController,SitePreferenceController,PaymentController,CommunityApplicationPaymentController,CommunityPayoutController};
 use App\Http\Middleware\ResolveCommunityTenant;
 
 Route::prefix('{locale?}')->where(['locale' => 'en|hi'])->group(function () {
@@ -31,6 +31,8 @@ Route::get('/communities/{community}',[CommunityController::class,'show'])->name
 Route::get('/verify/community-certificate/{document}',[DocumentController::class,'verify'])->middleware('throttle:30,1')->name('documents.verify');
 Route::post('/communities/{community}/join',[CommunityController::class,'join'])->middleware(['auth','throttle:10,1'])->name('communities.join');
 Route::get('/communities/{community}/manage',[CommunityController::class,'manage'])->middleware('auth')->name('communities.manage');
+Route::get('/communities/{community}/payouts',[CommunityPayoutController::class,'communityIndex'])->middleware('auth')->name('communities.payouts');
+Route::post('/communities/{community}/payouts',[CommunityPayoutController::class,'requestPayout'])->middleware(['auth','throttle:3,1'])->name('communities.payouts.request');
 Route::get('/communities/{community}/settings',[CommunityController::class,'editSettings'])->middleware('auth')->name('communities.settings.edit');
 Route::put('/communities/{community}/settings',[CommunityController::class,'updateSettings'])->middleware(['auth','throttle:10,1'])->name('communities.settings.update');
 Route::patch('/communities/{community}/members/{user}',[CommunityController::class,'updateMembership'])->middleware(['auth','throttle:20,1'])->name('communities.members.update');
@@ -48,6 +50,8 @@ Route::get('/directory/{module}/{slug}',[DirectoryController::class,'show'])->na
 Route::middleware('auth')->get('/dashboard',[MemberController::class,'dashboard'])->name('member.dashboard');
 Route::middleware('auth')->prefix('member')->name('member.')->group(function(){
  Route::get('/community-payment/{payment}',[PaymentController::class,'show'])->name('community-payment.show');
+ Route::post('/community-payment/{payment}/razorpay/order',[PaymentController::class,'createRazorpayOrder'])->middleware('throttle:5,1')->name('community-payment.razorpay.order');
+ Route::post('/community-payment/{payment}/razorpay/verify',[PaymentController::class,'verifyRazorpayPayment'])->middleware('throttle:10,1')->name('community-payment.razorpay.verify');
  Route::post('/community-payment/{payment}',[PaymentController::class,'pay'])->middleware('throttle:5,1')->name('community-payment.pay');
  Route::get('/profile',[MemberController::class,'profile'])->name('profile');
  Route::put('/profile',[MemberController::class,'updateProfile'])->name('profile.update');
@@ -64,8 +68,14 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
  Route::post('/community-roles',[CommunityRoleController::class,'store'])->name('community-roles.store');
  Route::patch('/community-roles/{communityRole}',[CommunityRoleController::class,'update'])->name('community-roles.update');
  Route::patch('/members/{user}',[AdminController::class,'updateUser'])->name('users.update');
+ Route::get('/payouts',[CommunityPayoutController::class,'adminIndex'])->name('payouts');
+ Route::post('/payouts/{payout}/approve',[CommunityPayoutController::class,'approve'])->name('payouts.approve');
+ Route::post('/payouts/{payout}/reject',[CommunityPayoutController::class,'reject'])->name('payouts.reject');
+ Route::post('/payouts/{payout}/paid',[CommunityPayoutController::class,'markPaid'])->name('payouts.paid');
     Route::get('/content',[AdminController::class,'content'])->name('content');
     Route::get('/certificate-templates',[AdminCertificateTemplateController::class,'index'])->name('certificate-templates');
+ Route::get('/payments/gateway',[AdminPaymentGatewayController::class,'index'])->name('payments.gateway');
+ Route::put('/payments/gateway',[AdminPaymentGatewayController::class,'update'])->name('payments.gateway.update');
     Route::get('/certificate-templates/{community}/edit',[AdminCertificateTemplateController::class,'edit'])->name('certificate-templates.edit');
     Route::get('/certificate-templates/{community}/preview',[AdminCertificateTemplateController::class,'preview'])->name('certificate-templates.preview');
     Route::put('/certificate-templates/{community}',[AdminCertificateTemplateController::class,'update'])->name('certificate-templates.update');

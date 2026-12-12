@@ -35,7 +35,7 @@
                     @endforeach
                 </div>
                 @unless(collect(config('site.social', []))->filter()->isNotEmpty())
-                    <p class="footer-social-note">Our social profiles are coming soon.</p>
+                    <p class="footer-social-note">{{ __('site.social.coming_soon') }}</p>
                 @endunless
             </div>
         </section>

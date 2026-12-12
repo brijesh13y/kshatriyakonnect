@@ -145,6 +145,11 @@ class Community extends Model
         return $this->hasMany(CommunityApplicationPayment::class);
     }
 
+    public function paymentTransactions(): HasMany
+    {
+        return $this->hasMany(PaymentTransaction::class);
+    }
+
     public function managerMembership(): HasOne
     {
         return $this->hasOne(CommunityMembership::class)->where('role', 'community_admin');

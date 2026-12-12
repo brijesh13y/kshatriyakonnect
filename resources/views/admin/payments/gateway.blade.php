@@ -1,0 +1,23 @@
+@extends('layouts.backend')
+@section('title', 'Razorpay payments')
+@section('content')
+<div class="backend-page-header"><div><span class="eyebrow">Super admin only</span><h1>Razorpay payments</h1><p>Collect registration payments and manage the authorised manual community payout workflow.</p></div></div>
+
+<section class="admin-panel">
+    <div class="admin-panel-header"><div><h2>Gateway configuration</h2><p class="muted">Secrets are encrypted at rest and are never shown after saving.</p></div><span class="status status-{{ $settings->enabled ? 'active' : 'pending' }}">{{ $settings->enabled ? 'Enabled' : 'Disabled' }}</span></div>
+    <form method="POST" action="{{ route('admin.payments.gateway.update') }}" class="admin-form-grid">
+        @csrf @method('PUT')
+        <label><span>Mode</span><select name="mode"><option value="test" @selected($settings->mode === 'test')>Test</option><option value="live" @selected($settings->mode === 'live')>Live</option></select></label>
+        <label><span>Razorpay Key ID</span><input name="key_id" value="{{ old('key_id', $settings->key_id) }}" placeholder="Enter Razorpay public key ID"><small>Public credential; only this value is sent to Checkout.</small></label>
+        <label><span>Key secret</span><input type="password" name="key_secret" autocomplete="new-password" placeholder="{{ filled($settings->key_secret) ? 'Saved securely — leave blank to keep it' : 'Enter key secret' }}"><small>{{ filled($settings->key_secret) ? 'Configured and encrypted.' : 'Not configured yet.' }}</small></label>
+        <label><span>Webhook secret</span><input type="password" name="webhook_secret" autocomplete="new-password" placeholder="{{ filled($settings->webhook_secret) ? 'Saved securely — leave blank to keep it' : 'Enter webhook secret' }}"><small>{{ filled($settings->webhook_secret) ? 'Configured and encrypted.' : 'Required for webhook verification.' }}</small></label>
+        <label class="checkline"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $settings->enabled))> Enable gateway</label>
+        <p class="notice">Automatic Route/RazorpayX transfers are disabled. Community payouts require a seven-day hold, community request, super-admin approval and manual bank transfer.</p>
+        <div class="admin-form-actions"><button class="btn btn-primary" type="submit">Save gateway settings</button></div>
+    </form>
+</section>
+
+<section class="admin-panel"><div class="admin-panel-header"><div><h2>Payment ledger</h2><p class="muted">Captured payments and community payout eligibility.</p></div></div><div class="table-wrap"><table class="admin-table"><thead><tr><th>Payment</th><th>Community</th><th>Amount</th><th>Payment</th><th>Payout</th><th>Date</th></tr></thead><tbody>
+@forelse($payments as $payment)<tr><td>{{ $payment->razorpay_payment_id ?: $payment->razorpay_order_id }}<small class="block">{{ $payment->user_id ? 'Member #'.$payment->user_id : '' }}</small></td><td>{{ $payment->community?->name ?? '—' }}</td><td>{{ $payment->currency }} {{ number_format($payment->amount / 100, 2) }}</td><td><span class="status status-{{ $payment->payment_status === 'captured' ? 'active' : 'pending' }}">{{ ucfirst($payment->payment_status) }}</span></td><td>{{ ucfirst($payment->transfer?->status ?? $payment->transfer_status) }}</td><td>{{ $payment->created_at?->format('d M Y H:i') }}</td></tr>@empty<tr><td colspan="6" class="muted">No Razorpay payments yet.</td></tr>@endforelse
+</tbody></table></div>{{ $payments->links() }}</section>
+@endsection

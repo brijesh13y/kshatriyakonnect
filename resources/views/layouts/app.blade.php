@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
     <link rel="stylesheet" href="{{ asset('css/traditional.css') }}?v={{ filemtime(public_path('css/traditional.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/community.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/community.css') }}?v={{ filemtime(public_path('css/community.css')) }}">
 </head>
 <body>
     <a class="skip-link" href="#main-content">{{ __('site.common.skip') }}</a>
@@ -116,6 +116,6 @@
         </svg>
     </button>
 
-    <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 </body>
 </html>

@@ -243,6 +243,9 @@
                         'schemes' => 'schemes',
                         default => 'news',
                     })
+                    @php($opportunityTranslationKey = $opportunityIcon === 'careers' ? 'careers' : ($opportunityIcon === 'education' ? 'education' : 'schemes'))
+                    @php($opportunityTitle = app()->getLocale() === 'hi' && blank(data_get($item->translations, 'hi.title')) ? __('site.home.service_items.'.$opportunityTranslationKey.'.title') : $item->localizedTitle())
+                    @php($opportunitySummary = app()->getLocale() === 'hi' && blank(data_get($item->translations, 'hi.summary')) ? __('site.home.service_items.'.$opportunityTranslationKey.'.description') : $item->localizedSummary())
                     <article class="heritage-opportunity-card heritage-opportunity-{{ $opportunityIcon }}">
                         <div class="heritage-opportunity-card-top">
                             <span class="heritage-opportunity-icon" aria-hidden="true">
@@ -265,10 +268,10 @@
                                     @endswitch
                                 </svg>
                             </span>
-                            <span class="heritage-opportunity-type">{{ ucfirst($item->module) }}</span>
+                            <span class="heritage-opportunity-type">{{ __('site.directory.modules.'.$item->module) }}</span>
                         </div>
-                        <h3>{{ $item->localizedTitle() }}</h3>
-                        <p>{{ $item->localizedSummary() }}</p>
+                        <h3>{{ $opportunityTitle }}</h3>
+                        <p>{{ $opportunitySummary }}</p>
                         <a class="heritage-opportunity-link" href="{{ route('directory.show', [$item->module, $item->slug]) }}">
                             <span>{{ __('site.home.explore_opportunity') }}</span><span class="heritage-opportunity-arrow" aria-hidden="true">→</span>
                         </a>
@@ -306,16 +309,18 @@
                 </aside>
                 <div class="heritage-event-list">
                     @forelse($events as $event)
+                        @php($eventTitle = app()->getLocale() === 'hi' && blank(data_get($event->translations, 'hi.title')) ? __('site.home.event_default_title') : $event->localizedTitle())
+                        @php($eventSummary = app()->getLocale() === 'hi' && blank(data_get($event->translations, 'hi.summary')) ? __('site.home.event_default_description') : $event->localizedSummary())
                         <a class="heritage-event-card" href="{{ route('directory.show', ['events', $event->slug]) }}">
                             <span class="heritage-event-date">
-                                <small>{{ optional($event->published_at)->format('M') ?: 'JOIN' }}</small>
+                                <small>{{ optional($event->published_at)->format('M') ?: __('site.home.event_join') }}</small>
                                 <b>{{ optional($event->published_at)->format('d') ?: 'US' }}</b>
-                                <small>{{ optional($event->published_at)->format('Y') ?: 'SOON' }}</small>
+                                <small>{{ optional($event->published_at)->format('Y') ?: __('site.home.event_soon') }}</small>
                             </span>
                             <span class="heritage-event-copy">
                                 <span class="heritage-event-type">{{ __('site.home.event_type') }}</span>
-                                <b>{{ $event->localizedTitle() }}</b>
-                                <span>{{ $event->localizedSummary() }}</span>
+                                <b>{{ $eventTitle }}</b>
+                                <span>{{ $eventSummary }}</span>
                                 <small>
                                     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" /><circle cx="10" cy="8" r="2" /></svg>
                                     {{ $event->localizedLocation() ?: __('site.home.location_soon') }}

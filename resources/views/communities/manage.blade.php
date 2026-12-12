@@ -18,6 +18,7 @@
             <div class="admin-actions">
             <a class="btn btn-outline" href="{{ $tenantCommunity ? route('tenant.settings.edit', ['tenant' => $community->tenant_slug]) : route('communities.settings.edit', $community) }}">{{ __('site.community.website_settings') }}</a>
             <a class="btn btn-primary" href="{{ $tenantCommunity ? route('tenant.content.index', ['tenant' => $community->tenant_slug]) : route('communities.content.index', $community) }}">{{ __('site.community.manage_content') }}</a>
+            <a class="btn btn-outline" href="{{ route('communities.payouts', $community) }}">Community payouts</a>
             <a class="btn btn-outline" href="{{ $tenantCommunity ? route('tenant.home', ['tenant' => $community->tenant_slug]) : route('communities.show', $community) }}">{{ __('site.community.view') }}</a>
             </div>
         </div>
@@ -45,6 +46,22 @@
         <div class="admin-stats">
             <div class="stat-card"><span>{{ __('site.community.active_members') }}</span><b>{{ $active }}</b></div>
             <div class="stat-card"><span>{{ __('site.community.pending_requests') }}</span><b>{{ $pending }}</b></div>
+            <div class="stat-card"><span>Paid registrations</span><b>{{ number_format($paymentSummary['paid_members']) }}</b></div>
+            <div class="stat-card"><span>Total received</span><b>{{ $paymentDetails->first()?->currency ?? 'INR' }} {{ number_format($paymentSummary['total_received'], 2) }}</b></div>
+        </div>
+        <div class="panel table-wrap">
+            <div class="admin-panel-heading"><div><span class="eyebrow">PAYMENT OVERVIEW</span><h2>Registration payments</h2><p class="muted">{{ number_format($paymentSummary['paid_payments']) }} paid transactions received so far. Payout eligibility is shown separately after the seven-day hold.</p></div><a class="text-link" href="{{ route('communities.payouts', $community) }}">View payout requests ↗</a></div>
+            <table>
+                <thead><tr><th>Member</th><th>Amount</th><th>Payment status</th><th>Received</th><th>Razorpay reference</th></tr></thead>
+                <tbody>
+                @forelse($paymentDetails as $payment)
+                    <tr><td><b>{{ $payment->user?->name ?? 'Member' }}</b><small class="block">{{ $payment->user?->email }}</small></td><td>{{ $payment->currency }} {{ number_format((float) $payment->amount, 2) }}</td><td><span class="status status-{{ $payment->status === 'paid' ? 'active' : 'pending' }}">{{ ucfirst($payment->status) }}</span></td><td>{{ $payment->paid_at?->format('d M Y, h:i A') ?? '—' }}</td><td>{{ $payment->gateway_payment_id ?: $payment->gateway_order_id }}</td></tr>
+                @empty
+                    <tr><td colspan="5" class="muted">No registration payment records yet.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+            <div class="pagination">{{ $paymentDetails->links() }}</div>
         </div>
         <div class="panel table-wrap">
             <table>

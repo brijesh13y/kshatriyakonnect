@@ -14,7 +14,7 @@
     </label>
     <label data-state-select-label hidden>State / Region <small>राज्य / क्षेत्र</small>
         <select name="state_id" disabled data-state-select>
-            <option value="">Select a state / region</option>
+            <option value="">{{ __('site.form.select_state') }}</option>
         </select>
     </label>
     <label data-state-manual-label hidden>State / Region <small>राज्य / क्षेत्र</small>
@@ -22,7 +22,7 @@
     </label>
     <label data-district-select-label hidden>District <small>जिला</small>
         <select name="district_id" disabled data-district-select>
-            <option value="">Select a district</option>
+            <option value="">{{ __('site.form.select_district') }}</option>
         </select>
     </label>
     <label data-district-manual-label hidden>District / Local Area <small>जिला / स्थानीय क्षेत्र</small>

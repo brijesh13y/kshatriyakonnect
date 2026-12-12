@@ -8,7 +8,7 @@
         </div>
 
         @php($tenantCommunity = request()->attributes->get('community_tenant'))
-        <form class="registration-form" method="POST" action="{{ $tenantCommunity ? route('tenant.register.store', ['tenant' => $tenantCommunity->tenant_slug]) : route('register.store') }}" enctype="multipart/form-data" novalidate>
+        <form class="registration-form" method="POST" action="{{ $tenantCommunity ? route('tenant.register.store', ['tenant' => $tenantCommunity->tenant_slug]) : route('register.store') }}" enctype="multipart/form-data" novalidate data-referrers-url="{{ $selectedCommunity ? url('/api/v1/communities/'.$selectedCommunity->slug.'/referrers') : '' }}">
             @csrf
             @if($selectedCommunity)
                 <input type="hidden" name="community_id" value="{{ $selectedCommunity->id }}">
@@ -44,7 +44,7 @@
                     <label>Occupation / Profession <small>व्यवसाय / पेशा</small><select name="occupation" required><option value="">Select / चुनें</option>@foreach(['Business','Agriculture','Government Service','Private Service','Professional','Student','Homemaker','Other'] as $occupation)<option value="{{ $occupation }}" @selected(old('occupation') === $occupation)>{{ $occupation }}</option>@endforeach</select></label>
                     <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
                     <label>Profile Photograph <small>प्रोफाइल फोटो · JPG, PNG (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
-                    <label class="registration-field-wide referred-user-field">
+                    <label class="registration-field-wide referred-user-field" hidden>
                         Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small>
                         <select name="referred_by_user_id" id="referred-by-user" data-search-placeholder="Search registered user / पंजीकृत सदस्य खोजें" aria-describedby="referred-by-help">
                             <option value="">No referrer / कोई संदर्भदाता नहीं</option>
@@ -69,6 +69,16 @@
                     <label>Village / Locality <small>ग्राम / मोहल्ला</small><input name="village_locality" value="{{ old('village_locality') }}" maxlength="120"></label>
                     <label>City / Town <small>शहर / कस्बा</small><input name="city" value="{{ old('city') }}" maxlength="100" required></label>
                     @include('partials.location-fields', ['locationIds' => $locationIds, 'manualState' => '', 'manualDistrict' => ''])
+                    <label class="registration-field-wide address-same-toggle"><input type="checkbox" id="permanent-address-same" name="permanent_address_same" value="1" @checked(old('permanent_address_same'))> Permanent address is same as correspondence address <small>स्थायी पता पत्राचार पते के समान है</small></label>
+                    <label class="registration-field-wide" id="permanent-address-field">Permanent Address <small>स्थायी पता</small><textarea name="permanent_address" id="permanent-address" rows="2" maxlength="500" required>{{ old('permanent_address') }}</textarea></label>
+                    <label class="registration-field-wide referred-user-field">
+                        Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small>
+                        <select name="referred_by_user_id" id="referred-by-user" data-search-placeholder="Select state and district first / पहले राज्य और जिला चुनें" aria-describedby="referred-by-help">
+                            <option value="">No referrer / कोई संदर्भदाता नहीं</option>
+                        </select>
+                        <small id="referred-by-help">Select your state and district to see eligible district members and roles. / पात्र जिला सदस्य और पद देखने के लिए राज्य और जिला चुनें।</small>
+                        <div class="referred-user-details" id="referred-user-details" hidden></div>
+                    </label>
                     <label>PIN Code <small>पिन कोड</small><input name="pin_code" inputmode="numeric" value="{{ old('pin_code') }}" maxlength="12" required></label>
                 </div>
             </section>
@@ -223,6 +233,7 @@
                             // selected option and would erase the user's query.
                             open(false);
                             const query = search.value.toLowerCase().trim();
+                            wrapper.dataset.searchQuery = query;
                             options.querySelectorAll('.searchable-select-option').forEach((option) => {
                                 option.hidden = query !== '' && !option.textContent.toLowerCase().includes(query);
                             });
@@ -234,13 +245,121 @@
                                 if (first) first.click();
                             }
                         });
-                        select.addEventListener('change', sync);
+                        select.addEventListener('change', () => {
+                            delete wrapper.dataset.searchQuery;
+                            sync();
+                        });
                         document.addEventListener('click', (event) => {
                             if (!wrapper.contains(event.target)) close();
                         });
-                        new MutationObserver(sync).observe(select, { attributes: true, childList: true, subtree: true });
+                        new MutationObserver(() => {
+                            // Location options are loaded asynchronously. Refresh
+                            // the list without losing a query already being typed.
+                            const query = wrapper.dataset.searchQuery || (document.activeElement === search ? search.value.trim().toLowerCase() : '');
+                            sync();
+                            if (!query) return;
+                            search.value = query;
+                            options.querySelectorAll('.searchable-select-option').forEach((option) => {
+                                option.hidden = !option.textContent.toLowerCase().includes(query);
+                            });
+                        }).observe(select, { attributes: true, childList: true, subtree: true });
                         sync();
                     });
+                    const correspondence = form.querySelector('[name="residential_address"]');
+                    form.querySelector('.address-same-toggle small')?.replaceChildren(document.createTextNode('स्थायी पता पत्राचार पते के समान है'));
+                    form.querySelector('#permanent-address-field small')?.replaceChildren(document.createTextNode('स्थायी पता'));
+                    form.querySelector('.referred-user-field:not([hidden]) small')?.replaceChildren(document.createTextNode('संदर्भदाता का नाम / किसके द्वारा संदर्भित'));
+                    const addressHindi = {
+                        '[name="residential_address"]': 'पत्राचार पता',
+                        '[name="village_locality"]': 'ग्राम / मोहल्ला',
+                        '[name="city"]': 'शहर / कस्बा',
+                        '[data-country-select]': 'देश',
+                        '[data-state-select]': 'राज्य / क्षेत्र',
+                        '[data-state-manual]': 'राज्य / क्षेत्र',
+                        '[data-district-select]': 'जिला',
+                        '[data-district-manual]': 'जिला / स्थानीय क्षेत्र',
+                        '[name="pin_code"]': 'पिन कोड',
+                    };
+                    Object.entries(addressHindi).forEach(([selector, label]) => {
+                        form.querySelector(selector)?.closest('label')?.querySelector('small')?.replaceChildren(document.createTextNode(label));
+                    });
+                    const legacyReferrer = form.querySelector('.referred-user-field[hidden] select');
+                    if (legacyReferrer) {
+                        legacyReferrer.disabled = true;
+                        legacyReferrer.name = 'referred_by_user_id_legacy';
+                        legacyReferrer.id = 'referred-by-user-legacy';
+                    }
+                    const permanent = form.querySelector('#permanent-address');
+                    const sameAddress = form.querySelector('#permanent-address-same');
+                    const syncPermanentAddress = () => {
+                        if (!correspondence || !permanent || !sameAddress) return;
+                        if (sameAddress.checked) {
+                            const locationParts = Array.from(form.querySelectorAll('[name="village_locality"], [name="city"], [data-state-select], [data-district-select], [name="pin_code"]'))
+                                .map((field) => field.tagName === 'SELECT'
+                                    ? field.selectedOptions[0]?.textContent.trim()
+                                    : field.value?.trim())
+                                .filter((value) => value && !/^select\b/i.test(value))
+                                ;
+                            permanent.value = [correspondence.value.trim(), ...locationParts].filter(Boolean).join(', ');
+                        }
+                        permanent.required = !sameAddress.checked;
+                        permanent.readOnly = sameAddress.checked;
+                    };
+                    correspondence?.addEventListener('input', syncPermanentAddress);
+                    sameAddress?.addEventListener('change', syncPermanentAddress);
+                    syncPermanentAddress();
+
+                    const referrerSelect = form.querySelector('.referred-user-field:not([hidden]) select');
+                    const referrerDetails = referrerSelect?.closest('.referred-user-field')?.querySelector('.referred-user-details');
+                    const referrerField = referrerSelect?.closest('label.referred-user-field:not([hidden])');
+                    const pinField = form.querySelector('[name="pin_code"]')?.closest('label');
+                    const locationFields = form.querySelector('[data-location-fields]');
+                    const districtField = locationFields?.querySelector('[data-district-select], [data-district-manual]')?.closest('label');
+                    const sameAddressField = form.querySelector('#permanent-address-same')?.closest('label');
+                    const permanentAddressField = form.querySelector('#permanent-address')?.closest('label');
+                    if (districtField && pinField) districtField.after(pinField);
+                    if (pinField && sameAddressField) pinField.after(sameAddressField);
+                    if (sameAddressField && permanentAddressField) sameAddressField.after(permanentAddressField);
+                    if (permanentAddressField && referrerField) permanentAddressField.after(referrerField);
+                    const referrersUrl = form.dataset.referrersUrl;
+                    const oldReferrer = @json(old('referred_by_user_id'));
+                    const loadReferrers = async (event) => {
+                        if (!referrerSelect || !referrersUrl) return;
+                        const stateId = event?.detail?.stateId || locationFields?.querySelector('[data-state-select]')?.value || '';
+                        const districtId = event?.detail?.districtId || locationFields?.querySelector('[data-district-select]')?.value || '';
+                        if (!stateId && !districtId) return;
+                        referrerSelect.disabled = true;
+                        try {
+                            const response = await fetch(`${referrersUrl}?state_id=${encodeURIComponent(stateId)}&district_id=${encodeURIComponent(districtId)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                            if (!response.ok) throw new Error('Unable to load referrers');
+                            const users = await response.json();
+                            referrerSelect.replaceChildren(new Option('No referrer / कोई संदर्भदाता नहीं', ''));
+                            users.forEach((user) => {
+                                const option = new Option(user.label, user.id);
+                                option.dataset.address = user.address || '';
+                                option.dataset.role = user.role || '';
+                                option.selected = String(user.id) === String(oldReferrer);
+                                referrerSelect.add(option);
+                            });
+                            referrerSelect.disabled = false;
+                            referrerSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                        } catch {
+                            referrerSelect.replaceChildren(new Option('No referrer / कोई संदर्भदाता नहीं', ''));
+                            referrerSelect.disabled = false;
+                            referrerSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    };
+                    referrerSelect?.addEventListener('change', () => {
+                        const option = referrerSelect.selectedOptions[0];
+                        if (!referrerDetails || !option?.value) {
+                            if (referrerDetails) referrerDetails.hidden = true;
+                            return;
+                        }
+                        referrerDetails.textContent = `${option.dataset.role || ''}${option.dataset.address ? ` · ${option.dataset.address}` : ''}`;
+                        referrerDetails.hidden = false;
+                    });
+                    locationFields?.addEventListener('location:changed', loadReferrers);
+
                     const profilePhoto = form.querySelector('input[name="profile_photo"]');
                     if (profilePhoto) profilePhoto.required = true;
                     form.querySelector('option[value="patron"]')?.remove();
