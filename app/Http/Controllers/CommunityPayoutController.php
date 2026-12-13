@@ -128,7 +128,10 @@ class CommunityPayoutController extends Controller
 
     private function eligiblePayments(Community $community)
     {
-        $cutoff = now()->subDays(7);
+        // Registration never stops. Payments enter the rolling balance as soon
+        // as Razorpay captures them, then become payout-eligible after the
+        // standard two-business-day settlement buffer.
+        $cutoff = $this->businessDayCutoff((int) ($community->settlement_hold_business_days ?? 2));
 
         return CommunityPayment::query()
             ->where('community_id', $community->id)
@@ -143,6 +146,21 @@ class CommunityPayoutController extends Controller
                     ->whereNotIn('payout.status', ['rejected', 'cancelled']);
             })
             ->orderBy('paid_at');
+    }
+
+    private function businessDayCutoff(int $businessDays)
+    {
+        $cutoff = now();
+        $remaining = $businessDays;
+
+        while ($remaining > 0) {
+            $cutoff->subDay();
+            if (!$cutoff->isWeekend()) {
+                $remaining--;
+            }
+        }
+
+        return $cutoff;
     }
 
     private function authorizeCommunity(Request $request, Community $community): void

@@ -621,6 +621,7 @@ class CommunityController extends Controller
             'portal_percent' => 'required|integer|min:0|max:100',
             'community_percent' => 'required|integer|min:0|max:100',
             'payout_frequency' => 'required|in:daily,weekly,monthly',
+            'settlement_hold_business_days' => 'required|integer|min:0|max:30',
             'plans.general.amount' => 'required|integer|min:1|max:10000000',
             'plans.lifetime.amount' => 'required|integer|min:1|max:10000000',
         ]);
@@ -634,6 +635,7 @@ class CommunityController extends Controller
                 'portal_percent' => $data['portal_percent'],
                 'community_percent' => $data['community_percent'],
                 'payout_frequency' => $data['payout_frequency'],
+                'settlement_hold_business_days' => $data['settlement_hold_business_days'],
             ]);
 
             foreach (['general', 'lifetime'] as $slug) {

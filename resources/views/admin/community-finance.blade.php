@@ -19,7 +19,8 @@
         <p class="muted">Example: ₹100 with 30% portal and 70% community becomes ₹30 / ₹70.</p>
         <div class="form-row"><label>Portal share (%)<input type="number" name="portal_percent" min="0" max="100" required value="{{ old('portal_percent', $community->portal_percent) }}"></label><label>Community share (%)<input type="number" name="community_percent" min="0" max="100" required value="{{ old('community_percent', $community->community_percent) }}"></label></div>
         <label>Payout request frequency<select name="payout_frequency" required>@foreach(['daily', 'weekly', 'monthly'] as $frequency)<option value="{{ $frequency }}" @selected(old('payout_frequency', $community->payout_frequency) === $frequency)>{{ ucfirst($frequency) }}</option>@endforeach</select></label>
-        <p class="muted">The existing seven-day payment hold still applies. This setting controls how often the community can raise a payout request.</p>
+        <label>Settlement hold (business days)<input type="number" name="settlement_hold_business_days" min="0" max="30" required value="{{ old('settlement_hold_business_days', $community->settlement_hold_business_days ?? 2) }}"></label>
+        <p class="muted">Registrations continue every day. Captured payments become eligible after this configurable business-day buffer; payout frequency controls how often the community can raise a request.</p>
         <button class="btn btn-primary" type="submit">Save membership and finance settings</button>
     </form>
 </section>

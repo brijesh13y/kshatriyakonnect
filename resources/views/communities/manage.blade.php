@@ -50,7 +50,7 @@
             <div class="stat-card"><span>Total received</span><b>{{ $paymentDetails->first()?->currency ?? 'INR' }} {{ number_format($paymentSummary['total_received'], 2) }}</b></div>
         </div>
         <div class="panel table-wrap">
-            <div class="admin-panel-heading"><div><span class="eyebrow">PAYMENT OVERVIEW</span><h2>Registration payments</h2><p class="muted">{{ number_format($paymentSummary['paid_payments']) }} paid transactions received so far. Payout eligibility is shown separately after the seven-day hold.</p></div><a class="text-link" href="{{ route('communities.payouts', $community) }}">View payout requests ↗</a></div>
+            <div class="admin-panel-heading"><div><span class="eyebrow">PAYMENT OVERVIEW</span><h2>Registration payments</h2><p class="muted">{{ number_format($paymentSummary['paid_payments']) }} paid transactions received so far. Registrations remain open; payout eligibility is shown separately after the {{ $community->settlement_hold_business_days ?? 2 }}-business-day settlement buffer.</p></div><a class="text-link" href="{{ route('communities.payouts', $community) }}">View payout requests ↗</a></div>
             <table>
                 <thead><tr><th>Member</th><th>Amount</th><th>Payment status</th><th>Received</th><th>Razorpay reference</th></tr></thead>
                 <tbody>

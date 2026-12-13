@@ -11,7 +11,7 @@
         <label><span>Key secret</span><input type="password" name="key_secret" autocomplete="new-password" placeholder="{{ filled($settings->key_secret) ? 'Saved securely - leave blank to keep it' : 'Enter key secret' }}"><small>{{ filled($settings->key_secret) ? 'Configured and encrypted.' : 'Not configured yet.' }}</small></label>
         <label><span>Webhook secret</span><input type="password" name="webhook_secret" autocomplete="new-password" placeholder="{{ filled($settings->webhook_secret) ? 'Saved securely - leave blank to keep it' : 'Enter webhook secret' }}"><small>{{ filled($settings->webhook_secret) ? 'Configured and encrypted.' : 'Required for webhook verification.' }}</small></label>
         <label class="checkline"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $settings->enabled))> Enable gateway</label>
-        <p class="notice">Automatic Route/RazorpayX transfers are disabled. Community payouts require a seven-day hold, community request, super-admin approval and manual bank transfer.</p>
+        <p class="notice">Automatic Route/RazorpayX transfers are disabled. Community payouts use a two-business-day settlement buffer, community request, super-admin approval and manual bank transfer.</p>
         <div class="admin-form-actions"><button class="btn btn-primary" type="submit">Save gateway settings</button></div>
     </form>
 </section>

@@ -42,6 +42,7 @@ class Community extends Model
         'portal_percent',
         'community_percent',
         'payout_frequency',
+        'settlement_hold_business_days',
     ];
 
     protected function casts(): array
@@ -53,6 +54,7 @@ class Community extends Model
             'translations' => 'array',
             'portal_percent' => 'integer',
             'community_percent' => 'integer',
+            'settlement_hold_business_days' => 'integer',
         ];
     }
 
