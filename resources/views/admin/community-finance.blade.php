@@ -11,7 +11,7 @@
         <h2>Membership plans</h2>
         <p class="muted">These prices are used for new registrations. Existing payments are not changed.</p>
         <div class="form-row">
-            @foreach($membershipPlans->whereIn('slug', ['general', 'lifetime']) as $plan)
+            @foreach($membershipPlans->whereIn('slug', ['general', 'annual', 'lifetime'])->sortBy('sort_order') as $plan)
                 <label>{{ $plan->name }} / {{ $plan->name_hi }} (INR)<input type="number" name="plans[{{ $plan->slug }}][amount]" min="1" step="1" required value="{{ old('plans.'.$plan->slug.'.amount', $plan->amount) }}"></label>
             @endforeach
         </div>

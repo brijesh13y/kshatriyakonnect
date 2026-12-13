@@ -155,7 +155,7 @@
             <div class="settings-form-actions"><button class="btn btn-primary" type="submit">{{ __('site.community.save') }} ↗</button><a class="btn btn-outline" href="{{ $tenantCommunity ? route('tenant.manage', ['tenant' => $community->tenant_slug]) : route('communities.manage', $community) }}">{{ __('site.community.manage') }}</a></div>
             <div class="settings-form-heading settings-section-heading"><div><span class="eyebrow">08 · Finance</span><h2>Membership plans and payouts</h2><small>These prices appear on the community registration page. Existing payments keep their original price and distribution.</small></div></div>
             <div class="form-row">
-                @foreach($membershipPlans->whereIn('slug', ['general', 'lifetime']) as $plan)
+                @foreach($membershipPlans->whereIn('slug', ['general', 'annual', 'lifetime'])->sortBy('sort_order') as $plan)
                     <label>{{ $plan->name }} / {{ $plan->name_hi }} (INR)<input type="number" min="1" step="1" name="plans[{{ $plan->slug }}][amount]" value="{{ old('plans.'.$plan->slug.'.amount', $plan->amount) }}" required></label>
                 @endforeach
             </div>

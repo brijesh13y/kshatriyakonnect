@@ -115,6 +115,7 @@
                         @endforeach
                         @if($membershipPlans->isEmpty())
                             <option value="general" @selected(old('membership_type') === 'general')>General Membership – सामान्य सदस्यता (INR {{ number_format(config('site.membership_fees.general'), 2) }})</option>
+                            <option value="annual" @selected(old('membership_type') === 'annual')>Annual Membership – वार्षिक सदस्यता (INR 501.00)</option>
                             <option value="lifetime" @selected(old('membership_type') === 'lifetime')>Lifetime Membership – आजीवन सदस्यता (INR {{ number_format(config('site.membership_fees.lifetime'), 2) }})</option>
                         @endif
                     </select>

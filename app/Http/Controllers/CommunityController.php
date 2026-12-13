@@ -374,6 +374,7 @@ class CommunityController extends Controller
             'payout_frequency' => 'nullable|in:daily,weekly,monthly',
             'plans' => 'nullable|array',
             'plans.general.amount' => 'required_with:plans|integer|min:1|max:10000000',
+            'plans.annual.amount' => 'required_with:plans|integer|min:1|max:10000000',
             'plans.lifetime.amount' => 'required_with:plans|integer|min:1|max:10000000',
         ]);
         if (!$request->user()->is_admin) {
@@ -485,10 +486,10 @@ class CommunityController extends Controller
             ]);
             $community->profileSettings()->updateOrCreate([], $profileData);
             if ($request->has('plans')) {
-                foreach (['general', 'lifetime'] as $slug) {
+                foreach (['general', 'annual', 'lifetime'] as $slug) {
                     $community->membershipPlans()->updateOrCreate(
                         ['slug' => $slug],
-                        ['name' => $slug === 'general' ? 'General Membership' : 'Lifetime Membership', 'name_hi' => $slug === 'general' ? 'सामान्य सदस्यता' : 'आजीवन सदस्यता', 'amount' => (int) $data['plans'][$slug]['amount'], 'currency' => 'INR', 'is_active' => true, 'sort_order' => $slug === 'general' ? 1 : 2],
+                        ['name' => ['general' => 'General Membership', 'annual' => 'Annual Membership', 'lifetime' => 'Lifetime Membership'][$slug], 'name_hi' => ['general' => 'सामान्य सदस्यता', 'annual' => 'वार्षिक सदस्यता', 'lifetime' => 'आजीवन सदस्यता'][$slug], 'amount' => (int) $data['plans'][$slug]['amount'], 'currency' => 'INR', 'is_active' => true, 'sort_order' => ['general' => 1, 'annual' => 2, 'lifetime' => 3][$slug]],
                     );
                 }
             }
@@ -623,6 +624,7 @@ class CommunityController extends Controller
             'payout_frequency' => 'required|in:daily,weekly,monthly',
             'settlement_hold_business_days' => 'required|integer|min:0|max:30',
             'plans.general.amount' => 'required|integer|min:1|max:10000000',
+            'plans.annual.amount' => 'required|integer|min:1|max:10000000',
             'plans.lifetime.amount' => 'required|integer|min:1|max:10000000',
         ]);
 
@@ -638,16 +640,16 @@ class CommunityController extends Controller
                 'settlement_hold_business_days' => $data['settlement_hold_business_days'],
             ]);
 
-            foreach (['general', 'lifetime'] as $slug) {
+            foreach (['general', 'annual', 'lifetime'] as $slug) {
                 $community->membershipPlans()->updateOrCreate(
                     ['slug' => $slug],
                     [
-                        'name' => $slug === 'general' ? 'General Membership' : 'Lifetime Membership',
-                        'name_hi' => $slug === 'general' ? 'सामान्य सदस्यता' : 'आजीवन सदस्यता',
+                        'name' => ['general' => 'General Membership', 'annual' => 'Annual Membership', 'lifetime' => 'Lifetime Membership'][$slug],
+                        'name_hi' => ['general' => 'सामान्य सदस्यता', 'annual' => 'वार्षिक सदस्यता', 'lifetime' => 'आजीवन सदस्यता'][$slug],
                         'amount' => $data['plans'][$slug]['amount'],
                         'currency' => 'INR',
                         'is_active' => true,
-                        'sort_order' => $slug === 'general' ? 1 : 2,
+                        'sort_order' => ['general' => 1, 'annual' => 2, 'lifetime' => 3][$slug],
                     ],
                 );
             }
