@@ -6,10 +6,27 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 class AppServiceProvider extends ServiceProvider {
     public function register(): void {}
     public function boot(): void
     {
+        RateLimiter::for('login', function (Request $request) {
+            $email = Str::lower(trim((string) $request->input('email', 'guest')));
+            return Limit::perMinute(10)->by($email.'|'.$request->ip());
+        });
+        RateLimiter::for('registration', function (Request $request) {
+            $email = Str::lower(trim((string) $request->input('email', 'guest')));
+            return Limit::perMinute(10)->by($email.'|'.$request->ip());
+        });
+        RateLimiter::for('public-form', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('community-action', fn (Request $request) => Limit::perMinute(30)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
+        RateLimiter::for('payment-action', fn (Request $request) => Limit::perMinute(15)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
+        RateLimiter::for('payout-request', fn (Request $request) => Limit::perMinute(5)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
+
         // Super-admin-managed values override .env without exposing encrypted
         // credentials to the browser. Keep the env fallback during migrations.
         if (Schema::hasTable('payment_gateway_settings')) {
