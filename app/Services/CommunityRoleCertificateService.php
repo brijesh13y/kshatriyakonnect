@@ -23,7 +23,7 @@ class CommunityRoleCertificateService
 {
     // Increment whenever the visual certificate template changes so issued
     // certificates are regenerated with the latest approved design.
-    private const TEMPLATE_VERSION = 31;
+    private const TEMPLATE_VERSION = 32;
 
     public function previewPayload(\App\Models\Community $community): array
     {
@@ -63,10 +63,13 @@ class CommunityRoleCertificateService
             'memberPhotoDataUri' => $this->memberPhotoDataUri($profile?->profile_photo_path),
             'community' => $community,
             'roleTitle' => $membership?->communityRole?->name ?: 'Community Office Bearer',
+            'roleTitleHi' => $membership?->communityRole?->name_hi ?: 'सामुदायिक पदाधिकारी',
             'district' => $membership?->district ?: 'District',
             'memberAddress' => $memberAddress,
             'issuerName' => $issuerName,
+            'issuerNameHi' => $template->issuer_name_hi ?: $issuerName,
             'issuerTitle' => $issuerTitle,
+            'issuerTitleHi' => $template->issuer_title_hi ?: $issuerTitle,
             'issuerMobile' => $issuerMobile,
             'certificateTemplate' => $template,
             'issuedAt' => now(),
@@ -105,6 +108,7 @@ class CommunityRoleCertificateService
                 }
 
                 $roleTitle = $membership->communityRole?->name;
+                $roleTitleHi = $membership->communityRole?->name_hi ?: 'सामुदायिक पदाधिकारी';
                 if (!$roleTitle) {
                     throw new RuntimeException('The assigned community role could not be loaded for certificate issuance.');
                 }
@@ -151,8 +155,14 @@ class CommunityRoleCertificateService
                 $qrDataUri = 'data:image/svg+xml;base64,'.base64_encode($qrSvg);
                 $issuerName = $certificateTemplate->issuer_name ?: ($communityProfile?->leadership_name ?: ($actor->profile?->full_name ?: $actor->name));
                 $issuerTitle = $certificateTemplate->issuer_title ?: ($communityProfile?->leadership_designation ?: ($actor->is_admin ? 'Portal Administrator' : 'Authorized Community Office Bearer'));
+                $issuerNameHi = $certificateTemplate->issuer_name_hi ?: $issuerName;
+                $issuerTitleHi = $certificateTemplate->issuer_title_hi ?: $issuerTitle;
                 $issuerMobile = collect($certificateTemplate->issuer_contacts ?: ($communityProfile?->leadership_contacts ?? []))->filter()->implode(' / ') ?: $actor->mobile;
                 File::ensureDirectoryExists(storage_path('fonts'));
+                $certificateFont = resource_path('fonts/Nirmala.ttf');
+                if (! is_file($certificateFont) || ! is_readable($certificateFont)) {
+                    throw new RuntimeException('The certificate Devanagari font is missing or unreadable: '.$certificateFont);
+                }
                 $pdf = Pdf::loadView('documents.role-certificate', [
                     'documentId' => $documentId,
                     'letterNumber' => $letterNumber,
@@ -163,11 +173,14 @@ class CommunityRoleCertificateService
                     'memberPhotoDataUri' => $this->memberPhotoDataUri($profile?->profile_photo_path),
                     'community' => $community,
                     'roleTitle' => $roleTitle,
+                    'roleTitleHi' => $roleTitleHi,
                     'district' => $membership->district,
                     'memberAddress' => $memberAddress,
                     'issuerName' => $issuerName,
+                    'issuerNameHi' => $issuerNameHi,
                     'issuerMobile' => $issuerMobile,
                     'issuerTitle' => $issuerTitle,
+                    'issuerTitleHi' => $issuerTitleHi,
                     'certificateTemplate' => $certificateTemplate,
                     'issuedAt' => now(),
                     'qrDataUri' => $qrDataUri,

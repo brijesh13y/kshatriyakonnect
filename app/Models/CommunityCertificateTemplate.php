@@ -9,7 +9,7 @@ class CommunityCertificateTemplate extends Model
 {
     protected $fillable = [
         'community_id', 'version', 'name', 'background_path', 'logo_path', 'issuer_image_path', 'signature_path', 'title_en', 'title_hi',
-        'motto', 'subtitle', 'footer_text', 'issuer_name', 'issuer_title', 'issuer_contacts',
+        'motto', 'motto_hi', 'subtitle', 'subtitle_hi', 'footer_text', 'footer_text_hi', 'issuer_name', 'issuer_name_hi', 'issuer_title', 'issuer_title_hi', 'issuer_contacts',
         'primary_color', 'secondary_color', 'accent_color', 'show_recipient_photo',
         'show_father_name', 'show_member_id', 'show_contact', 'show_address', 'show_qr', 'show_acceptance',
     ];
@@ -34,6 +34,9 @@ class CommunityCertificateTemplate extends Model
             'version' => 1,
             'name' => 'Maroon Gold Appointment Certificate',
             'title_en' => 'Community Role Appointment Certificate',
+            'motto_hi' => 'जय माँ भवानी · जय महाराणा प्रताप · जय राजपूताना',
+            'subtitle_hi' => 'क्षत्रिय समाज के संरक्षण और कल्याण के लिए समर्पित संगठन',
+            'footer_text_hi' => 'यह डिजिटल प्रमाणपत्र सामुदायिक अभिलेख से जुड़ा है और प्रमाणपत्र संख्या या क्यूआर कोड द्वारा सत्यापित किया जा सकता है।',
             'title_hi' => 'मनोनयन प्रमाण पत्र',
             'motto' => 'Jai Maa Bhawani · Jai Maharana Pratap · Jai Rajputana',
             'subtitle' => 'An organisation dedicated to the protection and welfare of the Kshatriya community',

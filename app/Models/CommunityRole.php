@@ -10,6 +10,7 @@ class CommunityRole extends Model
 {
     protected $fillable = [
         'name',
+        'name_hi',
         'slug',
         'description',
         'is_system',

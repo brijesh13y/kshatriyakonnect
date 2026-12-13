@@ -9,8 +9,11 @@
             <div class="admin-card-heading"><span class="admin-card-icon">+</span><div><span class="eyebrow">ROLE SETUP</span><h2>Create a role</h2></div></div>
             <p class="admin-card-copy">Add a reusable position for community administrators to assign to members.</p>
             <div class="form-row">
-                <label>Role name
+                <label>Role name (English)
                     <input name="name" value="{{ old('name') }}" maxlength="100" placeholder="For example: Block Coordinator" required>
+                </label>
+                <label>Role name (Hindi)
+                    <input name="name_hi" value="{{ old('name_hi') }}" maxlength="120" placeholder="उदाहरण: प्रखंड समन्वयक">
                 </label>
                 <label>Description
                     <input name="description" value="{{ old('description') }}" maxlength="500" placeholder="Optional responsibilities">
@@ -42,6 +45,7 @@
                             <td>
                                 <b>{{ $role->name }}</b>
                                 @if($role->is_system)<small class="block">System role</small>@endif
+                                @if($role->name_hi)<small class="block">{{ $role->name_hi }}</small>@endif
                                 @if($role->description)<small class="block">{{ $role->description }}</small>@endif
                             </td>
                             <td><code>{{ $role->slug }}</code></td>
@@ -54,6 +58,7 @@
                                     <form method="POST" action="{{ route('admin.community-roles.update', $role) }}" class="inline-form role-edit-form">
                                         @csrf @method('PATCH')
                                         <input name="name" value="{{ $role->name }}" maxlength="100" required aria-label="Role name">
+                                        <input name="name_hi" value="{{ $role->name_hi }}" maxlength="120" placeholder="Hindi role name" aria-label="Hindi role name">
                                         <input name="description" value="{{ $role->description }}" maxlength="500" placeholder="Description" aria-label="Role description">
                                         <select name="is_active" aria-label="Role availability">
                                             <option value="1" @selected($role->is_active)>Active</option>

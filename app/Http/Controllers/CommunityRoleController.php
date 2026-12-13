@@ -38,6 +38,7 @@ class CommunityRoleController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:100|unique:community_roles,name',
+            'name_hi' => 'nullable|string|max:120',
             'description' => 'nullable|string|max:500',
             'requires_district' => 'nullable|boolean',
         ]);
@@ -47,6 +48,7 @@ class CommunityRoleController extends Controller
 
         CommunityRole::create([
             'name' => $data['name'],
+            'name_hi' => $data['name_hi'] ?? null,
             'slug' => $slug,
             'description' => $data['description'] ?? null,
             'is_assignable' => true,
@@ -62,6 +64,7 @@ class CommunityRoleController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('community_roles', 'name')->ignore($communityRole->id)],
+            'name_hi' => 'nullable|string|max:120',
             'description' => 'nullable|string|max:500',
             'is_active' => 'required|boolean',
             'requires_district' => 'nullable|boolean',
@@ -92,6 +95,7 @@ class CommunityRoleController extends Controller
 
         $communityRole->update([
             'name' => $data['name'],
+            'name_hi' => $data['name_hi'] ?? null,
             'description' => $data['description'] ?? null,
             'is_active' => $data['is_active'],
             'requires_district' => $request->boolean('requires_district'),
