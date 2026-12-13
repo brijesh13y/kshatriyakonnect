@@ -36,8 +36,7 @@ return new class extends Migration {
             DB::table('community_membership_plans')
                 ->where('community_id', $communityId)
                 ->where('slug', 'lifetime')
-                ->where('amount', 1000)
-                ->update(['amount' => 1100, 'updated_at' => $now]);
+                ->update(['amount' => DB::raw("CASE WHEN amount = 1000 THEN 1100 ELSE amount END"), 'sort_order' => 3, 'updated_at' => $now]);
         }
     }
 

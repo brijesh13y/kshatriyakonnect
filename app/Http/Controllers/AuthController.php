@@ -68,7 +68,7 @@ class AuthController extends Controller {
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
         $membershipPlans = $selectedCommunity
-            ? $selectedCommunity->membershipPlans()->where('is_active', true)->get()
+            ? $selectedCommunity->membershipPlans()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get()
             : collect();
 
         return view('auth.register', compact('selectedCommunity', 'membershipPlans', 'locationIds', 'clans', 'selectedRajvansh', 'registeredUsers'));
