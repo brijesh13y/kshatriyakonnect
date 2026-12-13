@@ -110,11 +110,18 @@
                 <label class="registration-membership">Membership Category <small>सदस्यता श्रेणी</small>
                     <select name="membership_type" required>
                         <option value="">Select a membership / सदस्यता चुनें</option>
-                        <option value="general" @selected(old('membership_type') === 'general')>General Membership – सामान्य सदस्यता</option>
-                        <option value="lifetime" @selected(old('membership_type') === 'lifetime')>Lifetime Membership – आजीवन सदस्यता</option>
-                        <option value="patron" @selected(old('membership_type') === 'patron')>Patron Membership – संरक्षक सदस्यता</option>
+                        @foreach($membershipPlans as $plan)
+                            <option value="{{ $plan->slug }}" @selected(old('membership_type') === $plan->slug)>{{ $plan->name }}{{ $plan->name_hi ? ' – '.$plan->name_hi : '' }} ({{ $plan->currency }} {{ number_format($plan->amount, 2) }})</option>
+                        @endforeach
+                        @if($membershipPlans->isEmpty())
+                            <option value="general" @selected(old('membership_type') === 'general')>General Membership – सामान्य सदस्यता (INR {{ number_format(config('site.membership_fees.general'), 2) }})</option>
+                            <option value="lifetime" @selected(old('membership_type') === 'lifetime')>Lifetime Membership – आजीवन सदस्यता (INR {{ number_format(config('site.membership_fees.lifetime'), 2) }})</option>
+                        @endif
                     </select>
                 </label>
+                @if($selectedCommunity && $membershipPlans->isNotEmpty())
+                    <p class="registration-note">Payment distribution: {{ $selectedCommunity->portal_percent }}% to Kshatriya Connect for portal management and {{ $selectedCommunity->community_percent }}% to {{ $selectedCommunity->name }}. Final plan charges are shown above.</p>
+                @endif
                 </div>
                 <p class="registration-note">Your membership ID and registration date are generated after registration. Membership status remains pending until reviewed. Payment is not collected on this form.</p>
             </section>

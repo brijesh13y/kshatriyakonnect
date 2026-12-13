@@ -5,6 +5,7 @@ use App\Models\MemberProfile;
 use App\Models\Community;
 use App\Models\CommunityMembership;
 use App\Models\PaymentTransaction;
+use App\Models\CommunityMembershipPlan;
 use App\Models\Country;
 use App\Models\RajvanshClan;
 use App\Services\LocationInputService;
@@ -66,8 +67,11 @@ class AuthController extends Controller {
             ->where('status', 'active')
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
+        $membershipPlans = $selectedCommunity
+            ? $selectedCommunity->membershipPlans()->where('is_active', true)->get()
+            : collect();
 
-        return view('auth.register', compact('selectedCommunity', 'locationIds', 'clans', 'selectedRajvansh', 'registeredUsers'));
+        return view('auth.register', compact('selectedCommunity', 'membershipPlans', 'locationIds', 'clans', 'selectedRajvansh', 'registeredUsers'));
     }
 
     public function referrers(Request $request, Community $community)
@@ -176,7 +180,7 @@ class AuthController extends Controller {
             'professional_skills.*'=>'in:Agriculture,Business,Education,Engineering,Finance,Healthcare,Law,Technology,Other',
             'website'=>'nullable|url|max:255',
             'linkedin'=>'nullable|url|max:255',
-            'membership_type'=>'required|in:general,lifetime',
+            'membership_type'=>'required|string|max:40',
             'community_id'=>['nullable','integer',Rule::exists('communities','id')->where('status','approved')],
             'terms'=>'accepted',
             'privacy_consent'=>'accepted',
@@ -186,11 +190,17 @@ class AuthController extends Controller {
             $data['permanent_address'] = $data['residential_address'];
         }
         $location = $locations->resolve($data);
+        $registrationCommunity = !empty($data['community_id'])
+            ? Community::where('status', 'approved')->findOrFail($data['community_id'])
+            : null;
+        $membershipPlan = $registrationCommunity
+            ? $registrationCommunity->membershipPlans()->where('slug', $data['membership_type'])->where('is_active', true)->firstOrFail()
+            : null;
 
         $photoPath = null;
         $governmentIdPath = null;
         try {
-            $user = DB::transaction(function () use ($request, $data, $location, &$photoPath, &$governmentIdPath) {
+            $user = DB::transaction(function () use ($request, $data, $location, $membershipPlan, &$photoPath, &$governmentIdPath) {
                 if ($request->hasFile('profile_photo')) {
                     $photoPath = $request->file('profile_photo')->storePublicly('member-photos', 'public');
                     if (!$photoPath) {
@@ -267,7 +277,7 @@ class AuthController extends Controller {
                         'user_id' => $user->id,
                         'community_id' => $data['community_id'],
                         'community_membership_id' => $membership->id,
-                        'amount' => config('site.membership_fees.'.$data['membership_type']),
+                        'amount' => $membershipPlan?->amount ?? config('site.membership_fees.'.$data['membership_type']),
                         'currency' => 'INR',
                         'gateway' => 'test',
                         'status' => 'pending',

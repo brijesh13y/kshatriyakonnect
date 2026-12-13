@@ -30,6 +30,15 @@ class CommunityPayoutController extends Controller
     public function requestPayout(Request $request, Community $community)
     {
         $this->authorizeCommunity($request, $community);
+        $lastRequest = CommunityPayoutRequest::where('community_id', $community->id)
+            ->whereNotIn('status', ['rejected', 'cancelled'])
+            ->latest()->first();
+        $minimumDays = match ($community->payout_frequency) {
+            'daily' => 1,
+            'weekly' => 7,
+            default => 30,
+        };
+        abort_if($lastRequest && $lastRequest->created_at?->gt(now()->subDays($minimumDays)), 422, 'Your '.$community->payout_frequency.' payout window has not opened yet.');
 
         $payout = DB::transaction(function () use ($request, $community): CommunityPayoutRequest {
             $payments = $this->eligiblePayments($community)->lockForUpdate()->get();

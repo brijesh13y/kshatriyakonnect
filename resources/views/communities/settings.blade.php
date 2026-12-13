@@ -3,6 +3,7 @@
 @section('title', __('site.community.website_settings').' | '.$community->name)
 @section('content')
 @php($tenantCommunity = request()->attributes->get('community_tenant'))
+@php($isAdmin = auth()->user()->is_admin)
 @php($isHindi = app()->getLocale() === 'hi')
 @php($landingSettings = array_replace_recursive(\App\Models\CommunityProfileSetting::defaults(), $profileSettings->toArray()))
 @php($landingDefaults = \App\Models\CommunityProfileSetting::defaults())
@@ -152,6 +153,19 @@
                 <label>{{ $settingsText['registration'] }}<input type="url" name="cta_url" maxlength="500" value="{{ old('cta_url', $profileSettings->cta_url) }}"><small class="block">{{ $settingsText['registration_help'] }}</small></label>
             </div>
             <div class="settings-form-actions"><button class="btn btn-primary" type="submit">{{ __('site.community.save') }} ↗</button><a class="btn btn-outline" href="{{ $tenantCommunity ? route('tenant.manage', ['tenant' => $community->tenant_slug]) : route('communities.manage', $community) }}">{{ __('site.community.manage') }}</a></div>
+            <div class="settings-form-heading settings-section-heading"><div><span class="eyebrow">08 · Finance</span><h2>Membership plans and payouts</h2><small>These prices appear on the community registration page. Existing payments keep their original price and distribution.</small></div></div>
+            <div class="form-row">
+                @foreach($membershipPlans->whereIn('slug', ['general', 'lifetime']) as $plan)
+                    <label>{{ $plan->name }} / {{ $plan->name_hi }} (INR)<input type="number" min="1" step="1" name="plans[{{ $plan->slug }}][amount]" value="{{ old('plans.'.$plan->slug.'.amount', $plan->amount) }}" required></label>
+                @endforeach
+            </div>
+            <label>Payout request frequency<select name="payout_frequency"><option value="daily" @selected(old('payout_frequency', $community->payout_frequency) === 'daily')>Daily</option><option value="weekly" @selected(old('payout_frequency', $community->payout_frequency) === 'weekly')>Weekly</option><option value="monthly" @selected(old('payout_frequency', $community->payout_frequency) === 'monthly')>Monthly</option></select></label>
+            @if($isAdmin)
+                <div class="form-row"><label>Portal share (%)<input type="number" min="0" max="100" name="portal_percent" value="{{ old('portal_percent', $community->portal_percent) }}" required></label><label>Community share (%)<input type="number" min="0" max="100" name="community_percent" value="{{ old('community_percent', $community->community_percent) }}" required></label></div>
+                <p class="muted">The two percentages must total 100. Example: ₹100 with 30% portal / 70% community produces ₹30 and ₹70.</p>
+            @else
+                <p class="muted">Current distribution: Portal {{ $community->portal_percent }}% · Community {{ $community->community_percent }}%. Contact the portal administrator to change the distribution.</p>
+            @endif
         </form>
     </div>
 </section>

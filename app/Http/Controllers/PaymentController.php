@@ -59,13 +59,19 @@ class PaymentController extends Controller
         abort_if($payment->status === 'paid', 409, 'This payment has already been completed.');
 
         $amountPaise = (int) round(((float) $payment->amount) * 100);
+        $community = $payment->community()->firstOrFail();
+        $portalPercent = (int) $community->portal_percent;
+        $communityPercent = (int) $community->community_percent;
+        abort_unless($portalPercent >= 0 && $communityPercent >= 0 && $portalPercent + $communityPercent === 100, 422, 'Community payment distribution is not configured correctly.');
+        $platformAmount = intdiv($amountPaise * $portalPercent, 100);
+        $communityAmount = $amountPaise - $platformAmount;
         $uuid = (string) Str::uuid();
         $order = $razorpay->createOrder($amountPaise, 'MEM-'.$uuid, [
             'community_id' => (string) $payment->community_id,
             'payment_transaction_id' => (string) $payment->id,
         ]);
 
-        DB::transaction(function () use ($payment, $order, $amountPaise, $uuid): void {
+        DB::transaction(function () use ($payment, $order, $amountPaise, $platformAmount, $communityAmount, $uuid): void {
             CommunityPayment::updateOrCreate(
                 ['payment_transaction_id' => $payment->id],
                 [
@@ -76,8 +82,8 @@ class PaymentController extends Controller
                     // The full captured membership amount is payable to the
                     // community ledger. Any platform fee must come from an
                     // approved agreement, never from a hidden split.
-                    'platform_amount' => 0,
-                    'community_amount' => $amountPaise,
+                    'platform_amount' => $platformAmount,
+                    'community_amount' => $communityAmount,
                     'currency' => $payment->currency,
                     'razorpay_order_id' => $order['id'],
                     'payment_status' => 'created',

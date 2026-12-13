@@ -39,6 +39,9 @@ class Community extends Model
         'verification_confirmed',
         'verification_confirmed_at',
         'verification_confirmed_by',
+        'portal_percent',
+        'community_percent',
+        'payout_frequency',
     ];
 
     protected function casts(): array
@@ -48,6 +51,8 @@ class Community extends Model
             'verification_confirmed' => 'boolean',
             'verification_confirmed_at' => 'datetime',
             'translations' => 'array',
+            'portal_percent' => 'integer',
+            'community_percent' => 'integer',
         ];
     }
 
@@ -69,6 +74,13 @@ class Community extends Model
 
     protected static function booted(): void
     {
+        static::created(function (Community $community): void {
+            $community->membershipPlans()->createMany([
+                ['slug' => 'general', 'name' => 'General Membership', 'name_hi' => 'सामान्य सदस्यता', 'amount' => 100, 'currency' => 'INR', 'sort_order' => 1],
+                ['slug' => 'lifetime', 'name' => 'Lifetime Membership', 'name_hi' => 'आजीवन सदस्यता', 'amount' => 1000, 'currency' => 'INR', 'sort_order' => 2],
+            ]);
+        });
+
         static::creating(function (Community $community): void {
             // Keep the public community URL and the tenant URL on one canonical slug.
             // The public slug is already unique and is also used by /communities/{community}.
@@ -148,6 +160,11 @@ class Community extends Model
     public function paymentTransactions(): HasMany
     {
         return $this->hasMany(PaymentTransaction::class);
+    }
+
+    public function membershipPlans(): HasMany
+    {
+        return $this->hasMany(CommunityMembershipPlan::class)->orderBy('sort_order');
     }
 
     public function managerMembership(): HasOne

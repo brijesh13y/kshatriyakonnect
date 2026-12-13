@@ -3,7 +3,7 @@
 @section('content')
 <section class="section"><div class="container">
     <div class="page-heading"><div><span class="eyebrow">Community finance</span><h1>{{ $community->name }} payouts</h1><p>Payments become eligible seven days after Razorpay capture.</p></div></div>
-    <div class="form-card"><h2>Eligible balance</h2><p><strong>{{ $eligiblePayments->count() }}</strong> captured registrations are eligible.</p><p class="payment-amount"><strong>INR {{ number_format($eligibleAmount / 100, 2) }}</strong></p>
+    <div class="form-card"><h2>Eligible balance</h2><p><strong>{{ $eligiblePayments->count() }}</strong> captured registrations are eligible. Payout frequency: <strong>{{ ucfirst($community->payout_frequency) }}</strong>.</p><p class="payment-amount"><strong>INR {{ number_format($eligibleAmount / 100, 2) }}</strong></p>
         @if($eligibleAmount > 0)
             <form method="POST" action="{{ route('communities.payouts.request', $community) }}">@csrf<button class="btn btn-primary" type="submit">Raise payout request</button></form>
         @else

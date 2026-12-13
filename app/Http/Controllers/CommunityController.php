@@ -10,6 +10,7 @@ use App\Models\CommunityProfileSetting;
 use App\Models\ContentItem;
 use App\Models\DocumentRecord;
 use App\Models\PaymentTransaction;
+use App\Models\CommunityMembershipPlan;
 use App\Models\User;
 use App\Services\CommunityRoleCertificateService;
 use App\Support\RichTextSanitizer;
@@ -308,7 +309,8 @@ class CommunityController extends Controller
             $profileSettings = new CommunityProfileSetting(CommunityProfileSetting::defaults());
         }
 
-        return view('communities.settings', compact('community', 'profileSettings'));
+        $membershipPlans = $community->membershipPlans()->get();
+        return view('communities.settings', compact('community', 'profileSettings', 'membershipPlans'));
     }
 
     public function updateSettings(Request $request, Community $community, RichTextSanitizer $richTextSanitizer)
@@ -367,7 +369,19 @@ class CommunityController extends Controller
             'cta_button_text_hi' => $hindiText('string', 120),
             'cta_url' => 'sometimes|nullable|url|max:500',
             'cta_enabled' => 'nullable|boolean',
+            'portal_percent' => 'nullable|integer|min:0|max:100',
+            'community_percent' => 'nullable|integer|min:0|max:100',
+            'payout_frequency' => 'nullable|in:daily,weekly,monthly',
+            'plans' => 'nullable|array',
+            'plans.general.amount' => 'required_with:plans|integer|min:1|max:10000000',
+            'plans.lifetime.amount' => 'required_with:plans|integer|min:1|max:10000000',
         ]);
+        if (!$request->user()->is_admin) {
+            unset($data['portal_percent'], $data['community_percent']);
+        }
+        if ($request->has('portal_percent') || $request->has('community_percent')) {
+            abort_unless($request->integer('portal_percent') + $request->integer('community_percent') === 100, 422, 'Portal and community percentages must total 100.');
+        }
         if (array_key_exists('description', $data)) {
             $data['description'] = $richTextSanitizer->sanitize($data['description']);
         }
@@ -464,9 +478,20 @@ class CommunityController extends Controller
         try {
             $community->update([
                 ...$data,
+                'portal_percent' => $request->has('portal_percent') ? $request->integer('portal_percent') : $community->portal_percent,
+                'community_percent' => $request->has('community_percent') ? $request->integer('community_percent') : $community->community_percent,
+                'payout_frequency' => $data['payout_frequency'] ?? $community->payout_frequency,
                 'logo_path' => $newLogoPath ?? $oldLogoPath,
             ]);
             $community->profileSettings()->updateOrCreate([], $profileData);
+            if ($request->has('plans')) {
+                foreach (['general', 'lifetime'] as $slug) {
+                    $community->membershipPlans()->updateOrCreate(
+                        ['slug' => $slug],
+                        ['name' => $slug === 'general' ? 'General Membership' : 'Lifetime Membership', 'name_hi' => $slug === 'general' ? 'सामान्य सदस्यता' : 'आजीवन सदस्यता', 'amount' => (int) $data['plans'][$slug]['amount'], 'currency' => 'INR', 'is_active' => true, 'sort_order' => $slug === 'general' ? 1 : 2],
+                    );
+                }
+            }
         } catch (Throwable $exception) {
             if ($newLogoPath) {
                 Storage::disk('public')->delete($newLogoPath);
