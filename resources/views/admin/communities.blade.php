@@ -27,6 +27,7 @@
                     @if($community->status === 'approved')
                         <small class="block"><a href="{{ route('communities.settings.edit', $community) }}">Edit community website</a> · <a href="{{ route('communities.content.index', $community) }}">Manage content</a></small>
                     @endif
+                    <small class="block"><a href="{{ route('admin.communities.finance', $community) }}"><b>Membership &amp; finance settings</b></a></small>
                 </td>
                 <td>{{ $community->applicant_name ?? $community->submitter?->name ?? 'Not provided' }}<small class="block">{{ $community->applicant_email ?? $community->submitter?->email }}</small><small class="block">{{ $community->applicant_phone ?? $community->submitter?->mobile }}</small></td>
                 <td><span class="status status-{{ $community->status }}">{{ ucfirst($community->status) }}</span></td>

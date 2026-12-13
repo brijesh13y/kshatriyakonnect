@@ -607,6 +607,54 @@ class CommunityController extends Controller
         return view('admin.communities', compact('communities', 'activeUsers', 'communityMetrics'));
     }
 
+    public function adminFinanceSettings(Community $community)
+    {
+        return view('admin.community-finance', [
+            'community' => $community,
+            'membershipPlans' => $community->membershipPlans()->get(),
+        ]);
+    }
+
+    public function updateAdminFinanceSettings(Request $request, Community $community)
+    {
+        $data = $request->validate([
+            'portal_percent' => 'required|integer|min:0|max:100',
+            'community_percent' => 'required|integer|min:0|max:100',
+            'payout_frequency' => 'required|in:daily,weekly,monthly',
+            'plans.general.amount' => 'required|integer|min:1|max:10000000',
+            'plans.lifetime.amount' => 'required|integer|min:1|max:10000000',
+        ]);
+
+        if ((int) $data['portal_percent'] + (int) $data['community_percent'] !== 100) {
+            return back()->withInput()->withErrors(['community_percent' => 'Portal and community percentages must total 100.']);
+        }
+
+        DB::transaction(function () use ($community, $data): void {
+            $community->update([
+                'portal_percent' => $data['portal_percent'],
+                'community_percent' => $data['community_percent'],
+                'payout_frequency' => $data['payout_frequency'],
+            ]);
+
+            foreach (['general', 'lifetime'] as $slug) {
+                $community->membershipPlans()->updateOrCreate(
+                    ['slug' => $slug],
+                    [
+                        'name' => $slug === 'general' ? 'General Membership' : 'Lifetime Membership',
+                        'name_hi' => $slug === 'general' ? 'सामान्य सदस्यता' : 'आजीवन सदस्यता',
+                        'amount' => $data['plans'][$slug]['amount'],
+                        'currency' => 'INR',
+                        'is_active' => true,
+                        'sort_order' => $slug === 'general' ? 1 : 2,
+                    ],
+                );
+            }
+        });
+
+        return redirect()->route('admin.communities.finance', $community)
+            ->with('success', 'Membership plans, distribution and payout settings updated.');
+    }
+
     public function review(
         Request $request,
         Community $community,
