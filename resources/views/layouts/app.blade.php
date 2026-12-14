@@ -58,7 +58,7 @@
             </button>
 
             <nav class="mainnav" id="primary-navigation" aria-label="{{ __('site.nav.main') }}">
-                <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('site.nav.home') }}</a>
+                <a href="{{ $tenantHomeUrl }}" @if(request()->routeIs('home') || request()->routeIs('tenant.home')) aria-current="page" @endif>{{ __('site.nav.home') }}</a>
                 <a href="{{ route('about') }}" @if(request()->routeIs('about')) aria-current="page" @endif>{{ __('site.nav.about') }}</a>
                 <a href="{{ route('services') }}" @if(request()->routeIs('services')) aria-current="page" @endif>{{ __('site.nav.services') }}</a>
                 <a href="{{ route('products') }}" @if(request()->routeIs('products')) aria-current="page" @endif>{{ __('site.nav.products') }}</a>

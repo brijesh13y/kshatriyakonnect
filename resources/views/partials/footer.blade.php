@@ -2,7 +2,7 @@
     <div class="footer-ornament" aria-hidden="true"><span>✦</span></div>
     <div class="container footer-main">
         <section class="footer-brand" aria-label="{{ __('site.footer.about') }}">
-            <a class="footer-brand-link" href="{{ route('home') }}" aria-label="{{ __('site.brand.home_label') }}">
+            <a class="footer-brand-link" href="{{ $tenantHomeUrl }}" aria-label="{{ __('site.brand.home_label') }}">
                 <img class="brandmark{{ $siteLogoIsMain ? ' brandmark-main' : '' }}" src="{{ $siteLogoUrl }}" alt="{{ $siteLogoIsMain ? __('site.brand.logo_alt') : $siteBrandName.' logo' }}" width="{{ $siteLogoIsMain ? 240 : 48 }}" height="{{ $siteLogoIsMain ? 80 : 48 }}" loading="lazy" decoding="async">
                 @if(!$siteLogoIsMain)
                     <span class="footer-brand-copy">
