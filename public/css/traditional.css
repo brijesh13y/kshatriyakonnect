@@ -4485,8 +4485,20 @@ a.footer-social-link:hover {
 /* ================================================================
    KSHATRIYA CONNECT — FINAL HOMEPAGE LAYOUT (V10)
    Complete stylesheet: original site styles + homepage refinements.
-   Scope: header sizing, homepage hero, and welcome panel only.
    ================================================================ */
+.home-announcement-marquee{position:relative;z-index:2;border-bottom:1px solid #e5d2b7;background:#fffaf2;color:#48241d;overflow:hidden}
+.home-announcement-inner{display:flex;align-items:center;gap:20px;min-height:48px}
+.home-announcement-label{flex:0 0 auto;padding-right:20px;border-right:1px solid #dfc59c;color:#702d26;font:700 .72rem/1 Lora,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.home-announcement-window{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.home-announcement-track{display:flex;width:max-content;animation:home-announcement-scroll 35s linear infinite}
+.home-announcement-track:hover{animation-play-state:paused}
+.home-announcement-track a{display:inline-flex;align-items:center;gap:8px;padding:0 34px 0 0;color:#5f4538;font-size:.82rem;text-decoration:none;white-space:nowrap}
+.home-announcement-track a::after{content:'•';margin-left:26px;color:#c58a38}
+.home-announcement-track a:hover{color:#a14b2d}
+.home-announcement-track a span{color:#b97935;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+@keyframes home-announcement-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:600px){.home-announcement-inner{gap:12px;min-height:44px}.home-announcement-label{padding-right:12px;font-size:.62rem}.home-announcement-track a{font-size:.75rem;padding-right:24px}}
+/* Scope: header sizing, homepage hero, and welcome panel only. */
 
 /* Keep the desktop header compact and prevent the hero from starting too low. */
 @media (min-width: 761px) {

@@ -1,6 +1,23 @@
 @extends('layouts.app')
 @section('title', __('site.nav.home'))
 @section('content')
+@if($announcements->isNotEmpty())
+    <section class="home-announcement-marquee" aria-label="{{ __('site.nav.news') }} and {{ __('site.nav.events') }}">
+        <div class="container home-announcement-inner">
+            <strong class="home-announcement-label">{{ __('site.nav.news') }} &amp; {{ __('site.nav.events') }}</strong>
+            <div class="home-announcement-window">
+                <div class="home-announcement-track">
+                    @foreach($announcements as $announcement)
+                        <a href="{{ route('directory.show', [$announcement->module, $announcement->slug]) }}"><span>{{ __('site.directory.modules.'.$announcement->module) }}</span>{{ $announcement->localizedTitle() }}</a>
+                    @endforeach
+                    @foreach($announcements as $announcement)
+                        <a href="{{ route('directory.show', [$announcement->module, $announcement->slug]) }}" aria-hidden="true" tabindex="-1"><span>{{ __('site.directory.modules.'.$announcement->module) }}</span>{{ $announcement->localizedTitle() }}</a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+@endif
 <div class="traditional-home">
     <section class="heritage-slider" aria-label="{{ __('site.brand.name') }}">
         <div class="heritage-slides" data-slider aria-roledescription="carousel" aria-label="{{ __('site.home.carousel') }}">

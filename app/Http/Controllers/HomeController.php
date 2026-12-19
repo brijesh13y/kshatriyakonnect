@@ -13,6 +13,7 @@ class HomeController extends Controller {
 
         return view('home', [
             'servicesIntro' => ContentItem::published()->whereNull('community_id')->where('module', 'pages')->where('slug', 'homepage-services-intro')->first(),
+            'announcements' => ContentItem::published()->whereIn('module', ['news', 'events'])->latest('published_at')->take(8)->get(),
             'opportunities'=>ContentItem::published()->whereIn('module',['jobs','scholarships','schemes'])->latest()->take(4)->get(),
             'events'=>ContentItem::published()->where('module','events')->latest('published_at')->take(3)->get(),
             'businesses'=>ContentItem::published()->where('module','businesses')->where('featured',true)->latest()->take(3)->get(),
