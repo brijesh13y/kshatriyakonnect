@@ -6,6 +6,7 @@ use App\Models\CommunityApplicationPayment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Services\SiteMailer;
 
 class CommunityApplicationPaymentController extends Controller
 {
@@ -16,7 +17,7 @@ class CommunityApplicationPaymentController extends Controller
         return view('payments.community-application', compact('payment'));
     }
 
-    public function pay(Request $request, string $token)
+    public function pay(Request $request, string $token, SiteMailer $mailer)
     {
         $payment = $this->payment($token);
         abort_if($payment->status === 'paid', 409, 'This payment has already been completed.');
@@ -29,6 +30,11 @@ class CommunityApplicationPaymentController extends Controller
                 'paid_at' => now(),
             ]);
         });
+
+        $payment->load('community');
+        if ($mailer->adminAddress()) {
+            $mailer->send($mailer->adminAddress(), 'Community application payment received', "Community: {$payment->community->name}\nAmount: {$payment->currency} ".number_format((float) $payment->amount, 2)."\nPayment ID: {$payment->gateway_payment_id}");
+        }
 
         return redirect()->route('communities.application-payment.show', ['token' => $payment->payment_token])
             ->with('success', 'Payment completed. Your community application is now awaiting admin review.');

@@ -8,7 +8,7 @@
     <title>@yield('title', __('site.brand.name')) | {{ __('site.brand.meta_tagline') }}</title>
     <meta name="description" content="@yield('description', __('site.brand.meta_description'))">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/traditional.css') }}?v={{ filemtime(public_path('css/traditional.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/community.css') }}?v={{ filemtime(public_path('css/community.css')) }}">
 </head>

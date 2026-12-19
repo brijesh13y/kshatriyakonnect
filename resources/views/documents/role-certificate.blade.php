@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <style>
-        @font-face{font-family:'Nirmala Certificate';src:url("{{ str_replace('\\', '/', resource_path('fonts/Nirmala.ttf')) }}") format('truetype');font-weight:400;font-style:normal}
+        @font-face{font-family:'Nirmala Certificate';src:url("{{ $certificateFontDataUri }}") format('truetype');font-weight:400;font-style:normal}
         @page{margin:0}
         *{box-sizing:border-box}
         html,body{margin:0;padding:0;background:#fff;font-family:'Nirmala Certificate',Nirmala,DejaVu Sans,sans-serif;color:#382821}

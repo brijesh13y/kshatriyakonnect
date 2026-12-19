@@ -152,6 +152,19 @@
     .community-official-profile .official-profile-leadership{grid-column:1/-1;grid-row:3}
     .community-official-profile .official-profile-pillars article{min-height:0}
 }
+
+/* Community detail hero logo size override. */
+.community-detail-hero .community-logo-large{width:180px;height:180px;margin-bottom:10px}
+
+/* Leadership directory cards: fixed media column and aligned member details. */
+.leadership-listing-card{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-content:start;min-height:250px;padding:22px}
+.leadership-listing-card>.tag{display:none}
+.leadership-listing-card>.community-gallery-image{grid-column:1;grid-row:1 / span 3;width:96px;height:112px;margin:0;border-radius:10px;object-fit:cover}
+.leadership-listing-card>h3{grid-column:2;margin:0 0 7px;min-width:0;font-size:16px;line-height:1.35}
+.leadership-listing-card>small,.leadership-listing-card>p{grid-column:2;min-width:0}
+.leadership-listing-card>small{margin:0 0 7px}
+.leadership-listing-card>p{margin:0;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:560px){.leadership-listing-card{grid-template-columns:82px minmax(0,1fr);column-gap:12px;min-height:220px;padding:18px}.leadership-listing-card>.community-gallery-image{width:82px;height:96px}.leadership-listing-card>h3{font-size:15px}}
 .community-official-profile .official-profile-language{box-shadow:0 10px 28px #482a1d12}
 .community-official-profile .official-profile-pillars article{box-shadow:0 10px 28px #482a1d18}
 .community-official-profile .official-profile-leadership{box-shadow:0 10px 28px #482a1d22}
@@ -253,6 +266,9 @@
 .community-detail-hero .community-hero>.community-hero-contact{grid-column:2;grid-row:4}
 .community-detail-hero .community-hero>.community-hero-location{grid-column:1;grid-row:4}
 .community-detail-hero .community-hero-rule{grid-column:1/-1;grid-row:5}
+.community-hero-issuer{display:flex;align-items:center;gap:18px;min-height:150px;padding:22px 24px;border:1px solid rgba(255,238,211,.25);border-radius:20px;background:rgba(70,18,16,.34);box-shadow:0 18px 38px rgba(35,10,8,.16)}
+.community-hero-issuer img{width:112px;height:112px;flex:none;object-fit:cover;border:3px solid #e6c782;border-radius:50%;background:#fff}
+.community-hero-issuer strong,.community-hero-issuer small{display:block;color:#fff8ed}.community-hero-issuer strong{margin-top:7px;font:700 clamp(1.15rem,2vw,1.65rem)/1.15 Lora,Georgia,serif}.community-hero-issuer small{margin-top:8px;color:#f1d9b4;font-size:.9rem;line-height:1.4}
 @media(max-width:850px){
     .community-detail-hero .community-hero{grid-template-columns:1fr;grid-template-rows:auto;}
     .community-detail-hero .community-hero>*{grid-column:auto!important;grid-row:auto!important}
@@ -505,7 +521,7 @@
     .community-detail-hero .community-hero{grid-template-columns:1fr;gap:14px;padding-top:28px;padding-bottom:34px}
     .community-detail-hero .community-hero{text-align:left}
     .community-detail-hero .community-hero h1{max-width:760px;font-size:clamp(2.1rem,8vw,3.4rem)}
-    .community-detail-hero .community-hero-description{max-width:none;align-self:auto}
+    .community-detail-hero .community-hero-description,.community-detail-hero .community-hero-issuer{max-width:none;align-self:auto}
     .community-hero-side{display:block}
     .community-detail-hero .community-hero-rule{margin-top:8px}
 }
@@ -563,6 +579,7 @@
 .products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.product-card{position:relative;display:flex;min-height:300px;flex-direction:column;padding:30px;border:1px solid #e5d6c2;border-radius:18px;background:#fffdf9;box-shadow:0 14px 34px #482a1d0d;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.product-card:hover{transform:translateY(-5px);border-color:#c58a38;box-shadow:0 20px 42px #482a1d18}.product-icon{display:grid;width:50px;height:50px;place-items:center;border-radius:15px;background:#f3e5cd;color:#a14b2d;font-size:24px}.product-number{position:absolute;top:34px;right:30px;color:#b58b4d;font:700 .75rem Manrope;letter-spacing:.12em}.product-card h3{margin:30px 0 10px;color:#48241d;font:700 1.55rem/1.15 Lora,Georgia,serif}.product-card p{margin:0;color:#76665b;line-height:1.75}.product-status{margin-top:auto;padding-top:22px;color:#a14b2d;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.product-status:before{display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:#79a67e;content:""}
 .service-card-main{display:block;min-height:170px;color:inherit;text-decoration:none}.service-card-main h3{color:var(--navy)}.card-enquire-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;padding:10px 13px;border:1px solid #c58a38;border-radius:7px;background:#fff8eb;color:#8a642c;font:700 11px/1 'DM Sans',sans-serif;text-decoration:none;transition:background .2s ease,color .2s ease,border-color .2s ease}.card-enquire-button:hover{border-color:#702d26;background:#702d26;color:#fff}.service-card .card-enquire-button{margin-top:auto}.service-card{display:flex;flex-direction:column}.product-card .card-enquire-button{align-self:flex-start}
 .products-grid{align-items:stretch}.product-card{height:100%}.product-card h3{min-height:2.3em}.product-card p{min-height:5.25em}.product-card .product-status{min-height:1.2em}.product-card .card-enquire-button{margin-top:14px}
+.service-card-main{display:flex;min-height:170px;flex-direction:column}.service-card-main .service-arrow{display:none}.service-card-actions{display:flex;gap:9px;margin-top:auto}.service-card-actions a{display:inline-flex;min-height:34px;flex:1;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border:1px solid #c58a38;border-radius:7px;color:#8a642c;font:700 11px/1 'DM Sans',sans-serif;text-decoration:none;white-space:nowrap}.service-view-button{background:#fff}.service-card-actions .card-enquire-button{margin-top:0;background:#b14e5d;color:#fff;border-color:#b14e5d}.service-card-actions a:hover{border-color:#702d26;background:#702d26;color:#fff}
 @media(max-width:850px){.products-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.products-page{padding:60px 0}.products-intro{text-align:left}.products-intro p{margin:0}.products-grid{grid-template-columns:1fr}.product-card{min-height:260px;padding:25px}.product-card h3,.product-card p{min-height:0}}
 
@@ -636,3 +653,6 @@
     .registration-section[aria-labelledby="address-heading"] .address-same-toggle{min-height:52px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
     .registration-section[aria-labelledby="address-heading"] .address-same-toggle small{flex-basis:100%;margin-left:28px!important}
 }
+
+/* Community detail hero logo size override. */
+.community-detail-hero .community-logo-large{width:180px;height:180px;margin-bottom:10px}

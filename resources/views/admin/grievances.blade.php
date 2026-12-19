@@ -1,0 +1,14 @@
+@extends('layouts.backend')
+@section('title', 'Helpdesk feedback')
+@section('content')
+<section class="admin-page-heading"><div><span class="eyebrow">COMMUNITY SUPPORT</span><h1>Helpdesk feedback</h1><p>Review contact enquiries and feedback submitted by visitors and members.</p></div></section>
+<section class="admin-dashboard-content admin-management-page">
+    <div class="admin-content-summary"><div><span class="eyebrow">INBOX</span><h2>Submitted messages</h2><p>Use the status to track which messages still need a response.</p></div><span class="admin-section-note">{{ number_format($grievances->total()) }} messages</span></div>
+    <div class="panel table-wrap admin-content-table admin-feedback-table"><table><thead><tr><th>Sender</th><th>Subject / message</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead><tbody>
+        @forelse($grievances as $grievance)
+            <tr><td><b>{{ $grievance->name }}</b><small class="block">{{ $grievance->email }}</small><small class="block">{{ $grievance->phone ?: 'No phone provided' }}</small></td><td><b>{{ $grievance->subject }}</b><small class="block admin-message-preview">{{ $grievance->message }}</small></td><td>{{ $grievance->created_at ? \Illuminate\Support\Carbon::parse($grievance->created_at)->format('d M Y H:i') : '—' }}</td><td><span class="status status-{{ $grievance->status }}">{{ ucfirst(str_replace('_', ' ', $grievance->status)) }}</span></td><td><form method="POST" action="{{ route('admin.grievances.update', $grievance->id) }}">@csrf @method('PATCH')<select name="status" aria-label="Message status"><option value="open" @selected($grievance->status === 'open')>Open</option><option value="in_progress" @selected($grievance->status === 'in_progress')>In progress</option><option value="resolved" @selected($grievance->status === 'resolved')>Resolved</option><option value="closed" @selected($grievance->status === 'closed')>Closed</option></select><button class="btn btn-small btn-primary" type="submit">Save</button></form></td></tr>
+        @empty<tr><td colspan="5" class="admin-empty">No helpdesk messages yet.</td></tr>@endforelse
+    </tbody></table></div>
+    @if($grievances->hasPages())<nav class="admin-pagination" aria-label="Helpdesk pagination">@if($grievances->onFirstPage())<span class="is-disabled">Previous</span>@else<a href="{{ $grievances->previousPageUrl() }}">Previous</a>@endif @foreach($grievances->getUrlRange(max(1, $grievances->currentPage()-2), min($grievances->lastPage(), $grievances->currentPage()+2)) as $page => $url) @if($page === $grievances->currentPage())<span class="is-current">{{ $page }}</span>@else<a href="{{ $url }}">{{ $page }}</a>@endif @endforeach @if($grievances->hasMorePages())<a href="{{ $grievances->nextPageUrl() }}">Next</a>@else<span class="is-disabled">Next</span>@endif</nav>@endif
+</section>
+@endsection

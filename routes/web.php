@@ -70,6 +70,8 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
  Route::post('/community-roles',[CommunityRoleController::class,'store'])->name('community-roles.store');
  Route::patch('/community-roles/{communityRole}',[CommunityRoleController::class,'update'])->name('community-roles.update');
  Route::patch('/members/{user}',[AdminController::class,'updateUser'])->name('users.update');
+ Route::get('/grievances',[AdminController::class,'grievances'])->name('grievances');
+ Route::patch('/grievances/{grievance}',[AdminController::class,'updateGrievance'])->name('grievances.update');
  Route::get('/payouts',[CommunityPayoutController::class,'adminIndex'])->name('payouts');
  Route::post('/payouts/{payout}/approve',[CommunityPayoutController::class,'approve'])->name('payouts.approve');
  Route::post('/payouts/{payout}/reject',[CommunityPayoutController::class,'reject'])->name('payouts.reject');

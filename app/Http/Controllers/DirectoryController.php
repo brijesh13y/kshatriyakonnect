@@ -66,6 +66,13 @@ class DirectoryController extends Controller {
             ->where('slug',$slug)
             ->when(request()->attributes->get('community_tenant'), fn($query,$tenant) => $query->where('community_id', $tenant->id))
             ->firstOrFail();
+        if ($module === 'leadership') {
+            $tenant = request()->attributes->get('community_tenant');
+
+            return redirect()->to($tenant
+                ? route('tenant.directory', ['tenant' => $tenant->tenant_slug, 'module' => $module])
+                : route('directory', array_filter(['module' => $module, 'community' => $item->community?->slug])));
+        }
         return view('directory.show', compact('item','module'));
     }
 

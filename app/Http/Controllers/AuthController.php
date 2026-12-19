@@ -9,6 +9,7 @@ use App\Models\CommunityMembershipPlan;
 use App\Models\Country;
 use App\Models\RajvanshClan;
 use App\Services\LocationInputService;
+use App\Services\SiteMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -132,7 +133,7 @@ class AuthController extends Controller {
                 ];
             });
     }
-    public function register(Request $request, LocationInputService $locations) {
+    public function register(Request $request, LocationInputService $locations, SiteMailer $mailer) {
         $tenant = $request->attributes->get('community_tenant');
         if ($tenant instanceof Community) {
             $request->merge(['community_id' => $tenant->id]);
@@ -294,6 +295,11 @@ class AuthController extends Controller {
                 Storage::disk('local')->delete($governmentIdPath);
             }
             throw $exception;
+        }
+
+        $mailer->send($user->email, 'Registration received - Kshatriya Connect', "Hello {$user->name},\n\nYour Kshatriya Connect registration has been received and is pending review. We will notify you when your membership status changes.");
+        if ($mailer->adminAddress()) {
+            $mailer->send($mailer->adminAddress(), 'New member registration: '.$user->name, "Name: {$user->name}\nEmail: {$user->email}\nMobile: {$user->mobile}\nStatus: pending");
         }
 
         Auth::login($user); $request->session()->regenerate();

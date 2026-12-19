@@ -24,6 +24,7 @@
                 <a href="{{ route('admin.community-roles') }}" @if(request()->routeIs('admin.community-roles*')) aria-current="page" @endif>Community roles</a>
                 <a href="{{ route('admin.certificate-templates') }}" @if(request()->routeIs('admin.certificate-templates*')) aria-current="page" @endif>Certificate templates</a>
                 <a href="{{ route('admin.payments.gateway') }}" @if(request()->routeIs('admin.payments.gateway*')) aria-current="page" @endif>Razorpay payments</a>
+                <a href="{{ route('admin.grievances') }}" @if(request()->routeIs('admin.grievances*')) aria-current="page" @endif>Helpdesk feedback</a>
                 <a href="{{ route('admin.content') }}" @if(request()->routeIs('admin.content*')) aria-current="page" @endif>Platform content</a>
             </nav>
             <div class="backend-sidebar-footer">

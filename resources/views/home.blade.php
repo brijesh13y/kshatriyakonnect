@@ -115,7 +115,7 @@
         </div>
     </section>
 
-    <section class="heritage-quicklinks" aria-labelledby="quick-access-title">
+    @if(false)<section class="heritage-quicklinks" aria-labelledby="quick-access-title">
         <div class="container">
             <div class="quick-access-heading"><span class="quicklinks-label" id="quick-access-title">{{ __('site.home.quick_access_title') }}</span><p>{{ __('site.home.quick_access_description') }}</p></div>
             <div class="quick-access-grid">
@@ -128,14 +128,14 @@
                 @endforeach
             </div>
         </div>
-    </section>
+    </section>@endif
 
     <section class="heritage-services">
         <div class="container">
             <div class="heritage-section-heading">
                 <span class="heritage-section-label">{{ __('site.home.services_label') }}</span>
-                <h2>{{ __('site.home.services_heading') }} <em>{{ __('site.home.services_accent') }}</em></h2>
-                <p>{{ __('site.home.services_description') }}</p>
+                <h2>{{ $servicesIntro?->localizedTitle() ?: __('site.home.services_heading') }} <em>{{ $servicesIntro?->localizedSummary() ?: __('site.home.services_accent') }}</em></h2>
+                <p>{{ $servicesIntro?->localizedBody() ?: __('site.home.services_description') }}</p>
             </div>
             <div class="heritage-service-grid">
                 @php($services = [
@@ -150,7 +150,7 @@
                     ['icon' => 'news', 'route' => 'news'],
                 ])
                 @foreach($services as $index => $service)
-                    <a class="heritage-service-card heritage-service-{{ $service['icon'] }}" href="{{ $service['icon'] === 'matrimony' ? route('matrimony') : route('directory', $service['route']) }}">
+                    <article class="heritage-service-card heritage-service-{{ $service['icon'] }}">
                         <span class="heritage-service-card-head">
                             <span class="heritage-service-icon" aria-hidden="true">
                                 <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -202,7 +202,11 @@
                             <span class="heritage-service-description">{{ __('site.home.service_items.'.$service['icon'].'.description') }}</span>
                         </span>
                         <span class="heritage-service-link">{{ __('site.home.service_link') }} <span aria-hidden="true">→</span></span>
-                    </a>
+                        <div class="heritage-service-actions">
+                            <a class="heritage-service-view" href="{{ $service['icon'] === 'matrimony' ? route('matrimony') : route('directory', $service['route']) }}">View details <span aria-hidden="true">↗</span></a>
+                            <a class="heritage-service-enquire" href="{{ route('contact', ['subject' => __('site.home.service_items.'.$service['icon'].'.title')]) }}">Enquire now <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
                 @endforeach
             </div>
             <div class="heritage-centered-link">

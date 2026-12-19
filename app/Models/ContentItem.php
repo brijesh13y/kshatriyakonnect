@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Support\RichTextSanitizer;
 class ContentItem extends Model {
     public const COMMUNITY_PROFILE_MODULES = ['history','organization','leadership','gallery'];
-    public const COMMUNITY_RESOURCE_MODULES = ['businesses','professionals','jobs','scholarships','schemes','events','news','education','sports','legal','volunteer','pages'];
+    public const COMMUNITY_RESOURCE_MODULES = ['businesses','professionals','jobs','scholarships','schemes','events','news','education','sports','legal','volunteer','pages','services'];
     public const COMMUNITY_MANAGEABLE_MODULES = ['history','organization','leadership','gallery','jobs','scholarships','schemes','events','news','sports','legal','volunteer'];
     public const DIRECTORY_MODULES = ['businesses','professionals','jobs','scholarships','schemes','events','sports','legal','volunteer',...self::COMMUNITY_PROFILE_MODULES,'news','education'];
     public const MODULES = [...self::COMMUNITY_PROFILE_MODULES,...self::COMMUNITY_RESOURCE_MODULES];

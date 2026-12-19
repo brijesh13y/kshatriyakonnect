@@ -109,7 +109,7 @@ class CommunityController extends Controller
         // Always render the latest administrator changes, including the related
         // landing/profile settings, instead of relying on the route-bound model's
         // already-loaded relationship state.
-        $community = $community->fresh(['profileSettings']);
+        $community = $community->fresh(['profileSettings', 'certificateTemplate']);
         abort_unless($community, 404);
         abort_unless($community->status === 'approved', 404);
         $community->loadCount('activeMemberships');

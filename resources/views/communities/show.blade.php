@@ -9,6 +9,7 @@
 @php($isKshatriyaMahasabha = false)
 @php($isHindi = app()->getLocale() === 'hi')
 @php($landingSettings = array_replace_recursive(\App\Models\CommunityProfileSetting::defaults(), $profileSettings->toArray()))
+@php($certificateTemplate = $community->certificateTemplate)
 @php($profileHindiTranslations = data_get($profileSettings->translations, 'hi', []))
 @php($landingSettings['hero_kicker_hi'] = $profileHindiTranslations['hero_kicker'] ?? null)
 @php($landingSettings['hero_heading_hi'] = $profileHindiTranslations['hero_heading'] ?? null)
@@ -23,6 +24,9 @@
 @php($heroHeading = ($isHindi && filled($landingSettings['hero_heading_hi']) ? $landingSettings['hero_heading_hi'] : $landingSettings['hero_heading']) ?: $displayCommunityName)
 @php($heroBodySource = ($isHindi && filled($landingSettings['hero_body_hi']) ? $landingSettings['hero_body_hi'] : $landingSettings['hero_body']))
 @php($heroBody = $heroBodySource ? app(\App\Support\RichTextSanitizer::class)->sanitize($heroBodySource) : $communityDescription)
+@php($issuerName = $certificateTemplate ? (($isHindi && filled($certificateTemplate->issuer_name_hi) ? $certificateTemplate->issuer_name_hi : $certificateTemplate->issuer_name) ?: $profileSettings->leadership_name) : null)
+@php($issuerTitle = $certificateTemplate ? (($isHindi && filled($certificateTemplate->issuer_title_hi) ? $certificateTemplate->issuer_title_hi : $certificateTemplate->issuer_title) ?: $profileSettings->leadership_designation) : null)
+@php($issuerImageUrl = $certificateTemplate?->issuer_image_path ? asset('storage/'.ltrim($certificateTemplate->issuer_image_path, '/')) : null)
 @php($newsItems = $websiteItems->get('news', collect()))
 @php($otherWebsiteItems = $websiteItems->except('news'))
 @php($websiteItemCount = $otherWebsiteItems->sum(fn ($items) => $items->count()))
@@ -59,7 +63,14 @@
         @if($community->headquarters)<p class="community-hero-location"><span aria-hidden="true">⌖</span> {{ $community->headquarters }}</p>@endif
         </div>
         <div class="community-hero-side">
-            <div class="community-hero-description">{!! $heroBody !!}</div>
+            @if($issuerName || $issuerTitle || $issuerImageUrl)
+                <div class="community-hero-issuer">
+                    @if($issuerImageUrl)<img src="{{ $issuerImageUrl }}" alt="{{ $issuerName ?: 'Community issuer' }}" loading="eager">@endif
+                    <div><span class="eyebrow">{{ $isHindi ? 'जारीकर्ता' : 'Community issuer' }}</span><strong>{{ $issuerName }}</strong>@if($issuerTitle)<small>{{ $issuerTitle }}</small>@endif</div>
+                </div>
+            @else
+                <div class="community-hero-description">{!! $heroBody !!}</div>
+            @endif
         </div>
         <div class="community-hero-rule" aria-hidden="true"></div>
     </div>
@@ -333,7 +344,7 @@
                             <img class="community-leader-image" src="{{ $publicImageUrl($item->image_path) }}" alt="{{ $item->localizedTitle() }}" loading="lazy">
                         @endif
                         <div>
-                            <h3><a href="{{ $contentUrl('leadership', $item) }}">{{ $item->localizedTitle() }}</a></h3>
+                            <h3>{{ $item->localizedTitle() }}</h3>
                             @if($item->localizedLocation())<p class="community-profile-location">{{ $item->localizedLocation() }}</p>@endif
                             @if($item->localizedSummary())<p class="community-profile-summary">{{ $item->localizedSummary() }}</p>@endif
                             <div class="community-profile-copy">{!! $displayContent($item) !!}</div>

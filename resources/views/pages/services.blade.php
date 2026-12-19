@@ -2,39 +2,13 @@
 @section('title', __('site.nav.services'))
 @section('content')
 <section class="page-hero services-hero"><div class="container"><span class="eyebrow eyebrow-light">{{ __('site.nav.services') }}</span><h1>{{ __('site.pages.services') }}</h1><p>{{ __('site.pages.services_description') }}</p><div class="services-hero-rule" aria-hidden="true"></div></div></section>
-<section class="section services-page">
-    <div class="container">
-        <div class="services-intro">
-            <span class="eyebrow">{{ __('site.pages.services_intro_label') }}</span>
-            <h2>{{ __('site.pages.services_intro_heading') }} <em>{{ __('site.pages.services_intro_accent') }}</em></h2>
-            <p>{{ __('site.pages.services_intro_description') }}</p>
-        </div>
-        <div class="service-grid">
-            @foreach([
-                ['matrimony', route('matrimony')],
-                ['education', route('directory', 'scholarships')],
-                ['business', route('directory', 'businesses')],
-                ['lawyer', route('directory', 'professionals')],
-                ['legal', route('directory', 'legal')],
-                ['schemes', route('directory', 'schemes')],
-                ['jobs', route('directory', 'jobs')],
-                ['events', route('directory', 'events')],
-                ['sports', route('directory', 'sports')],
-                ['volunteer', route('directory', 'volunteer')],
-                ['gallery', route('directory', 'gallery')],
-            ] as [$key, $url])
-                @php($serviceTitle = __('site.pages.services_items.'.$key.'.title'))
-                <article class="service-card">
-                    <a class="service-card-main" href="{{ $url }}">
-                        <span class="service-icon" aria-hidden="true">✦</span>
-                        <h3>{{ $serviceTitle }}</h3>
-                        <p>{{ __('site.pages.services_items.'.$key.'.description') }}</p>
-                        <span class="service-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    <a class="card-enquire-button" href="{{ route('contact', ['subject' => $serviceTitle]) }}">{{ __('site.pages.enquire') }} <span aria-hidden="true">↗</span></a>
-                </article>
-            @endforeach
-        </div>
-    </div>
-</section>
+<section class="section services-page"><div class="container">
+@php($servicesIntro = \App\Models\ContentItem::published()->whereNull('community_id')->where('module', 'pages')->where('slug', 'homepage-services-intro')->first())
+<div class="services-intro"><span class="eyebrow">{{ __('site.pages.services_intro_label') }}</span><h2>{{ $servicesIntro?->localizedTitle() ?: __('site.home.services_heading') }} <em>{{ $servicesIntro?->localizedSummary() ?: __('site.home.services_accent') }}</em></h2><p>{{ $servicesIntro?->localizedBody() ?: __('site.pages.services_intro_description') }}</p></div>
+@php($managedServices = \App\Models\ContentItem::published()->whereNull('community_id')->where('module', 'services')->orderBy('id')->get())
+@php($services = $managedServices->isNotEmpty() ? $managedServices->map(fn ($item) => ['title' => $item->localizedTitle(), 'description' => $item->localizedSummary() ?: $item->localizedBody(), 'url' => $item->source_url ?: route('contact', ['subject' => $item->localizedTitle()])])->all() : collect([
+    ['key' => 'matrimony', 'url' => route('matrimony')], ['key' => 'education', 'url' => route('directory', 'scholarships')], ['key' => 'business', 'url' => route('directory', 'businesses')], ['key' => 'lawyer', 'url' => route('directory', 'professionals')], ['key' => 'legal', 'url' => route('directory', 'legal')], ['key' => 'schemes', 'url' => route('directory', 'schemes')], ['key' => 'jobs', 'url' => route('directory', 'jobs')], ['key' => 'events', 'url' => route('directory', 'events')], ['key' => 'sports', 'url' => route('directory', 'sports')], ['key' => 'volunteer', 'url' => route('directory', 'volunteer')], ['key' => 'gallery', 'url' => route('directory', 'gallery')],
+])->map(fn ($service) => ['title' => __('site.pages.services_items.'.$service['key'].'.title'), 'description' => __('site.pages.services_items.'.$service['key'].'.description'), 'url' => $service['url']])->all())
+<div class="service-grid">@foreach($services as $service)<article class="service-card"><a class="service-card-main" href="{{ $service['url'] }}"><span class="service-icon" aria-hidden="true">✦</span><h3>{{ $service['title'] }}</h3><p>{{ $service['description'] }}</p></a><div class="service-card-actions"><a class="service-view-button" href="{{ $service['url'] }}">View details <span aria-hidden="true">↗</span></a><a class="card-enquire-button" href="{{ route('contact', ['subject' => $service['title']]) }}">Enquire now <span aria-hidden="true">↗</span></a></div></article>@endforeach</div>
+</div></section>
 @endsection

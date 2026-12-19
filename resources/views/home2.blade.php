@@ -120,7 +120,7 @@
         </div>
     </section>
 
-    <section class="heritage-quicklinks" aria-labelledby="quick-access-title">
+    @if(false)<section class="heritage-quicklinks" aria-labelledby="quick-access-title">
         <div class="container">
             <div class="quick-access-heading"><span class="quicklinks-label" id="quick-access-title">{{ __('site.home.quick_access_title') }}</span><p>{{ __('site.home.quick_access_description') }}</p></div>
             <div class="quick-access-grid">
@@ -133,7 +133,7 @@
                 @endforeach
             </div>
         </div>
-    </section>
+    </section>@endif
 
     <section class="heritage-services">
         <div class="container">

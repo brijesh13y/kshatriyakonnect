@@ -822,6 +822,13 @@ em {
     text-align: center;
 }
 
+.heritage-service-link { display:none; }
+.heritage-service-actions { display:flex; width:100%; gap:8px; margin-top:auto; padding-top:16px; }
+.heritage-service-actions a { display:inline-flex; min-height:34px; align-items:center; justify-content:center; gap:5px; flex:1; border:1px solid var(--service-border, #e8d8ba); border-radius:6px; padding:0 10px; font-size:10px; font-weight:700; text-decoration:none; }
+.heritage-service-view { color:var(--service-accent, #702d26); background:#fff; }
+.heritage-service-enquire { color:#fff; background:var(--service-accent, #702d26); }
+.heritage-service-actions a:hover { filter:brightness(.96); transform:translateY(-1px); }
+
 .heritage-opportunities {
     position: relative;
     overflow: hidden;
@@ -3298,6 +3305,7 @@ a.footer-social-link:hover {
 }
 
 /* Homepage quick access, services and opportunities */
+.heritage-quicklinks { display: none !important; }
 .traditional-home .heritage-quicklinks {
     border-top:1px solid #eadfce;
     background:

@@ -72,6 +72,7 @@ class CommunityRoleCertificateService
             'issuerTitleHi' => $template->issuer_title_hi ?: $issuerTitle,
             'issuerMobile' => $issuerMobile,
             'certificateTemplate' => $template,
+            'certificateFontDataUri' => $this->certificateFontDataUri(),
             'issuedAt' => now(),
             'qrDataUri' => 'data:image/svg+xml;base64,'.base64_encode($qrSvg),
             'hindiTitleDataUri' => $this->hindiTitleDataUri(),
@@ -182,6 +183,7 @@ class CommunityRoleCertificateService
                     'issuerTitle' => $issuerTitle,
                     'issuerTitleHi' => $issuerTitleHi,
                     'certificateTemplate' => $certificateTemplate,
+                    'certificateFontDataUri' => $this->certificateFontDataUri(),
                     'issuedAt' => now(),
                     'qrDataUri' => $qrDataUri,
                     'hindiTitleDataUri' => $this->hindiTitleDataUri(),
@@ -327,6 +329,19 @@ class CommunityRoleCertificateService
         }
 
         return 'data:image/png;base64,'.base64_encode(File::get($path));
+    }
+
+    private function certificateFontDataUri(): string
+    {
+        $path = resource_path('fonts/Nirmala.ttf');
+        if (!File::isReadable($path)) {
+            throw new RuntimeException('The certificate Devanagari font is missing or unreadable: '.$path);
+        }
+
+        // A filesystem URL is not consistently accessible from the browser preview
+        // or from Dompdf on Windows. Embedding the font keeps Devanagari glyphs
+        // available in both renderers instead of falling back to missing-glyph boxes.
+        return 'data:font/ttf;base64,'.base64_encode(File::get($path));
     }
 
     private function backgroundDataUri(?string $backgroundPath): ?string

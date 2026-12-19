@@ -2,10 +2,15 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\SiteMailer;
 class GrievanceController extends Controller {
-    public function store(Request $request) {
+    public function store(Request $request, SiteMailer $mailer) {
         $data=$request->validate(['name'=>'required|string|max:120','email'=>'required|email','phone'=>'nullable|string|max:20','subject'=>'required|string|max:180','message'=>'required|string|max:5000']);
         DB::table('grievances')->insert([...$data,'user_id'=>$request->user()?->id,'status'=>'open','created_at'=>now(),'updated_at'=>now()]);
+        if ($mailer->adminAddress()) {
+            $mailer->send($mailer->adminAddress(), 'New contact enquiry: '.$data['subject'], "Name: {$data['name']}\nEmail: {$data['email']}\nPhone: ".($data['phone'] ?? 'Not provided')."\n\n{$data['message']}", $data['email']);
+        }
+        $mailer->send($data['email'], 'We received your message', "Hello {$data['name']},\n\nThank you for contacting Kshatriya Connect. Our helpdesk has received your message and will respond soon.\n\nSubject: {$data['subject']}");
         return back()->with('success','Your message has been submitted to the helpdesk.');
     }
 

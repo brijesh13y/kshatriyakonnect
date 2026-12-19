@@ -1,6 +1,7 @@
 @extends('layouts.backend') @section('title','Platform Content') @section('content')
 <section class="admin-page-heading"><div><span class="eyebrow">PLATFORM MANAGEMENT</span><h1>Content library</h1><p>Manage public listings, announcements, opportunities, and community updates.</p></div><div class="admin-page-actions"><a class="btn btn-primary" href="{{ route('admin.content.create') }}">Add content</a></div></section>
 <section class="admin-dashboard-content admin-management-page">
+    <div class="admin-content-summary"><div><span class="eyebrow">HOMEPAGE &amp; SERVICES</span><h2>Everything you need to move forward</h2><p>This shared section appears on the homepage and the Services page. Update both languages here.</p></div>@if($servicesIntro)<a class="btn btn-primary" href="{{ route('admin.content.edit',$servicesIntro) }}">Edit English / Hindi</a>@else<a class="btn btn-primary" href="{{ route('admin.content.create', ['module' => 'pages']) }}">Create page content</a>@endif</div>
     <div class="admin-content-summary">
         <div><span class="eyebrow">CONTENT LIBRARY</span><h2>Published and draft resources</h2><p>Keep public information accurate, current, and easy for the community to discover.</p></div>
         <span class="admin-section-note">{{ number_format($items->total()) }} matching entries</span>
@@ -20,7 +21,9 @@
             <tr><td colspan="6" class="admin-empty">No content matches these filters.</td></tr>
         @endforelse
     </tbody></table></div>
-    @if($items->hasPages())
+    <div class="admin-table-footer">
+        <strong class="admin-result-count">Showing {{ $items->firstItem() ?: 0 }}–{{ $items->lastItem() ?: 0 }} of {{ number_format($items->total()) }} content items</strong>
+        @if($items->hasPages())
         <nav class="admin-pagination" aria-label="Platform content pagination">
             @if($items->onFirstPage())<span class="is-disabled">Previous</span>@else<a href="{{ $items->previousPageUrl() }}" rel="prev">Previous</a>@endif
             @foreach($items->getUrlRange(max(1, $items->currentPage() - 2), min($items->lastPage(), $items->currentPage() + 2)) as $page => $url)
@@ -28,6 +31,7 @@
             @endforeach
             @if($items->hasMorePages())<a href="{{ $items->nextPageUrl() }}" rel="next">Next</a>@else<span class="is-disabled">Next</span>@endif
         </nav>
-    @endif
+        @endif
+    </div>
 </section>
 @endsection

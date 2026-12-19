@@ -5,6 +5,7 @@ use App\Models\Community;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -20,6 +21,7 @@ class AdminController extends Controller {
             'pendingCommunities'=>Community::where('status','pending')->count(),
             'recent'=>User::latest()->take(8)->get(),
             'recentCommunities'=>Community::with('submitter')->where('status','pending')->latest()->take(5)->get(),
+            'servicesIntro'=>ContentItem::where('slug','homepage-services-intro')->first(),
         ]);
     }
     public function createCommunityAdmin(Request $request) {
@@ -81,6 +83,15 @@ class AdminController extends Controller {
         $user->update(['status'=>$data['status'],'is_admin'=>$request->boolean('is_admin')]);
         return back()->with('success','Member account updated.');
     }
+    public function grievances() {
+        $grievances = DB::table('grievances')->latest()->paginate(12)->withQueryString();
+        return view('admin.grievances', compact('grievances'));
+    }
+    public function updateGrievance(Request $request, int $grievance) {
+        $data = $request->validate(['status' => ['required', Rule::in(['open', 'in_progress', 'resolved', 'closed'])]]);
+        DB::table('grievances')->where('id', $grievance)->update([...$data, 'updated_at' => now()]);
+        return back()->with('success', 'Helpdesk message status updated.');
+    }
     public function content(Request $request) {
         $filters=$request->validate([
             'q'=>'nullable|string|max:120',
@@ -98,9 +109,10 @@ class AdminController extends Controller {
             ->paginate(10)
             ->withQueryString();
         $communities=Community::query()->orderBy('name')->get(['id','name']);
-        return view('admin.content.index',compact('items','communities'));
+        $servicesIntro = ContentItem::where('slug', 'homepage-services-intro')->first();
+        return view('admin.content.index',compact('items','communities','servicesIntro'));
     }
-    public function createContent(){ return view('admin.content.form',['item'=>new ContentItem,'communities'=>Community::query()->where('status','approved')->orderBy('name')->get(['id','name'])]); }
+    public function createContent(Request $request){ return view('admin.content.form',['item'=>new ContentItem(['module'=>$request->query('module','pages')]),'communities'=>Community::query()->where('status','approved')->orderBy('name')->get(['id','name'])]); }
     public function storeContent(Request $request) {
         $data=$this->validateContent($request); $data['slug']=Str::slug($data['title']).'-'.Str::lower(Str::random(5)); $data['created_by']=$request->user()->id;
         unset($data['image'], $data['remove_image']);
@@ -156,6 +168,12 @@ class AdminController extends Controller {
             'title'=>'required|string|max:180',
             'summary'=>'nullable|string|max:400',
             'body'=>'required|string|max:20000',
+            'translations'=>['nullable','array'],
+            'translations.hi'=>['nullable','array'],
+            'translations.hi.title'=>'nullable|string|max:180',
+            'translations.hi.summary'=>'nullable|string|max:400',
+            'translations.hi.body'=>'nullable|string|max:20000',
+            'translations.hi.location'=>'nullable|string|max:180',
             'location'=>'nullable|string|max:180',
             'source_url'=>'nullable|url|max:500',
             'reviewed_at'=>'nullable|date',
