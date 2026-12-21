@@ -174,6 +174,13 @@ class RegistrationTest extends TestCase
         $this->assertTrue($profile->privacy_consent);
     }
 
+    public function test_community_member_id_uses_the_community_name_initials(): void
+    {
+        $community = new Community(['name' => 'Shri Rashtriya Kshatriya Mahasabha Bharat']);
+
+        $this->assertSame('SRKMB-'.now()->format('Y').'-000001', $community->memberIdFor(1));
+    }
+
     public function test_registration_rejects_a_clan_from_a_different_rajvansh(): void
     {
         (new RajvanshClanSeeder())->run();

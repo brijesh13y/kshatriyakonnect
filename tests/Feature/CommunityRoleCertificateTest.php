@@ -7,10 +7,12 @@ use App\Models\CommunityCertificateTemplate;
 use App\Models\DocumentRecord;
 use App\Models\User;
 use App\Services\CommunityRoleCertificateService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 class CommunityRoleCertificateTest extends TestCase
@@ -26,6 +28,7 @@ class CommunityRoleCertificateTest extends TestCase
     public function test_approved_leadership_role_issues_private_pdf_with_qr_verification_and_versions(): void
     {
         [$admin, $member, $community] = $this->communitySetup();
+        $community->update(['name' => 'Shri Rashtriya Kshatriya Mahasabha Bharat']);
         Storage::fake('public');
         Storage::disk('public')->put(
             'community-logos/certificate-logo.png',
@@ -44,10 +47,15 @@ class CommunityRoleCertificateTest extends TestCase
         ])->assertRedirect();
 
         $first = DocumentRecord::where('community_membership_id', $membership->id)->firstOrFail();
+        $this->assertSame('SRKMB', $community->acronym());
+        $this->assertMatchesRegularExpression(
+            '/^SRKMB-'.now()->format('Y').'-[A-Z0-9]{12}$/',
+            $first->letter_number,
+        );
         $this->assertSame('Issued', $first->document_status);
         $this->assertSame('Signed', $first->signature_status);
         $this->assertSame(1, $first->document_version);
-        $this->assertSame(47, $first->template_version);
+        $this->assertSame(48, $first->template_version);
         $pdfBytes = Storage::disk('local')->get($first->file_storage_key);
         $this->assertSame(hash('sha256', $pdfBytes), $first->file_hash_sha256);
         $this->assertStringStartsWith('%PDF', $pdfBytes);
@@ -115,6 +123,31 @@ class CommunityRoleCertificateTest extends TestCase
         $this->assertDatabaseCount('document_records', 0);
     }
 
+    public function test_certificate_number_uses_the_community_name_initials(): void
+    {
+        [$admin, $member, $community] = $this->communitySetup();
+        $community->update(['name' => 'Shri Rashtriya Kshatriya Mahasabha Bharat']);
+        $membership = $community->memberships()->create([
+            'user_id' => $member->id,
+            'status' => 'active',
+            'role' => 'national_president',
+        ]);
+        $pdf = Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $pdf->shouldReceive('setPaper')->once()->andReturnSelf();
+        $pdf->shouldReceive('output')->once()->andReturn('%PDF-test');
+        Pdf::shouldReceive('loadView')->once()->andReturn($pdf);
+
+        $document = app(CommunityRoleCertificateService::class)->synchronize($membership, $admin);
+
+        $this->assertNotNull($document);
+        $this->assertSame('SRKMB', $community->acronym());
+        $this->assertSame(48, $document->template_version);
+        $this->assertMatchesRegularExpression(
+            '/^SRKMB-'.now()->format('Y').'-[A-Z0-9]{12}$/',
+            $document->letter_number,
+        );
+    }
+
     public function test_role_approval_returns_a_form_error_if_gd_is_missing_for_a_community_logo(): void
     {
         if (extension_loaded('gd')) {
@@ -177,7 +210,7 @@ class CommunityRoleCertificateTest extends TestCase
             ->where('is_latest_version', true)
             ->firstOrFail();
         $this->assertSame(2, $newDocument->document_version);
-        $this->assertSame(47, $newDocument->template_version);
+        $this->assertSame(48, $newDocument->template_version);
         $this->assertSame('Revoked', $oldDocument->fresh()->document_status);
     }
 

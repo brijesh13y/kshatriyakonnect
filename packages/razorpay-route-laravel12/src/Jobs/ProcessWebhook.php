@@ -37,7 +37,7 @@ class ProcessWebhook implements ShouldQueue
 
             if ($type === 'payment.captured') {
                 $e = $p['payload']['payment']['entity'] ?? [];
-                $payment = DB::transaction(function () use ($e) {
+                [$payment, $transaction, $shouldNotify] = DB::transaction(function () use ($e) {
                     $row = CommunityPayment::where('razorpay_order_id', $e['order_id'] ?? '')
                         ->lockForUpdate()->firstOrFail();
 
@@ -53,12 +53,16 @@ class ProcessWebhook implements ShouldQueue
                     $row->paid_at = now();
                     $row->gateway_response = $e;
                     $row->save();
-                    return $row;
-                });
 
-                if ($payment->payment_transaction_id) {
-                    $transaction = \App\Models\PaymentTransaction::find($payment->payment_transaction_id);
+                    $transaction = null;
+                    $shouldNotify = false;
+                    if ($row->payment_transaction_id) {
+                        $transaction = \App\Models\PaymentTransaction::query()
+                            ->lockForUpdate()
+                            ->find($row->payment_transaction_id);
+                    }
                     if ($transaction) {
+                        $shouldNotify = $transaction->status !== 'paid';
                         $transaction->update([
                             'status' => 'paid',
                             'gateway_payment_id' => $e['id'] ?? null,
@@ -67,6 +71,13 @@ class ProcessWebhook implements ShouldQueue
                         ]);
                         $transaction->membership()->update(['payment_status' => 'paid']);
                     }
+
+                    return [$row, $transaction, $shouldNotify];
+                });
+
+                if ($transaction && $shouldNotify) {
+                    app(\App\Services\MembershipPaymentNotifier::class)
+                        ->send($transaction->fresh(['user', 'community']));
                 }
 
                 if (config('razorpay-route.auto_transfer')) {

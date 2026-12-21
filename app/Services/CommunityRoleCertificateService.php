@@ -23,7 +23,7 @@ class CommunityRoleCertificateService
 {
     // Increment whenever the visual certificate template changes so issued
     // certificates are regenerated with the latest approved design.
-    private const TEMPLATE_VERSION = 46;
+    private const TEMPLATE_VERSION = 47;
 
     public function previewPayload(\App\Models\Community $community): array
     {
@@ -136,7 +136,7 @@ class CommunityRoleCertificateService
                 }
 
                 $documentId = (string) Str::uuid();
-                $letterNumber = 'KC-'.now()->format('Y').'-'.Str::upper(Str::random(12));
+                $letterNumber = $community->acronym().'-'.now()->format('Y').'-'.Str::upper(Str::random(12));
                 $profile = $membership->user->profile;
                 $memberName = $profile?->full_name ?: $membership->user->name;
                 $memberAddress = collect([

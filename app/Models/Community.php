@@ -64,6 +64,21 @@ class Community extends Model
         return data_get($this->translations, $locale.'.'.$field) ?: $this->{$field};
     }
 
+    public function acronym(): string
+    {
+        $words = preg_split('/[^\p{L}\p{N}]+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $acronym = collect($words)
+            ->map(fn (string $word) => Str::upper(Str::substr($word, 0, 1)))
+            ->implode('');
+
+        return $acronym !== '' ? $acronym : 'KC';
+    }
+
+    public function memberIdFor(int $userId): string
+    {
+        return $this->acronym().'-'.now()->format('Y').'-'.str_pad((string) $userId, 6, '0', STR_PAD_LEFT);
+    }
+
     public function getNameHiAttribute(): ?string
     {
         return data_get($this->translations, 'hi.name');

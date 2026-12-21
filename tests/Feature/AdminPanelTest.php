@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\AdminController;
 use App\Models\Community;
+use App\Models\PaymentTransaction;
 use App\Models\ContentItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,6 +14,87 @@ use Tests\TestCase;
 class AdminPanelTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_delete_a_test_member_account_and_its_test_membership_data(): void
+    {
+        $admin = $this->user('admin@example.test', true);
+        $member = $this->user('test-member@example.test');
+        $community = Community::create([
+            'submitted_by' => $admin->id,
+            'name' => 'Test Community',
+            'slug' => 'test-community',
+            'description' => 'Used for test account deletion.',
+            'status' => 'approved',
+        ]);
+        $membership = $community->memberships()->create([
+            'user_id' => $member->id,
+            'status' => 'pending',
+            'role' => 'member',
+            'payment_status' => 'pending',
+        ]);
+        $payment = PaymentTransaction::create([
+            'user_id' => $member->id,
+            'community_id' => $community->id,
+            'community_membership_id' => $membership->id,
+            'amount' => 100,
+            'currency' => 'INR',
+            'gateway' => 'test',
+            'status' => 'pending',
+            'gateway_order_id' => 'TEST-DELETE-ACCOUNT-1',
+        ]);
+
+        $request = request();
+        $request->setUserResolver(fn () => $admin);
+        $response = app(AdminController::class)->deleteUser($request, $member);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $this->assertDatabaseMissing('users', ['id' => $member->id]);
+        $this->assertDatabaseMissing('community_memberships', ['id' => $membership->id]);
+        $this->assertDatabaseMissing('payment_transactions', ['id' => $payment->id]);
+    }
+
+    public function test_admin_cannot_delete_self_or_accounts_with_live_payment_history(): void
+    {
+        $admin = $this->user('admin@example.test', true);
+        $member = $this->user('paid-member@example.test');
+        $community = Community::create([
+            'submitted_by' => $admin->id,
+            'name' => 'Payment Community',
+            'slug' => 'payment-community',
+            'description' => 'Used for payment retention test.',
+            'status' => 'approved',
+        ]);
+        $membership = $community->memberships()->create([
+            'user_id' => $member->id,
+            'status' => 'active',
+            'role' => 'member',
+            'payment_status' => 'paid',
+        ]);
+        PaymentTransaction::create([
+            'user_id' => $member->id,
+            'community_id' => $community->id,
+            'community_membership_id' => $membership->id,
+            'amount' => 100,
+            'currency' => 'INR',
+            'gateway' => 'razorpay',
+            'status' => 'paid',
+            'gateway_order_id' => 'RAZORPAY-DELETE-ACCOUNT-1',
+        ]);
+
+        $request = request();
+        $request->setUserResolver(fn () => $admin);
+        $response = app(AdminController::class)->deleteUser($request, $admin);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $request = request();
+        $request->setUserResolver(fn () => $admin);
+        $response = app(AdminController::class)->deleteUser($request, $member);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+        $this->assertDatabaseHas('users', ['id' => $member->id]);
+        $this->assertDatabaseHas('payment_transactions', ['user_id' => $member->id]);
+    }
 
     public function test_admin_lists_filter_members_communities_and_content(): void
     {

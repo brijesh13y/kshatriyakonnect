@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 use App\Models\ContentItem;
 use App\Models\Community;
+use App\Models\PaymentTransaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -82,6 +83,45 @@ class AdminController extends Controller {
         }
         $user->update(['status'=>$data['status'],'is_admin'=>$request->boolean('is_admin')]);
         return back()->with('success','Member account updated.');
+    }
+    public function deleteUser(Request $request, User $user) {
+        if ($request->user()->is($user) || $user->is_admin) {
+            return back()->withErrors(['user' => 'Super-admin accounts and your signed-in account cannot be deleted here.']);
+        }
+        if ($user->communityMemberships()->where('role', 'community_admin')->exists()) {
+            return back()->withErrors(['user' => 'Reassign or remove this account’s Community Admin roles before deleting it.']);
+        }
+        if ($user->submittedCommunities()->exists()) {
+            return back()->withErrors(['user' => 'This account submitted a community and cannot be deleted while that community record exists.']);
+        }
+        if (DB::table('community_payout_requests')->where('requested_by', $user->id)->exists()) {
+            return back()->withErrors(['user' => 'This account has payout records and cannot be deleted.']);
+        }
+        if (PaymentTransaction::query()->where('user_id', $user->id)->where('gateway', '!=', 'test')->exists()) {
+            return back()->withErrors(['user' => 'This account has non-test payment history and cannot be deleted.']);
+        }
+
+        $profile = $user->profile;
+        $profilePhotoPath = $profile?->profile_photo_path;
+        $governmentIdPath = $profile?->government_id_path;
+
+        DB::transaction(function () use ($user): void {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $user->delete();
+        });
+
+        $filesRemoved = true;
+        if ($profilePhotoPath) {
+            $filesRemoved = Storage::disk('public')->delete($profilePhotoPath) && $filesRemoved;
+        }
+        if ($governmentIdPath) {
+            $filesRemoved = Storage::disk('local')->delete($governmentIdPath) && $filesRemoved;
+        }
+        if (!$filesRemoved) {
+            return back()->withErrors(['user' => 'The account was deleted, but some personal files could not be removed from storage.']);
+        }
+
+        return back()->with('success', 'Member account deleted. Test payment records and memberships were removed; issued document and audit history was retained where supported.');
     }
     public function grievances() {
         $grievances = DB::table('grievances')->latest()->paginate(12)->withQueryString();

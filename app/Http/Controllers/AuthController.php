@@ -201,7 +201,7 @@ class AuthController extends Controller {
         $photoPath = null;
         $governmentIdPath = null;
         try {
-            $user = DB::transaction(function () use ($request, $data, $location, $membershipPlan, &$photoPath, &$governmentIdPath) {
+            $user = DB::transaction(function () use ($request, $data, $location, $registrationCommunity, $membershipPlan, &$photoPath, &$governmentIdPath) {
                 if ($request->hasFile('profile_photo')) {
                     $photoPath = $request->file('profile_photo')->storePublicly('member-photos', 'public');
                     if (!$photoPath) {
@@ -223,7 +223,9 @@ class AuthController extends Controller {
                 ]);
                 MemberProfile::create([
                     'user_id'=>$user->id,
-                    'member_id'=>'KC-'.now()->year.'-'.str_pad((string)$user->id, 6, '0', STR_PAD_LEFT),
+                    'member_id'=>$registrationCommunity
+                        ? $registrationCommunity->memberIdFor((int) $user->id)
+                        : 'KC-'.now()->format('Y').'-'.str_pad((string) $user->id, 6, '0', STR_PAD_LEFT),
                     'full_name'=>$user->name,
                     'rajvansh_clan_id'=>$data['rajvansh_clan_id'],
                     'father_name'=>$data['father_name'],

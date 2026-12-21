@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaymentTransaction;
+use App\Services\MembershipPaymentNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -10,7 +11,6 @@ use Illuminate\Validation\ValidationException;
 use YourVendor\RazorpayRoute\Models\CommunityPayment;
 use YourVendor\RazorpayRoute\Services\RazorpayClient;
 use YourVendor\RazorpayRoute\Services\SignatureService;
-use App\Services\SiteMailer;
 
 class PaymentController extends Controller
 {
@@ -24,7 +24,7 @@ class PaymentController extends Controller
         return view('payments.community', compact('payment'));
     }
 
-    public function pay(Request $request, PaymentTransaction $payment, SiteMailer $mailer)
+    public function pay(Request $request, PaymentTransaction $payment, MembershipPaymentNotifier $notifier)
     {
         $this->authorizePayment($request, $payment);
         abort_if($payment->status === 'paid', 409, 'This payment has already been completed.');
@@ -39,7 +39,7 @@ class PaymentController extends Controller
             $payment->membership()->update(['payment_status' => 'paid']);
         });
 
-        $this->sendPaymentEmails($payment->fresh(['user', 'community']), $mailer);
+        $notifier->send($payment->fresh(['user', 'community']));
 
         return redirect()->route('member.dashboard')
             ->with('success', 'Test payment successful. Your membership is now awaiting admin approval.');
@@ -111,7 +111,7 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function verifyRazorpayPayment(Request $request, PaymentTransaction $payment, SignatureService $signatures, RazorpayClient $razorpay, SiteMailer $mailer)
+    public function verifyRazorpayPayment(Request $request, PaymentTransaction $payment, SignatureService $signatures, RazorpayClient $razorpay, MembershipPaymentNotifier $notifier)
     {
         $this->authorizeMembershipPayment($request, $payment);
         $data = $request->validate([
@@ -133,24 +133,34 @@ class PaymentController extends Controller
         // now so the member is not stuck on the checkout page while waiting for
         // the asynchronous webhook/queue. The webhook remains idempotent
         // reconciliation for retries and later status changes.
+        $shouldNotify = false;
         if (($remote['status'] ?? null) === 'captured') {
-            DB::transaction(function () use ($payment, $data, $remote): void {
-                $payment->update([
-                    'status' => 'paid',
-                    'gateway_payment_id' => $data['razorpay_payment_id'],
-                    'gateway_payload' => $remote,
-                    'paid_at' => now(),
-                ]);
-                $payment->membership()->update(['payment_status' => 'paid']);
+            DB::transaction(function () use ($payment, $data, $remote, &$shouldNotify): void {
+                $communityPayment = CommunityPayment::where('payment_transaction_id', $payment->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                $lockedPayment = PaymentTransaction::query()->lockForUpdate()->findOrFail($payment->id);
+                if ($lockedPayment->status !== 'paid') {
+                    $lockedPayment->update([
+                        'status' => 'paid',
+                        'gateway_payment_id' => $data['razorpay_payment_id'],
+                        'gateway_payload' => $remote,
+                        'paid_at' => now(),
+                    ]);
+                    $shouldNotify = true;
+                }
+                $lockedPayment->membership()->update(['payment_status' => 'paid']);
 
-                CommunityPayment::where('payment_transaction_id', $payment->id)->update([
+                $communityPayment->update([
                     'razorpay_payment_id' => $data['razorpay_payment_id'],
                     'payment_status' => 'captured',
                     'paid_at' => now(),
                     'gateway_response' => $remote,
                 ]);
             });
-            $this->sendPaymentEmails($payment->fresh(['user', 'community']), $mailer);
+            if ($shouldNotify) {
+                $notifier->send($payment->fresh(['user', 'community']));
+            }
         }
 
         return response()->json([
@@ -174,12 +184,4 @@ class PaymentController extends Controller
         abort_unless(in_array($payment->status, ['pending', 'paid'], true), 404);
     }
 
-    private function sendPaymentEmails(PaymentTransaction $payment, SiteMailer $mailer): void
-    {
-        $amount = $payment->currency.' '.number_format((float) $payment->amount, 2);
-        $mailer->send($payment->user->email, 'Payment received - Kshatriya Connect', "Hello {$payment->user->name},\n\nYour membership payment of {$amount} has been received for {$payment->community->name}. Your membership is awaiting admin approval.");
-        if ($mailer->adminAddress()) {
-            $mailer->send($mailer->adminAddress(), 'Membership payment received', "Member: {$payment->user->name}\nEmail: {$payment->user->email}\nCommunity: {$payment->community->name}\nAmount: {$amount}\nPayment ID: ".($payment->gateway_payment_id ?: 'test payment'));
-        }
-    }
 }

@@ -61,6 +61,7 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
  Route::get('/',[AdminController::class,'dashboard'])->name('dashboard');
  Route::get('/members',[AdminController::class,'users'])->name('users');
  Route::post('/members/community-admin',[AdminController::class,'createCommunityAdmin'])->name('users.community-admin.store');
+ Route::delete('/members/{user}',[AdminController::class,'deleteUser'])->name('users.delete');
  Route::get('/communities',[CommunityController::class,'adminIndex'])->name('communities');
  Route::get('/communities/{community}/finance',[CommunityController::class,'adminFinanceSettings'])->name('communities.finance');
  Route::put('/communities/{community}/finance',[CommunityController::class,'updateAdminFinanceSettings'])->name('communities.finance.update');
