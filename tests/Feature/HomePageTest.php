@@ -5,6 +5,7 @@ use App\Http\Controllers\GrievanceController;
 use App\Services\SiteMailer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Mockery;
 use Tests\TestCase;
 class HomePageTest extends TestCase {
@@ -91,5 +92,15 @@ class HomePageTest extends TestCase {
    ->assertOk()
    ->assertSee('href="https://www.facebook.com/kshatriyaconnect"', false)
    ->assertSee('rel="noopener noreferrer"', false);
+ }
+
+ public function test_public_storage_images_are_served_when_the_symlink_is_missing(): void {
+  Storage::fake('public');
+  Storage::disk('public')->put('community-certificate-templates/issuer.png', 'image-content');
+
+  $this->get('/storage/community-certificate-templates/issuer.png')
+   ->assertOk()
+   ->assertStreamedContent('image-content')
+   ->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
  }
 }
