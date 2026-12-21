@@ -65,8 +65,9 @@
         <div class="community-hero-side">
             @if($issuerName || $issuerTitle || $issuerImageUrl)
                 <div class="community-hero-issuer">
-                    @if($issuerImageUrl)<img src="{{ $issuerImageUrl }}" alt="{{ $issuerName ?: 'Community issuer' }}" loading="eager">@endif
-                    <div><span class="eyebrow">{{ $isHindi ? 'जारीकर्ता' : 'Community issuer' }}</span><strong>{{ $issuerName }}</strong>@if($issuerTitle)<small>{{ $issuerTitle }}</small>@endif</div>
+                    @if($issuerImageUrl)<img src="{{ $issuerImageUrl }}" alt="{{ $issuerName ?: 'Founder & National President' }}" loading="eager">@endif
+                    <div><span class="eyebrow">{{ $isHindi ? 'संस्थापक एवं राष्ट्रीय अध्यक्ष' : 'Founder & National President' }}</span><strong>{{ $issuerName }}</strong>@if($issuerTitle)<small>{{ $issuerTitle }}</small>@endif</div>
+                    </div>
                 </div>
             @else
                 <div class="community-hero-description">{!! $heroBody !!}</div>
