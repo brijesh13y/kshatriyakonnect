@@ -129,6 +129,7 @@
             .certificate-brand-title{padding:0 23vw 0 0}
             .certificate-community-name{max-width:43vw;font-size:2.6vw}
         }
+        .certificate-brand{top:32px!important;left:6px;width:calc(100% - 38px);border-collapse:collapse}
     </style>
 </head>
 <body>

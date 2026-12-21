@@ -55,7 +55,7 @@ class CommunityRoleCertificateTest extends TestCase
         $this->assertSame('Issued', $first->document_status);
         $this->assertSame('Signed', $first->signature_status);
         $this->assertSame(1, $first->document_version);
-        $this->assertSame(50, $first->template_version);
+        $this->assertSame(51, $first->template_version);
         $pdfBytes = Storage::disk('local')->get($first->file_storage_key);
         $this->assertSame(hash('sha256', $pdfBytes), $first->file_hash_sha256);
         $this->assertStringStartsWith('%PDF', $pdfBytes);
@@ -141,7 +141,7 @@ class CommunityRoleCertificateTest extends TestCase
 
         $this->assertNotNull($document);
         $this->assertSame('SRKMB', $community->acronym());
-        $this->assertSame(50, $document->template_version);
+        $this->assertSame(51, $document->template_version);
         $this->assertMatchesRegularExpression(
             '/^SRKMB-'.now()->format('Y').'-[A-Z0-9]{12}$/',
             $document->letter_number,
@@ -210,7 +210,7 @@ class CommunityRoleCertificateTest extends TestCase
             ->where('is_latest_version', true)
             ->firstOrFail();
         $this->assertSame(2, $newDocument->document_version);
-        $this->assertSame(50, $newDocument->template_version);
+        $this->assertSame(51, $newDocument->template_version);
         $this->assertSame('Revoked', $oldDocument->fresh()->document_status);
     }
 
@@ -278,6 +278,7 @@ class CommunityRoleCertificateTest extends TestCase
         $this->assertStringContainsString('certificate-header-issuer-details', $certificateHtml);
         $this->assertStringContainsString('.certificate-brand-logo{height:100px;padding:0;vertical-align:middle;text-align:center}', $certificateHtml);
         $this->assertStringContainsString('.certificate-brand-logo img{margin:0 auto}', $certificateHtml);
+        $this->assertStringContainsString('.certificate-brand{top:32px!important;left:6px;width:calc(100% - 38px);border-collapse:collapse}', $certificateHtml);
         $this->assertStringContainsString('class="certificate-brand-title"', $certificateHtml);
         $this->assertStringContainsString('certificate-recipient-panel', $certificateHtml);
         $this->assertStringContainsString('certificate-issuer-panel', $certificateHtml);
