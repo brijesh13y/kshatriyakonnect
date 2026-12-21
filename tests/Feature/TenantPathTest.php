@@ -2,15 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\AuthController;
 use App\Models\Community;
 use App\Models\Country;
 use App\Models\District;
 use App\Models\RajvanshClan;
 use App\Models\State;
 use App\Models\User;
+use App\Services\LocationInputService;
+use App\Services\SiteMailer;
 use Database\Seeders\RajvanshClanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class TenantPathTest extends TestCase
@@ -113,6 +118,23 @@ class TenantPathTest extends TestCase
             'user_id' => $member->id,
             'community_id' => $otherCommunity->id,
         ]);
+    }
+
+    public function test_tenant_registration_forwards_mailer_dependency_to_registration_handler(): void
+    {
+        $owner = $this->user('registration-owner@example.test');
+        $community = $this->community($owner, 'Karni Sena', 'karni-sena');
+        $request = Request::create('/karni-sena/register', 'POST');
+        $request->attributes->set('community_tenant', $community);
+
+        $this->expectException(ValidationException::class);
+
+        app(AuthController::class)->tenantStoreRegistration(
+            $request,
+            $community->tenant_slug,
+            app(LocationInputService::class),
+            app(SiteMailer::class),
+        );
     }
 
     public function test_login_from_a_community_path_returns_to_that_community(): void

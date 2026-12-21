@@ -25,9 +25,9 @@ class AuthController extends Controller {
         return $this->showRegister($request, $locations);
     }
 
-    public function tenantStoreRegistration(Request $request, string $tenant, LocationInputService $locations) {
+    public function tenantStoreRegistration(Request $request, string $tenant, LocationInputService $locations, SiteMailer $mailer) {
         $this->assertTenant($request, $tenant);
-        return $this->register($request, $locations);
+        return $this->register($request, $locations, $mailer);
     }
 
     public function tenantLogin(Request $request, string $tenant) {
