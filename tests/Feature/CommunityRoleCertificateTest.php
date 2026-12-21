@@ -47,7 +47,7 @@ class CommunityRoleCertificateTest extends TestCase
         $this->assertSame('Issued', $first->document_status);
         $this->assertSame('Signed', $first->signature_status);
         $this->assertSame(1, $first->document_version);
-        $this->assertSame(45, $first->template_version);
+        $this->assertSame(47, $first->template_version);
         $pdfBytes = Storage::disk('local')->get($first->file_storage_key);
         $this->assertSame(hash('sha256', $pdfBytes), $first->file_hash_sha256);
         $this->assertStringStartsWith('%PDF', $pdfBytes);
@@ -177,7 +177,7 @@ class CommunityRoleCertificateTest extends TestCase
             ->where('is_latest_version', true)
             ->firstOrFail();
         $this->assertSame(2, $newDocument->document_version);
-        $this->assertSame(45, $newDocument->template_version);
+        $this->assertSame(47, $newDocument->template_version);
         $this->assertSame('Revoked', $oldDocument->fresh()->document_status);
     }
 
@@ -230,7 +230,15 @@ class CommunityRoleCertificateTest extends TestCase
             $certificateHtml,
         );
         $this->assertStringContainsString(
-            '.certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:289.958084px;right:40px;width:126px;height:198.80838323353px;overflow:hidden;border-radius:10px;text-align:center}',
+            '.certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:316.958084px;right:40px;width:126px;height:161.808383px;overflow:hidden;border-radius:10px;text-align:center}',
+            $certificateHtml,
+        );
+        $this->assertStringContainsString(
+            '.certificate-localized .certificate-recipient-image{display:block;width:188px;height:138px;object-fit:cover;object-position:center}',
+            $certificateHtml,
+        );
+        $this->assertStringContainsString(
+            '.certificate-localized .certificate-panel-signature{position:absolute;top:61.550898px;left:50%;display:block;width:132px;height:72px;transform:translateX(-50%);object-fit:contain}',
             $certificateHtml,
         );
         $this->assertStringContainsString('certificate-header-issuer-image', $certificateHtml);

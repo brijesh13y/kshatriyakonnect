@@ -42,12 +42,12 @@
         .certificate-localized .certificate-issuer-head{display:block!important;top:{{ 88 * $certificateScaleY }}px;right:8px;width:185px;height:{{ 41 * $certificateScaleY }}px;padding:4px 8px;overflow:hidden;text-align:center}
         .certificate-localized .certificate-issuer-head strong{display:block;color:#641b19;font-size:9px;line-height:1.15;overflow-wrap:anywhere}
         .certificate-localized .certificate-issuer-head span{display:block;color:#641b19;font-size:7px;line-height:1.15;overflow-wrap:anywhere}
-        .certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:289.958084px;right:40px;width:126px;height:198.80838323353px;overflow:hidden;border-radius:10px;text-align:center}
-        .certificate-localized .certificate-recipient-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+        .certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:316.958084px;right:40px;width:126px;height:161.808383px;overflow:hidden;border-radius:10px;text-align:center}
+        .certificate-localized .certificate-recipient-image{display:block;width:188px;height:138px;object-fit:cover;object-position:center}
         .certificate-localized .certificate-recipient-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#8a5a28;font-size:24px}
         .certificate-localized .certificate-recipient-name{position:absolute;right:0;bottom:0;left:0;display:block;overflow:hidden;padding:3px 2px;background:rgba(255,248,231,.92);color:#641b19;font-size:8px;font-weight:bold;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
         .certificate-localized .certificate-issuer-panel{position:absolute;z-index:2;top:{{ 428 * $certificateScaleY }}px;right:26px;width:156px;height:{{ 193 * $certificateScaleY }}px;overflow:hidden;color:#641b19;text-align:center}
-        .certificate-localized .certificate-panel-signature{position:absolute;top:61.550898px;left:50%;display:block;width:193px;height:73px;transform:translateX(-50%);object-fit:contain}
+        .certificate-localized .certificate-panel-signature{position:absolute;top:61.550898px;left:50%;display:block;width:132px;height:72px;transform:translateX(-50%);object-fit:contain}
         .certificate-localized .certificate-panel-issuer-name{position:absolute;top:{{ 119 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:9px;line-height:1.15;overflow-wrap:anywhere}
         .certificate-localized .certificate-panel-issuer-title{position:absolute;top:{{ 137 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:7px;line-height:1.15;overflow-wrap:anywhere}
         .certificate-localized .certificate-panel-community-name{position:absolute;top:{{ 151 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:6px;line-height:1.15;overflow-wrap:anywhere}
@@ -110,10 +110,11 @@
             .certificate-localized .certificate-issuer-head{top:{{ 88 * $certificateScaleY / 7.68 }}vw;right:1.04%;width:24.09vw;height:{{ 41 * $certificateScaleY / 7.68 }}vw;padding:.52vw 1.04vw}
             .certificate-localized .certificate-issuer-head strong{font-size:1.17vw}
             .certificate-localized .certificate-issuer-head span{font-size:.91vw}
-            .certificate-localized .certificate-recipient-panel{top:37.755vw;right:5.208333vw;width:16.40625vw;height:25.886508vw}
+            .certificate-localized .certificate-recipient-panel{top:41.270585vw;right:5.208333vw;width:16.40625vw;height:21.0688vw}
+            .certificate-localized .certificate-recipient-image{width:24.479167vw;height:17.96875vw}
             .certificate-localized .certificate-recipient-name{font-size:1.04vw}
             .certificate-localized .certificate-issuer-panel{top:{{ 428 * $certificateScaleY / 7.68 }}vw;right:3.39%;width:20.31vw;height:{{ 193 * $certificateScaleY / 7.68 }}vw}
-            .certificate-localized .certificate-panel-signature{top:8.014vw;width:25.13vw;height:9.51vw}
+            .certificate-localized .certificate-panel-signature{top:8.014vw;width:17.1875vw;height:9.375vw}
             .certificate-localized .certificate-panel-issuer-name{top:{{ 119 * $certificateScaleY / 7.68 }}vw;font-size:1.17vw}
             .certificate-localized .certificate-panel-issuer-title{top:{{ 137 * $certificateScaleY / 7.68 }}vw;font-size:.91vw}
             .certificate-localized .certificate-panel-community-name{top:{{ 151 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
