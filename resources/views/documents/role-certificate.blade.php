@@ -120,6 +120,13 @@
             .certificate-localized .certificate-panel-community-name{top:{{ 151 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
             .certificate-localized .certificate-panel-issuer-contact{top:{{ 164 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
         }
+        .certificate-brand-logo{padding-left:0;text-align:center}
+        .certificate-brand-title{padding-right:180px;text-align:center}
+        .certificate-community-name{max-width:290px;margin:0 auto}
+        @media(max-width:600px){
+            .certificate-brand-title{padding-right:23vw}
+            .certificate-community-name{max-width:43vw;font-size:2.6vw}
+        }
     </style>
 </head>
 <body>
@@ -128,7 +135,7 @@
     @if($backgroundDataUri)<img class="background" src="{{ $backgroundDataUri }}" alt="">@endif
     <header class="header">
         <div class="certificate-motto">{{ $certificateTemplate->motto }}<span class="certificate-motto-hi">{{ $certificateTemplate->motto_hi }}</span></div><div class="certificate-promise">{{ $certificateTemplate->subtitle }}<br>{{ $certificateTemplate->subtitle_hi }}</div>
-        <table class="certificate-brand"><tr><td class="certificate-brand-logo">@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="">@endif</td><td><div class="certificate-community-name">{{ $community->name }}</div><div class="certificate-community-contact">@if($community->headquarters){{ $community->headquarters }} @endif @if($community->phone) · {{ $community->phone }}@endif</div></td></tr></table>
+        <table class="certificate-brand"><tr><td class="certificate-brand-logo">@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="">@endif</td><td class="certificate-brand-title"><div class="certificate-community-name">{{ $community->name }}</div><div class="certificate-community-contact">@if($community->headquarters){{ $community->headquarters }} @endif @if($community->phone) · {{ $community->phone }}@endif</div></td></tr></table>
         <div class="certificate-issuer-head"><strong>{{ $issuerName }}</strong><strong class="hi">{{ $issuerNameHi }}</strong><span>{{ $issuerTitle }}</span><span class="hi">{{ $issuerTitleHi }}</span>@if($issuerMobile)<span>{{ $issuerMobile }}</span>@endif</div>
         <div class="certificate-issuer-portrait">@if($issuerImageDataUri)<img src="{{ $issuerImageDataUri }}" alt="{{ $issuerName }}">@elseif($logoDataUri)<img src="{{ $logoDataUri }}" alt="{{ $community->name }}">@else<span class="certificate-issuer-placeholder">✦</span>@endif</div>
     </header>

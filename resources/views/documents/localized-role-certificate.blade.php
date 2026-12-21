@@ -10,7 +10,7 @@
     @if($backgroundDataUri)<img class="background" src="{{ $backgroundDataUri }}" alt="">@endif
     <header class="header">
         <div class="certificate-motto">{{ $certificateMotto }}</div>
-        <table class="certificate-brand"><tr><td class="certificate-brand-logo">@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="">@endif</td><td><div class="certificate-community-name">{{ $certificateCommunityName }}</div></td></tr></table>
+        <table class="certificate-brand"><tr><td class="certificate-brand-logo">@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="">@endif</td><td class="certificate-brand-title"><div class="certificate-community-name">{{ $certificateCommunityName }}</div></td></tr></table>
         <div class="certificate-issuer-portrait certificate-header-issuer-image">@if($issuerImageDataUri)<img src="{{ $issuerImageDataUri }}" alt="{{ $certificateIssuerName }}">@else<span class="certificate-issuer-placeholder">✦</span>@endif</div>
         <div class="certificate-issuer-head certificate-header-issuer-details"><strong>{{ $certificateIssuerName }}</strong><span>{{ $certificateIssuerTitle }}</span></div>
     </header>
