@@ -23,7 +23,7 @@ class CommunityRoleCertificateService
 {
     // Increment whenever the visual certificate template changes so issued
     // certificates are regenerated with the latest approved design.
-    private const TEMPLATE_VERSION = 43;
+    private const TEMPLATE_VERSION = 44;
 
     public function previewPayload(\App\Models\Community $community): array
     {
