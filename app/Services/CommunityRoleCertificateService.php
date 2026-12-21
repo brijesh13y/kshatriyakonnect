@@ -23,7 +23,7 @@ class CommunityRoleCertificateService
 {
     // Increment whenever the visual certificate template changes so issued
     // certificates are regenerated with the latest approved design.
-    private const TEMPLATE_VERSION = 33;
+    private const TEMPLATE_VERSION = 43;
 
     public function previewPayload(\App\Models\Community $community): array
     {
@@ -32,6 +32,7 @@ class CommunityRoleCertificateService
             CommunityCertificateTemplate::defaults(),
             $community->certificateTemplate?->toArray() ?? [],
         ));
+        $certificateHeight = $this->certificatePageHeight($template->background_path);
         $membership = $community->memberships()
             ->with(['user.profile', 'communityRole'])
             ->where('status', 'active')
@@ -72,6 +73,7 @@ class CommunityRoleCertificateService
             'issuerTitleHi' => $template->issuer_title_hi ?: $issuerTitle,
             'issuerMobile' => $issuerMobile,
             'certificateTemplate' => $template,
+            'certificateHeight' => $certificateHeight,
             'certificateFontDataUri' => $this->certificateFontDataUri(),
             'issuedAt' => now(),
             'qrDataUri' => 'data:image/svg+xml;base64,'.base64_encode($qrSvg),
@@ -149,6 +151,7 @@ class CommunityRoleCertificateService
                     ->unique()
                     ->implode(', ') ?: '—';
                 $communityProfile = $community->profileSettings;
+                $certificateHeight = $this->certificatePageHeight($certificateTemplate->background_path);
                 $qrSvg = (new Writer(new ImageRenderer(
                     new RendererStyle(180, 1),
                     new SvgImageBackEnd(),
@@ -183,6 +186,7 @@ class CommunityRoleCertificateService
                     'issuerTitle' => $issuerTitle,
                     'issuerTitleHi' => $issuerTitleHi,
                     'certificateTemplate' => $certificateTemplate,
+                    'certificateHeight' => $certificateHeight,
                     'certificateFontDataUri' => $this->certificateFontDataUri(),
                     'issuedAt' => now(),
                     'qrDataUri' => $qrDataUri,
@@ -191,9 +195,8 @@ class CommunityRoleCertificateService
                     'logoDataUri' => $this->communityLogoDataUri($certificateTemplate->logo_path ?: $community->logo_path, $community->slug),
                     'issuerImageDataUri' => $this->imageDataUri($certificateTemplate->issuer_image_path),
                     'signatureDataUri' => $this->imageDataUri($certificateTemplate->signature_path),
-                // Match the supplied 768x835 artwork exactly so the overlay stays
-                // inside the artwork's reserved panels in the PDF.
-                ])->setPaper([0, 0, 768, 835])->output();
+                // Keep the PDF page at the uploaded background's aspect ratio.
+                ])->setPaper([0, 0, 768, $certificateHeight])->output();
 
                 $storedKey = 'community-certificates/'.$documentId.'.pdf';
                 if (!Storage::disk('local')->put($storedKey, $pdf)) {
@@ -361,6 +364,25 @@ class CommunityRoleCertificateService
         }
 
         return 'data:'.$mimeType.';base64,'.base64_encode($disk->get($backgroundPath));
+    }
+
+    private function certificatePageHeight(?string $backgroundPath): int
+    {
+        if (!$backgroundPath) {
+            return 835;
+        }
+
+        $disk = Storage::disk('public');
+        if (!$disk->exists($backgroundPath)) {
+            return 835;
+        }
+
+        $image = getimagesizefromstring($disk->get($backgroundPath));
+        if ($image === false || $image[0] <= 0 || $image[1] <= 0) {
+            throw new RuntimeException('The certificate background image dimensions could not be read.');
+        }
+
+        return (int) round(768 * $image[1] / $image[0]);
     }
 
     private function watermarkDataUri(): ?string

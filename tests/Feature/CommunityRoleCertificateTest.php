@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Community;
+use App\Models\CommunityCertificateTemplate;
 use App\Models\DocumentRecord;
 use App\Models\User;
+use App\Services\CommunityRoleCertificateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -44,7 +47,7 @@ class CommunityRoleCertificateTest extends TestCase
         $this->assertSame('Issued', $first->document_status);
         $this->assertSame('Signed', $first->signature_status);
         $this->assertSame(1, $first->document_version);
-        $this->assertSame(13, $first->template_version);
+        $this->assertSame(44, $first->template_version);
         $pdfBytes = Storage::disk('local')->get($first->file_storage_key);
         $this->assertSame(hash('sha256', $pdfBytes), $first->file_hash_sha256);
         $this->assertStringStartsWith('%PDF', $pdfBytes);
@@ -174,8 +177,76 @@ class CommunityRoleCertificateTest extends TestCase
             ->where('is_latest_version', true)
             ->firstOrFail();
         $this->assertSame(2, $newDocument->document_version);
-        $this->assertSame(13, $newDocument->template_version);
+        $this->assertSame(44, $newDocument->template_version);
         $this->assertSame('Revoked', $oldDocument->fresh()->document_status);
+    }
+
+    public function test_certificate_preview_preserves_the_background_artwork_aspect_ratio(): void
+    {
+        Storage::fake('public');
+        $owner = $this->user('background-owner@example.test');
+        $community = Community::create([
+            'submitted_by' => $owner->id,
+            'name' => 'Portrait Certificate Community',
+            'slug' => 'portrait-certificate-community',
+            'description' => 'Certificate aspect-ratio test.',
+            'status' => 'approved',
+        ]);
+        $backgroundPath = UploadedFile::fake()
+            ->image('portrait-background.png', 100, 200)
+            ->storePublicly('community-certificate-templates', 'public');
+        $recipientPhotoPath = UploadedFile::fake()
+            ->image('recipient-photo.png', 100, 100)
+            ->storePublicly('member-photos', 'public');
+        $issuerImagePath = UploadedFile::fake()
+            ->image('issuer-photo.png', 100, 100)
+            ->storePublicly('community-certificate-templates', 'public');
+        $signaturePath = UploadedFile::fake()
+            ->image('issuer-signature.png', 160, 50)
+            ->storePublicly('community-certificate-templates', 'public');
+        $owner->profile()->create([
+            'full_name' => 'Recipient Test Name',
+            'profile_photo_path' => $recipientPhotoPath,
+        ]);
+        $community->memberships()->create([
+            'user_id' => $owner->id,
+            'status' => 'active',
+            'role' => 'national_president',
+        ]);
+        $community->certificateTemplate()->create([
+            'name' => 'Portrait template',
+            'title_en' => 'Appointment Certificate',
+            'background_path' => $backgroundPath,
+            'issuer_image_path' => $issuerImagePath,
+            'signature_path' => $signaturePath,
+        ]);
+
+        $payload = app(CommunityRoleCertificateService::class)->previewPayload($community);
+
+        $this->assertSame(1536, $payload['certificateHeight']);
+        $certificateHtml = view('documents.role-certificate', $payload)->render();
+        $this->assertStringContainsString(
+            '.certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:289.958084px;right:40px;width:126px;height:198.80838323353px;overflow:hidden;border-radius:10px;text-align:center}',
+            $certificateHtml,
+        );
+        $this->assertStringContainsString('certificate-header-issuer-image', $certificateHtml);
+        $this->assertStringContainsString('certificate-header-issuer-details', $certificateHtml);
+        $this->assertStringContainsString('certificate-recipient-panel', $certificateHtml);
+        $this->assertStringContainsString('certificate-issuer-panel', $certificateHtml);
+        $this->assertStringContainsString('Recipient Test Name', $certificateHtml);
+        $this->assertStringContainsString('Authorized Community Office Bearer', $certificateHtml);
+        $this->assertStringContainsString(
+            'certificate-header-issuer-image"><img src="'.$payload['issuerImageDataUri'].'"',
+            $certificateHtml,
+        );
+        $this->assertStringContainsString(
+            'class="certificate-recipient-image" src="'.$payload['memberPhotoDataUri'].'"',
+            $certificateHtml,
+        );
+        $this->assertStringContainsString(
+            'class="certificate-panel-signature" src="'.$payload['signatureDataUri'].'"',
+            $certificateHtml,
+        );
     }
 
     private function communitySetup(): array

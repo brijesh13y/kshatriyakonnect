@@ -6,12 +6,29 @@
 @php($certificateIssuerTitle = $isHindi && filled($issuerTitleHi) ? $issuerTitleHi : $issuerTitle)
 @php($certificateRole = $isHindi && filled($roleTitleHi) ? $roleTitleHi : $roleTitle)
 @php($certificateFooter = $isHindi && filled($certificateTemplate->footer_text_hi) ? $certificateTemplate->footer_text_hi : $certificateTemplate->footer_text)
-<main class="certificate" style="--primary:{{ $certificateTemplate->primary_color }};--secondary:{{ $certificateTemplate->secondary_color }};--accent:{{ $certificateTemplate->accent_color }}"><div class="canvas">
+<main class="certificate certificate-localized" style="--primary:{{ $certificateTemplate->primary_color }};--secondary:{{ $certificateTemplate->secondary_color }};--accent:{{ $certificateTemplate->accent_color }}"><div class="canvas">
     @if($backgroundDataUri)<img class="background" src="{{ $backgroundDataUri }}" alt="">@endif
     <header class="header">
         <div class="certificate-motto">{{ $certificateMotto }}</div>
         <table class="certificate-brand"><tr><td class="certificate-brand-logo">@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="">@endif</td><td><div class="certificate-community-name">{{ $certificateCommunityName }}</div></td></tr></table>
+        <div class="certificate-issuer-portrait certificate-header-issuer-image">@if($issuerImageDataUri)<img src="{{ $issuerImageDataUri }}" alt="{{ $certificateIssuerName }}">@else<span class="certificate-issuer-placeholder">✦</span>@endif</div>
+        <div class="certificate-issuer-head certificate-header-issuer-details"><strong>{{ $certificateIssuerName }}</strong><span>{{ $certificateIssuerTitle }}</span></div>
     </header>
+    <div class="certificate-recipient-panel">
+        @if($certificateTemplate->show_recipient_photo && $memberPhotoDataUri)
+            <img class="certificate-recipient-image" src="{{ $memberPhotoDataUri }}" alt="{{ $memberName }}">
+        @elseif($certificateTemplate->show_recipient_photo)
+            <span class="certificate-recipient-placeholder">✦</span>
+        @endif
+        <span class="certificate-recipient-name">{{ $memberName }}</span>
+    </div>
+    <div class="certificate-issuer-panel">
+        @if($signatureDataUri)<img class="certificate-panel-signature" src="{{ $signatureDataUri }}" alt="{{ $certificateIssuerName }} signature">@endif
+        <strong class="certificate-panel-issuer-name">{{ $certificateIssuerName }}</strong>
+        <span class="certificate-panel-issuer-title">{{ $certificateIssuerTitle }}</span>
+        <span class="certificate-panel-community-name">{{ $certificateCommunityName }}</span>
+        @if($issuerMobile)<span class="certificate-panel-issuer-contact">{{ $issuerMobile }}</span>@endif
+    </div>
     <table class="meta certificate-meta"><tr><td>{{ $isHindi ? 'प्रमाणपत्र क्रमांक' : 'Certificate No.' }}: <strong>{{ $letterNumber }}</strong></td></tr></table>
     <div class="date-meta">{{ $isHindi ? 'दिनांक' : 'Date' }}: <strong>{{ $issuedAt->format('d M Y') }}</strong></div>
     <div class="title"><div class="title-label">{{ $certificateTitle }}</div></div>
@@ -45,8 +62,7 @@
         </div>
     </section>
     <table class="footer"><tr>
-        <td class="seal certificate-qr">@if($certificateTemplate->show_qr)<div class="footer-qr"><img src="{{ $qrDataUri }}" alt="{{ $isHindi ? 'सत्यापन क्यूआर कोड' : 'Verification QR' }}"><span>{{ $isHindi ? 'प्रमाणपत्र सत्यापित करने के लिए स्कैन करें।' : 'Scan to verify this certificate.' }}</span></div>@endif</td>
-        <td class="signature certificate-signature"><div class="signature-line">@if($signatureDataUri)<img class="signature-image" src="{{ $signatureDataUri }}" alt="{{ $certificateIssuerName }}">@endif<span class="signature-name">{{ $certificateIssuerName }}</span><span class="signature-title">{{ $certificateIssuerTitle }}<br>{{ $certificateCommunityName }}</span></div></td>
+        <td class="seal certificate-qr">@if($certificateTemplate->show_qr)<div class="footer-qr certificate-qr-block"><img class="certificate-qr-image" src="{{ $qrDataUri }}" alt="{{ $isHindi ? 'सत्यापन क्यूआर कोड' : 'Verification QR' }}"><span class="certificate-qr-caption">{{ $isHindi ? 'प्रमाणपत्र सत्यापित करने के लिए स्कैन करें।' : 'Scan to verify this certificate.' }}</span></div>@endif</td>
     </tr></table>
     <div class="bottom">{{ $certificateFooter }}</div>
 </div></main>

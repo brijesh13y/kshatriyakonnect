@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" class="certificate-locale-{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
+    @php($certificateScaleY = $certificateHeight / 835)
     <style>
         @font-face{font-family:'Nirmala Certificate';src:url("{{ $certificateFontDataUri }}") format('truetype');font-weight:400;font-style:normal}
         @page{margin:0}
@@ -15,10 +16,10 @@
         .certificate-community-contact{display:none}.certificate-community-name{display:block;max-width:250px;color:#FFF8E7;font-size:16px;font-weight:bold;line-height:1.08;text-align:center;text-shadow:0 1px 2px #4d1110}
         .certificate-motto{position:absolute;top:8px;left:179px;width:100%;font-size:9px;font-weight:bold;letter-spacing:.25px;white-space:nowrap}.certificate-promise{position:absolute;top:13px;left:0;width:100%;color:#ffe09a;font-size:8px;font-weight:bold;white-space:nowrap;display:none}
         .certificate-brand{position:absolute;top:27px;left:19px;width:calc(100% - 38px);border-collapse:collapse}.certificate-brand td{vertical-align:middle}.certificate-brand-logo{width:145px;padding-left:8px;visibility:visible;text-align:left}.certificate-brand-logo img{display:block;width:100px;height:100px;border:3px solid #e7b952;border-radius:50%;background:#fff;object-fit:cover}.certificate-brand-name{max-width:285px;color:#ffd46b;font-size:13px;font-weight:bold;line-height:1.08;text-align:left;text-shadow:0 1px 2px #4d1110}.certificate-brand-subtitle{margin-top:4px;color:#fff6dc;font-size:7px;text-align:left;text-shadow:0 1px 2px #4d1110}.certificate-issuer-head{position:absolute;top:87px;right:10px;width:150px;padding:0;text-align:center}.certificate-issuer-head strong{display:block;color:#641b19;font-size:8px;line-height:1.15;text-shadow:0 1px 2px #4d1110}.certificate-issuer-head span{display:block;color:#641b19;font-size:8px;line-height:1.2;text-shadow:0 1px 2px #4d1110}.certificate-issuer-portrait{position:absolute;top:8px;right:66px;width:84px;height:84px;padding:0;border-radius:10px;overflow:hidden;text-align:center}.certificate-issuer-portrait img{width:100%;height:100%;border-radius:8px;object-fit:cover;object-position:center center}.certificate-issuer-portrait .certificate-issuer-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#8a5a28;font-size:22px}
-        .meta{top:202px;left:28px;width:240px;border:0;background:transparent;border-collapse:collapse}.meta td{padding:14px 7px;color:#4d372b;font-size:8px;line-height:1.1;white-space:nowrap}.meta td:last-child{display:none}.date-meta{top:222px;right:60px;padding:2px 5px;color:#4d372b;font-size:10px;line-height:1.1;white-space:nowrap;text-align:center}
+        .meta{top:165px;left:44px;width:240px;border:0;background:transparent;border-collapse:collapse}.meta td{padding:14px 7px;color:#4d372b;font-size:8px;line-height:1.1;white-space:nowrap}.meta td:last-child{display:none}.date-meta{top:182px;right:60px;padding:2px 5px;color:#4d372b;font-size:10px;line-height:1.1;white-space:nowrap;text-align:center}
         .title{top:184px;left:calc((100% - 180px - 130px)/2);width:350px;height:56px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center}.title img{display:none}.title-hi{display:none}.title-label{margin-top:22px;color:#fff6d8;font-size:15px;font-weight:bold;line-height:1.15;letter-spacing:.35px;text-shadow:0 1px 1px #4d1415}
         .content{top:274px;left:40px;width:calc(100% - 60px);height:304px;overflow:hidden}.intro{width:calc(100% - 180px);margin:0 0 7px;color:#76231d;font-size:9px;font-weight:bold;text-align:center;white-space:nowrap}.recipient{width:100%;height:255px;border-collapse:collapse}.details{width:calc(100% - 180px);padding-right:18px;vertical-align:top}.fields{width:100%;border-collapse:collapse}.fields td{padding:3px 5px;border-bottom:1px dotted #735743;vertical-align:middle;font-size:9px;line-height:1.18;text-align:left}.fields td:first-child{width:118px;color:#422d25;font-weight:bold;white-space:nowrap}.fields td:last-child{color:#352923}.member-name{color:#9a211b!important;font-size:12px!important;font-weight:bold}.role{color:#76231d!important;font-weight:bold}.description{margin:7px 0 0;color:#3d3029;font-size:8.2px;line-height:1.28;text-align:left}.description strong{color:#8e221b}
-        .recipient-photo{position:relative;top:0;width:180px;padding-left:12px;vertical-align:top}.photo-frame{height:156px;padding:8px 18px}.photo-frame img{width:100%;height:100%;border-radius:9px;object-fit:cover}.photo-placeholder{display:grid;width:100%;height:100%;place-items:center;border-radius:9px;background:transparent;color:#8a5a28;font-size:27px;font-weight:bold}.photo-caption{width:121px;margin:0 10px 10px 23px;padding:3px;border:1px solid #c58b2c;border-radius:8px;background:#8d221c;color:#fff5d6;font-size:8px;text-align:center}.issuer-card{display:none}
+        .recipient-photo{position:relative;top:0;width:180px;padding-left:12px;vertical-align:top}.photo-frame{width:144px;height:156px;margin:0 auto;padding:8px;overflow:hidden;border:2px solid #c9953d;border-radius:11px;background:rgba(255,255,255,.35)}.photo-frame img{display:block;width:100%;height:100%;border:0;border-radius:7px;object-fit:cover;object-position:center}.photo-placeholder{display:grid;width:100%;height:100%;place-items:center;border-radius:7px;background:transparent;color:#8a5a28;font-size:27px;font-weight:bold}.photo-caption{width:121px;margin:0 10px 10px 23px;padding:3px;border:1px solid #c58b2c;border-radius:8px;background:#8d221c;color:#fff5d6;font-size:8px;text-align:center}.issuer-card{display:none}
         .wish{position:absolute;left:0;bottom:0;width:calc(100% - 180px);padding:3px 4px;border:1px solid #d1962f;border-radius:11px;color:#a1261d;font-size:7px;line-height:1.15;font-weight:bold;text-align:center}
         .footer{left:22px;top:578px;width:calc(100% - 60px);height:190px;border-collapse:collapse}.footer td{vertical-align:top}.approval{width:42%;height:112px;padding:10px 20px;border:0;background:transparent;color:#49352b;font-size:7px;line-height:1.3;text-align:left}.approval-title{display:block;margin:0 0 5px;color:#8f241c;font-size:9px;font-weight:bold;line-height:1.1;text-align:center}.approval-copy{margin:0 0 7px;text-align:left}.approval-row{display:flex;align-items:baseline;gap:5px;margin-top:3px;white-space:nowrap}.approval-label{width:34px;font-weight:bold}.approval-rule{display:inline-block;width:125px;height:10px;border-bottom:1px solid #6d5145}.seal{width:18%;padding-top:3px;color:#8f211b;font-size:7px;font-weight:bold;text-align:center}.seal-mark{display:none}.footer-qr img{display:block;width:70px;height:70px;margin:0 auto;border:1px solid #c9953d;padding:3px;background:#fff}.footer-qr span{display:block;width:100px;margin:4px auto 0;color:#634b3e;font-size:6px;line-height:1.15;text-align:center}.signature{width:40%;padding-top:5px;text-align:center}.signature-line{display:inline-block;min-width:150px;padding-top:0;border-top:0}.signature-image{display:block;width:120px;height:30px;margin:0 auto 2px;object-fit:contain}.signature-name{display:block;padding-top:3px;border-top:1px solid #765244;color:#8f211b;font-size:11px;font-weight:bold}.signature-title{display:block;color:#44342d;font-size:7px;line-height:1.25}.bottom{position:absolute;left:30px;bottom:5px;width:calc(100% - 60px);padding-top:3px;border-top:1px solid #d3a259;color:#694b39;font-size:6px;text-align:center}
         @media(max-width:600px){.canvas{height:auto;aspect-ratio:768/835}.header{top:1.5%;left:2.5%;width:95%;height:18.5%}.motto{font-size:1.15vw}.promise{font-size:1.15vw}.certificate-brand{top:5%;left:2.5%;width:95%}.certificate-brand-logo{width:11%}.certificate-brand-logo img{width:8vw;height:8vw}.certificate-brand-name{font-size:2.6vw}.certificate-brand-subtitle,.certificate-issuer-head span{font-size:1vw}.certificate-issuer-head{width:23%}.certificate-issuer-head strong{font-size:1.55vw}.meta{top:19.7%;left:4%;width:92%}.meta td{font-size:1.05vw}.title{top:22%;left:calc((100% - 23.5% - 45.5%)/2);width:45.5%;height:6.8%;padding:1%}.title img{width:28vw}.title-hi{font-size:2.4vw}.title-label{font-size:1vw}.content{top:32.8%;left:4%;width:92%;height:36.5%}.intro{font-size:1.05vw}.fields td{font-size:1vw;padding:.45%}.fields td:first-child{width:13%}.member-name{font-size:1.35vw!important}.description{font-size:1vw}.recipient-photo{top:-11%;width:23.5%;padding-left:1.5%}.photo-frame{height:20vw}.photo-caption{font-size:.9vw}.issuer-card{height:20vw;margin-top:3.8vw;padding:1vw}.issuer-card img{width:14vw;height:14vw}.issuer-card .issuer-placeholder{width:14vw;height:14vw}.issuer-card strong{font-size:1.15vw}.issuer-card small{font-size:.9vw}.wish{width:76.5%;font-size:1vw}.footer{left:4%;top:70.7%;width:92%;height:23%}.approval{height:13vw;font-size:.9vw}.approval strong{font-size:1.2vw}.seal{padding-top:4vw}.seal-mark{width:7.5vw;height:7.5vw;font-size:1.1vw}.signature-name{font-size:1.5vw}.signature-title,.qr-note{font-size:.8vw}.qr img{width:5vw;height:5vw}.bottom{left:4%;bottom:.6%;width:92%;font-size:.75vw}}
@@ -28,8 +29,96 @@
         .title-label{margin-top:-13px;color:#fff6d8;font-size:15px;font-weight:bold;line-height:1.15;letter-spacing:.35px;text-shadow:0 1px 1px #4d1415}
         .date-meta{top:182px;right:60px;padding:2px 5px;color:#4d372b;font-size:10px;line-height:1.1;white-space:nowrap;text-align:center}
         .certificate-meta td:last-child{display:table-cell}
-        .footer .certificate-qr{position:absolute;left:calc(100% + 20px);top:-5px;width:180px;height:165px;padding-top:75px}
-        .footer .certificate-signature{position:absolute;left:calc(100% + 20px);top:-178px;width:180px;height:150px;padding-top:5px}
+        .footer .certificate-qr{position:absolute;left:calc(100% + 42px);top:-13px;width:180px;height:165px;padding:0}
+        .footer .certificate-signature{position:absolute;left:calc(100% + 61px);top:-55px;width:180px;height:150px;padding:0;text-align:center}
+        .certificate-qr-block{position:relative;width:180px;height:165px;text-align:left}
+        .certificate-qr-block .certificate-qr-image{position:absolute;left:55px;top:82px;display:block;width:70px;height:70px;margin:0;border:1px solid #c9953d;padding:3px;background:#fff}
+        .certificate-qr-block .certificate-qr-caption{position:absolute;left:41px;top:156px;width:136px;margin:0;color:#634b3e;font-size:8px;line-height:1.15;text-align:left}
+        .certificate-signature-block{display:block;width:180px;min-width:0;margin:0 auto;padding:0;text-align:center!important}
+        .certificate-signature-block .certificate-signature-image{display:block;width:120px;height:30px;margin:0 auto 2px;object-fit:contain}
+        .certificate-signature-block .certificate-signature-name{display:block;width:160px;margin:0 auto;padding:3px 8px 2px;border-top:1px solid #765244;color:#8f211b;font-size:11px;font-weight:bold;text-align:center}
+        .certificate-signature-block .certificate-signature-title{display:block;width:160px;margin:0 auto;padding:2px 8px;color:#44342d;font-size:7px;line-height:1.25;text-align:center}
+        .certificate-localized .certificate-issuer-portrait{top:{{ 13 * $certificateScaleY }}px;right:54px;width:92px;height:92px}
+        .certificate-localized .certificate-issuer-head{display:block!important;top:{{ 88 * $certificateScaleY }}px;right:8px;width:185px;height:{{ 41 * $certificateScaleY }}px;padding:4px 8px;overflow:hidden;text-align:center}
+        .certificate-localized .certificate-issuer-head strong{display:block;color:#641b19;font-size:9px;line-height:1.15;overflow-wrap:anywhere}
+        .certificate-localized .certificate-issuer-head span{display:block;color:#641b19;font-size:7px;line-height:1.15;overflow-wrap:anywhere}
+        .certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:289.958084px;right:40px;width:126px;height:198.80838323353px;overflow:hidden;border-radius:10px;text-align:center}
+        .certificate-localized .certificate-recipient-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+        .certificate-localized .certificate-recipient-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#8a5a28;font-size:24px}
+        .certificate-localized .certificate-recipient-name{position:absolute;right:0;bottom:0;left:0;display:block;overflow:hidden;padding:3px 2px;background:rgba(255,248,231,.92);color:#641b19;font-size:8px;font-weight:bold;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
+        .certificate-localized .certificate-issuer-panel{position:absolute;z-index:2;top:{{ 428 * $certificateScaleY }}px;right:26px;width:156px;height:{{ 193 * $certificateScaleY }}px;overflow:hidden;color:#641b19;text-align:center}
+        .certificate-localized .certificate-panel-signature{position:absolute;top:61.550898px;left:50%;display:block;width:193px;height:73px;transform:translateX(-50%);object-fit:contain}
+        .certificate-localized .certificate-panel-issuer-name{position:absolute;top:{{ 119 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:9px;line-height:1.15;overflow-wrap:anywhere}
+        .certificate-localized .certificate-panel-issuer-title{position:absolute;top:{{ 137 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:7px;line-height:1.15;overflow-wrap:anywhere}
+        .certificate-localized .certificate-panel-community-name{position:absolute;top:{{ 151 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:6px;line-height:1.15;overflow-wrap:anywhere}
+        .certificate-localized .certificate-panel-issuer-contact{position:absolute;top:{{ 164 * $certificateScaleY }}px;right:4px;left:4px;display:block;font-size:6px;line-height:1.15;overflow-wrap:anywhere}
+        .certificate-localized .content .recipient-photo{display:none!important}
+        .canvas{height:{{ $certificateHeight }}px}
+        .header{top:{{ 12 * $certificateScaleY }}px;height:{{ 155 * $certificateScaleY }}px}
+        .certificate-brand{top:{{ 27 * $certificateScaleY }}px}
+        .certificate-motto{top:{{ 8 * $certificateScaleY }}px}
+        .meta{top:{{ 165 * $certificateScaleY }}px}
+        .meta td{padding-top:{{ 14 * $certificateScaleY }}px;padding-bottom:{{ 14 * $certificateScaleY }}px}
+        .date-meta{top:{{ 182 * $certificateScaleY }}px}
+        .title{top:199.08982px}
+        .title-label{margin-top:{{ 22 * $certificateScaleY }}px}
+        .content{top:{{ 274 * $certificateScaleY }}px;height:{{ 390 * $certificateScaleY }}px}
+        .certificate-appointment-text{top:{{ 236 * $certificateScaleY }}px;height:{{ 155 * $certificateScaleY }}px}
+        .intro{margin-bottom:{{ 7 * $certificateScaleY }}px}
+        .recipient{height:{{ 255 * $certificateScaleY }}px}
+        .content .fields td{padding-top:{{ 4 * $certificateScaleY }}px;padding-bottom:{{ 4 * $certificateScaleY }}px}
+        .photo-frame{height:{{ 156 * $certificateScaleY }}px;padding-top:{{ 8 * $certificateScaleY }}px;padding-bottom:{{ 8 * $certificateScaleY }}px}
+        .photo-caption{margin-bottom:{{ 10 * $certificateScaleY }}px;padding-top:{{ 3 * $certificateScaleY }}px;padding-bottom:{{ 3 * $certificateScaleY }}px}
+        .footer{top:{{ 578 * $certificateScaleY }}px;height:{{ 190 * $certificateScaleY }}px}
+        .bottom{bottom:{{ 5 * $certificateScaleY }}px}
+        .footer .certificate-qr{top:{{ -13 * $certificateScaleY }}px}
+        .certificate-qr-block{height:{{ 165 * $certificateScaleY }}px}
+        .certificate-qr-block .certificate-qr-image{top:{{ 82 * $certificateScaleY }}px}
+        .certificate-qr-block .certificate-qr-caption{top:182.706587px}
+        .footer .certificate-signature{top:{{ -55 * $certificateScaleY }}px;height:{{ 150 * $certificateScaleY }}px}
+        .certificate-signature-block .certificate-signature-image{margin-bottom:{{ 2 * $certificateScaleY }}px}
+        .certificate-signature-block .certificate-signature-name{padding-top:{{ 3 * $certificateScaleY }}px;padding-bottom:{{ 2 * $certificateScaleY }}px}
+        .certificate-signature-block .certificate-signature-title{padding-top:{{ 2 * $certificateScaleY }}px}
+        @media(max-width:600px){
+            .canvas{height:auto;aspect-ratio:768/{{ $certificateHeight }}}
+            .header{top:1.44%;height:18.56%}
+            .certificate-brand{top:3.23%}
+            .certificate-motto{top:.96%}
+            .meta{top:19.76%}
+            .meta td{padding-top:{{ 14 * $certificateScaleY / 7.68 }}vw;padding-bottom:{{ 14 * $certificateScaleY / 7.68 }}vw}
+            .date-meta{top:21.8%}
+            .title{top:25.923vw}
+            .title-label{margin-top:{{ 22 * $certificateScaleY / 7.68 }}vw}
+            .content{top:32.81%;left:4%;width:92%;height:46.71%}
+            .certificate-appointment-text{top:28.26%;height:18.56%}
+            .intro{margin-bottom:{{ 7 * $certificateScaleY / 7.68 }}vw}
+            .content .recipient{height:{{ 255 * $certificateScaleY / 7.68 }}vw}
+            .content .fields td{padding-top:{{ 4 * $certificateScaleY / 7.68 }}vw;padding-bottom:{{ 4 * $certificateScaleY / 7.68 }}vw;font-size:1vw}
+            .content .recipient-photo .photo-frame{height:{{ 156 * $certificateScaleY / 7.68 }}vw;padding:{{ 8 * $certificateScaleY / 7.68 }}vw}
+            .footer{left:4%;top:69.22%;width:92%;height:22.75%}
+            .bottom{bottom:.6%}
+            .footer .certificate-qr{left:calc(100% + 5.47vw);top:-6.84%;width:23.44vw;height:21.48vw}
+            .certificate-qr-block{width:23.44vw;height:{{ 165 * $certificateScaleY / 7.68 }}vw}
+            .footer .certificate-qr .certificate-qr-image{left:7.16vw;top:{{ 82 * $certificateScaleY / 7.68 }}vw;width:9.11vw;height:9.11vw}
+            .footer .certificate-qr .certificate-qr-caption{left:5.34vw;top:23.79vw;width:17.7vw;font-size:1.04vw}
+            .footer .certificate-signature{left:calc(100% + 7.94vw);top:-28.95%;width:23.44vw;height:{{ 150 * $certificateScaleY / 7.68 }}vw}
+            .certificate-signature-block{width:23.44vw}
+            .certificate-signature-block .certificate-signature-image{width:15.63vw;height:3.91vw}
+            .certificate-signature-block .certificate-signature-name{width:20.83vw;font-size:1.43vw}
+            .certificate-signature-block .certificate-signature-title{width:20.83vw;font-size:.91vw}
+            .certificate-localized .certificate-issuer-portrait{top:{{ 13 * $certificateScaleY / 7.68 }}vw;right:7.03%;width:12vw;height:12vw}
+            .certificate-localized .certificate-issuer-head{top:{{ 88 * $certificateScaleY / 7.68 }}vw;right:1.04%;width:24.09vw;height:{{ 41 * $certificateScaleY / 7.68 }}vw;padding:.52vw 1.04vw}
+            .certificate-localized .certificate-issuer-head strong{font-size:1.17vw}
+            .certificate-localized .certificate-issuer-head span{font-size:.91vw}
+            .certificate-localized .certificate-recipient-panel{top:37.755vw;right:5.208333vw;width:16.40625vw;height:25.886508vw}
+            .certificate-localized .certificate-recipient-name{font-size:1.04vw}
+            .certificate-localized .certificate-issuer-panel{top:{{ 428 * $certificateScaleY / 7.68 }}vw;right:3.39%;width:20.31vw;height:{{ 193 * $certificateScaleY / 7.68 }}vw}
+            .certificate-localized .certificate-panel-signature{top:8.014vw;width:25.13vw;height:9.51vw}
+            .certificate-localized .certificate-panel-issuer-name{top:{{ 119 * $certificateScaleY / 7.68 }}vw;font-size:1.17vw}
+            .certificate-localized .certificate-panel-issuer-title{top:{{ 137 * $certificateScaleY / 7.68 }}vw;font-size:.91vw}
+            .certificate-localized .certificate-panel-community-name{top:{{ 151 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
+            .certificate-localized .certificate-panel-issuer-contact{top:{{ 164 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
+        }
     </style>
 </head>
 <body>
