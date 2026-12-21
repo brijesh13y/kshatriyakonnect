@@ -120,11 +120,13 @@
             .certificate-localized .certificate-panel-community-name{top:{{ 151 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
             .certificate-localized .certificate-panel-issuer-contact{top:{{ 164 * $certificateScaleY / 7.68 }}vw;font-size:.78vw}
         }
-        .certificate-brand-logo{padding-left:0;text-align:center}
-        .certificate-brand-title{padding-right:180px;text-align:center}
+        .certificate-brand{height:100px}
+        .certificate-brand-logo{height:100px;padding:0;vertical-align:middle;text-align:center}
+        .certificate-brand-logo img{margin:0 auto}
+        .certificate-brand-title{height:100px;padding:0 180px 0 0;vertical-align:middle;text-align:center}
         .certificate-community-name{max-width:290px;margin:0 auto}
         @media(max-width:600px){
-            .certificate-brand-title{padding-right:23vw}
+            .certificate-brand-title{padding:0 23vw 0 0}
             .certificate-community-name{max-width:43vw;font-size:2.6vw}
         }
     </style>
