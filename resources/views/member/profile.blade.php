@@ -15,7 +15,7 @@
                     <div><h2>Personal Information <small>व्यक्तिगत जानकारी</small></h2></div>
                 </div>
                 <div class="registration-fields">
-                    @include('partials.rajvansh-fields', ['required' => false, 'selectedClanId' => old('rajvansh_clan_id', $profile?->rajvansh_clan_id), 'selectedRajvansh' => $selectedRajvansh])
+                    @include('partials.rajvansh-fields', ['required' => false, 'selectedClanId' => old('rajvansh_clan_id', $profile?->rajvansh_clan_id), 'selectedClanEnglish' => $selectedClanEnglish, 'selectedRajvansh' => $selectedRajvansh])
                     <label>Full Name <small>पूरा नाम</small><input name="full_name" value="{{ old('full_name', $profile?->full_name ?? auth()->user()->name) }}" maxlength="160" required></label>
                     <label>Father's Name <small>पिता का नाम</small><input name="father_name" value="{{ old('father_name', $profile?->father_name) }}" maxlength="160" required></label>
                     <label>Mother's Name <small>माता का नाम</small><input name="mother_name" value="{{ old('mother_name', $profile?->mother_name) }}" maxlength="160"></label>

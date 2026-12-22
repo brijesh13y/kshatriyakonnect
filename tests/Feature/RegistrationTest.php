@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Database\Seeders\LocationMasterSeeder;
 use Database\Seeders\RajvanshClanSeeder;
 use Tests\TestCase;
@@ -20,6 +21,13 @@ use Tests\TestCase;
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.url' => 'http://localhost']);
+        URL::forceRootUrl('http://localhost');
+    }
 
     public function test_rajvansh_clan_master_data_is_complete_and_rerunnable(): void
     {
@@ -44,9 +52,27 @@ class RegistrationTest extends TestCase
         ]);
     }
 
+    public function test_rajvansh_seeder_preserves_admin_managed_surname_edits(): void
+    {
+        $seeder = new RajvanshClanSeeder();
+        $seeder->run();
+        $clan = RajvanshClan::where('clan_english', 'Gahlot / Gehlot')->firstOrFail();
+        $clan->update(['clan_english' => 'Gahlot Updated', 'clan_hindi' => 'गहलोत संशोधित']);
+
+        $seeder->run();
+
+        $this->assertDatabaseHas('rajvansh_clans', [
+            'id' => $clan->id,
+            'clan_english' => 'Gahlot Updated',
+            'clan_hindi' => 'गहलोत संशोधित',
+        ]);
+        $this->assertDatabaseMissing('rajvansh_clans', ['clan_english' => 'Gahlot / Gehlot']);
+        $this->assertSame(48, RajvanshClan::count());
+    }
+
     public function test_registration_page_uses_a_compact_heading_and_keeps_the_membership_form(): void
     {
-        $this->get('/register')
+        $this->get('/en/register')
             ->assertOk()
             ->assertSee('Choose your')
             ->assertSee('Continue without a community')
@@ -54,7 +80,7 @@ class RegistrationTest extends TestCase
 
         (new RajvanshClanSeeder())->run();
 
-        $this->get('/register?community=none')
+        $this->get('/en/register?community=none')
             ->assertOk()
             ->assertSee('Member registration')
             ->assertDontSee('BECOME A MEMBER · सदस्य बनें')
@@ -65,9 +91,13 @@ class RegistrationTest extends TestCase
              ->assertSee('images/kshatriya-connect-warrior-emblem.png')
             ->assertSee('name="rajvansh"', false)
             ->assertSee('name="rajvansh_clan_id"', false)
-            ->assertSeeInOrder(['name="rajvansh"', 'name="rajvansh_clan_id"', 'Full Name'], false)
+            ->assertSeeInOrder(['name="clan_english"', 'name="rajvansh"', 'name="rajvansh_clan_id"', 'Full Name'], false)
             ->assertSee('Suryavanshi – सूर्यवंशी')
             ->assertSee('Gahlot / Gehlot – गहलोत')
+            ->assertDontSee('name="alternate_mobile"', false)
+            ->assertDontSee('name="occupation"', false)
+            ->assertSee('data-file-preview', false)
+            ->assertSee('RanaVeer2026')
             ->assertSee('name="membership_type"', false)
             ->assertSee('name="privacy_consent"', false);
     }
@@ -95,13 +125,13 @@ class RegistrationTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->get('/register')
+        $this->get('/en/register')
             ->assertOk()
             ->assertSee('Approved Community')
             ->assertDontSee('Pending Community')
             ->assertSee('http://localhost:8000/approved-community/register', false);
 
-        $this->get('/register?community=approved-community')
+        $this->get('/en/register?community=approved-community')
             ->assertOk()
             ->assertSee('You are registering with')
             ->assertSee('Approved Community')
@@ -118,7 +148,7 @@ class RegistrationTest extends TestCase
             'is_admin' => true,
         ]);
 
-        $this->post(route('login.store'), [
+        $this->post('/en/login', [
             'email' => 'portal-admin@example.test',
             'password' => 'StrongPass1234',
         ])->assertRedirect(route('admin.dashboard'));
@@ -135,6 +165,7 @@ class RegistrationTest extends TestCase
             ->firstOrFail();
         $response = $this->post('/en/register', [
             'name' => 'Aarav Singh',
+            'clan_english' => $clan->clan_english,
             'rajvansh' => 'suryavanshi',
             'rajvansh_clan_id' => $clan->id,
             'father_name' => 'Vijay Singh',
@@ -142,7 +173,6 @@ class RegistrationTest extends TestCase
             'gender' => 'male',
             'mobile' => '9876543210',
             'email' => 'aarav@example.test',
-            'occupation' => 'Business',
             'profile_photo' => UploadedFile::fake()->image('aarav.jpg'),
             'government_id_type' => 'Aadhaar Card',
             'government_id_document' => UploadedFile::fake()->create('aadhaar.pdf', 100, 'application/pdf'),
@@ -154,6 +184,8 @@ class RegistrationTest extends TestCase
             'district_id' => $locationIds['district'],
             'pin_code' => '302001',
             'business_name' => 'Singh Enterprises',
+            'website' => 'example.com/about',
+            'linkedin' => 'http://linkedin.com/in/aarav',
             'professional_skills' => ['Business', 'Finance'],
             'membership_type' => 'lifetime',
             'terms' => '1',
@@ -178,6 +210,9 @@ class RegistrationTest extends TestCase
         $this->assertSame('Rajasthan', $profile->state);
         $this->assertSame('Jaipur', $profile->district);
         $this->assertSame(['Business', 'Finance'], $profile->professional_skills);
+        $this->assertNull($profile->occupation);
+        $this->assertSame('https://example.com/about', $profile->website);
+        $this->assertSame('http://linkedin.com/in/aarav', $profile->linkedin);
         Storage::disk('public')->assertExists($profile->profile_photo_path);
         Storage::disk('local')->assertExists($profile->government_id_path);
         $this->assertTrue($profile->declaration_accepted);
@@ -201,11 +236,13 @@ class RegistrationTest extends TestCase
         $this->post('/en/register', [
             'name' => 'Applicant Name To Keep',
             'email' => 'applicant@example.test',
+            'clan_english' => $clan->clan_english,
             'rajvansh' => 'suryavanshi',
             'rajvansh_clan_id' => $clan->id,
         ])->assertSessionHasErrors(['rajvansh_clan_id', 'profile_photo', 'government_id_document'])
             ->assertSessionHas('_old_input.name', 'Applicant Name To Keep')
-            ->assertSessionHas('_old_input.email', 'applicant@example.test');
+            ->assertSessionHas('_old_input.email', 'applicant@example.test')
+            ->assertSessionHas('_old_input.clan_english', $clan->clan_english);
 
         $this->assertDatabaseCount('users', 0);
     }
@@ -317,7 +354,7 @@ class RegistrationTest extends TestCase
         $locationIds = $this->createIndiaLocations();
         $otherCountry = Country::create(['code' => 'FR', 'name' => 'France', 'is_active' => true]);
 
-        $this->post('/register', [
+        $this->post('/en/register', [
             'country_id' => $otherCountry->id,
             'state_id' => $locationIds['state'],
             'district_id' => $locationIds['district'],

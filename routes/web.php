@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,AdminCertificateTemplateController,AdminPaymentGatewayController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,DocumentController,SitePreferenceController,PaymentController,CommunityApplicationPaymentController,CommunityPayoutController};
+use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,AdminCertificateTemplateController,AdminPaymentGatewayController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,RajvanshClanController,DocumentController,SitePreferenceController,PaymentController,CommunityApplicationPaymentController,CommunityPayoutController};
 use App\Http\Middleware\ResolveCommunityTenant;
 
 Route::prefix('{locale?}')->where(['locale' => 'en|hi'])->group(function () {
@@ -70,6 +70,9 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
  Route::get('/community-roles',[CommunityRoleController::class,'index'])->name('community-roles');
  Route::post('/community-roles',[CommunityRoleController::class,'store'])->name('community-roles.store');
  Route::patch('/community-roles/{communityRole}',[CommunityRoleController::class,'update'])->name('community-roles.update');
+ Route::get('/rajvansh-clans',[RajvanshClanController::class,'index'])->name('rajvansh-clans');
+ Route::post('/rajvansh-clans',[RajvanshClanController::class,'store'])->name('rajvansh-clans.store');
+ Route::patch('/rajvansh-clans/{rajvanshClan}',[RajvanshClanController::class,'update'])->name('rajvansh-clans.update');
  Route::patch('/members/{user}',[AdminController::class,'updateUser'])->name('users.update');
  Route::get('/grievances',[AdminController::class,'grievances'])->name('grievances');
  Route::patch('/grievances/{grievance}',[AdminController::class,'updateGrievance'])->name('grievances.update');

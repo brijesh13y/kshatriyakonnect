@@ -64,9 +64,11 @@ class AuthController extends Controller {
 
         $locationIds = $locations->selectedIds(null);
         $locationIds['country_id'] = old('country_id', Country::where('code', 'IN')->value('id'));
-        $clans = RajvanshClan::orderBy('sort_order')->get();
+        $clans = RajvanshClan::where('is_active', true)->orderBy('sort_order')->orderBy('clan_english')->get();
         $selectedClan = $clans->firstWhere('id', old('rajvansh_clan_id'));
+        $selectedClanEnglish = old('clan_english', $selectedClan?->clan_english);
         $selectedRajvansh = old('rajvansh', $selectedClan?->rajvansh);
+        $rajvanshGroups = $clans->unique('rajvansh')->values();
         $registeredUsers = User::query()
             ->where('status', 'active')
             ->orderBy('name')
@@ -75,7 +77,7 @@ class AuthController extends Controller {
             ? $selectedCommunity->membershipPlans()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get()
             : collect();
 
-        return view('auth.register', compact('selectedCommunity', 'membershipPlans', 'locationIds', 'clans', 'selectedRajvansh', 'registeredUsers'));
+        return view('auth.register', compact('selectedCommunity', 'membershipPlans', 'locationIds', 'clans', 'rajvanshGroups', 'selectedClanEnglish', 'selectedRajvansh', 'registeredUsers'));
     }
 
     public function referrers(Request $request, Community $community)
@@ -142,13 +144,34 @@ class AuthController extends Controller {
             $request->merge(['community_id' => $tenant->id]);
         }
 
+        foreach (['website', 'linkedin'] as $urlField) {
+            $value = $request->input($urlField);
+            if (!is_string($value) || trim($value) === '') {
+                continue;
+            }
+
+            $value = trim($value);
+            if (str_starts_with($value, '//')) {
+                $value = 'https:'.$value;
+            } elseif (!preg_match('/^https?:\/\//i', $value)) {
+                $value = 'https://'.$value;
+            }
+
+            $request->merge([$urlField => $value]);
+        }
+
         $data=$request->validate(array_merge([
             'name'=>'required|string|max:120',
-            'rajvansh'=>['required','string',Rule::exists('rajvansh_clans','rajvansh')],
+            'rajvansh'=>['required','string',Rule::exists('rajvansh_clans','rajvansh')->where('is_active', true)],
+            'clan_english'=>'required|string|max:120',
             'rajvansh_clan_id'=>[
                 'required',
                 'integer',
-                Rule::exists('rajvansh_clans','id')->where('rajvansh', $request->input('rajvansh')),
+                Rule::exists('rajvansh_clans','id')->where(function ($query) use ($request) {
+                    $query->where('rajvansh', $request->input('rajvansh'))
+                        ->where('clan_english', $request->input('clan_english'))
+                        ->where('is_active', true);
+                }),
             ],
             'father_name'=>'required|string|max:160',
             'mother_name'=>'nullable|string|max:160',
@@ -156,9 +179,7 @@ class AuthController extends Controller {
             'date_of_birth'=>'required|date|before:today',
             'gender'=>'required|in:male,female,other',
             'mobile'=>'required|string|max:20|unique:users,mobile',
-            'alternate_mobile'=>'nullable|string|max:20',
             'email'=>'required|email:rfc|max:255|unique:users,email',
-            'occupation'=>'required|string|max:150',
             'education'=>'nullable|string|max:180',
             'profile_photo'=>'required|image|mimes:jpeg,jpg,png,webp|max:2048',
             'government_id_type'=>'required|in:Aadhaar Card,PAN Card,Driving Licence',
@@ -182,8 +203,8 @@ class AuthController extends Controller {
             'work_experience'=>'nullable|integer|between:0,80',
             'professional_skills'=>'nullable|array|max:9',
             'professional_skills.*'=>'in:Agriculture,Business,Education,Engineering,Finance,Healthcare,Law,Technology,Other',
-            'website'=>'nullable|url|max:255',
-            'linkedin'=>'nullable|url|max:255',
+            'website'=>'nullable|string|max:255|url:http,https',
+            'linkedin'=>'nullable|string|max:255|url:http,https',
             'membership_type'=>'required|string|max:40',
             'community_id'=>['nullable','integer',Rule::exists('communities','id')->where('status','approved')],
             'terms'=>'accepted',
@@ -191,10 +212,13 @@ class AuthController extends Controller {
             'password'=>['required','confirmed',Password::min(10)->letters()->numbers()],
         ], $locations->rules($request)), [
             'rajvansh_clan_id.exists' => 'Select a valid clan for the Rajvansh you chose.',
+            'clan_english.required' => 'Choose your Clan / Surname first.',
             'date_of_birth.before' => 'Your date of birth must be before today.',
             'mobile.unique' => 'This mobile number is already registered. Sign in or use another number.',
             'email.email' => 'Enter a valid email address, for example name@example.com.',
             'email.unique' => 'This email address is already registered. Sign in or use another address.',
+            'website.url' => 'Enter a valid website address, such as example.com or https://example.com.',
+            'linkedin.url' => 'Enter a valid LinkedIn address, such as linkedin.com/in/your-name.',
             'profile_photo.required' => 'Choose a profile photograph to continue.',
             'profile_photo.uploaded' => 'The profile photograph did not finish uploading. Please retry with an image under 2 MB.',
             'profile_photo.image' => 'The profile photograph must be a valid image file.',
@@ -210,6 +234,7 @@ class AuthController extends Controller {
         ], [
             'name' => 'full name',
             'rajvansh' => 'Rajvansh',
+            'clan_english' => 'Clan / Surname',
             'rajvansh_clan_id' => 'clan',
             'father_name' => "father's name",
             'mother_name' => "mother's name",
@@ -217,9 +242,7 @@ class AuthController extends Controller {
             'date_of_birth' => 'date of birth',
             'gender' => 'gender',
             'mobile' => 'mobile number',
-            'alternate_mobile' => 'alternate mobile number',
             'email' => 'email address',
-            'occupation' => 'occupation',
             'education' => 'education',
             'profile_photo' => 'profile photograph',
             'government_id_type' => 'government ID type',
@@ -289,8 +312,8 @@ class AuthController extends Controller {
                     'spouse_name'=>$data['spouse_name'] ?? null,
                     'date_of_birth'=>$data['date_of_birth'],
                     'gender'=>$data['gender'],
-                    'alternate_mobile'=>$data['alternate_mobile'] ?? null,
-                    'occupation'=>$data['occupation'],
+                    'alternate_mobile'=>null,
+                    'occupation'=>null,
                     'education'=>$data['education'] ?? null,
                     'profile_photo_path'=>$photoPath,
                     'government_id_type'=>$data['government_id_type'],

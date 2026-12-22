@@ -33,5 +33,5 @@
             <input name="pin_code" inputmode="numeric" value="{{ old('pin_code') }}" maxlength="12" required>
         </label>
     @endif
-    <p class="registration-note" role="status" aria-live="polite" data-location-status>Choose your country, then select your state and district.</p>
+    <p class="registration-note sr-only" role="status" aria-live="polite" data-location-status>Choose your country, then select your state and district.</p>
 </div>

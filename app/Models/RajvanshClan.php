@@ -15,11 +15,15 @@ class RajvanshClan extends Model
         'clan_hindi',
         'requires_family_verification',
         'sort_order',
+        'is_active',
     ];
 
     protected function casts(): array
     {
-        return ['requires_family_verification' => 'boolean'];
+        return [
+            'requires_family_verification' => 'boolean',
+            'is_active' => 'boolean',
+        ];
     }
 
     public function memberProfiles(): HasMany

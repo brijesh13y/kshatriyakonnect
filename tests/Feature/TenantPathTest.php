@@ -84,6 +84,7 @@ class TenantPathTest extends TestCase
 
         $this->post('http://localhost:8000/karni-sena/register', [
             'name' => 'Aarav Singh',
+            'clan_english' => $clan->clan_english,
             'rajvansh' => 'suryavanshi',
             'rajvansh_clan_id' => $clan->id,
             'father_name' => 'Vijay Singh',

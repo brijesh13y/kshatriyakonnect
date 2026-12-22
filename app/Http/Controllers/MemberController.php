@@ -53,11 +53,17 @@ class MemberController extends Controller {
         foreach (['country_id', 'state_id', 'district_id'] as $field) {
             $locationIds[$field] = old($field, $locationIds[$field]);
         }
-        $clans = RajvanshClan::orderBy('sort_order')->get();
+        $clans = RajvanshClan::where('is_active', true)
+            ->when($profile?->rajvansh_clan_id, fn ($query, $clanId) => $query->orWhere('id', $clanId))
+            ->orderBy('sort_order')
+            ->orderBy('clan_english')
+            ->get();
         $selectedClan = $clans->firstWhere('id', old('rajvansh_clan_id', $profile?->rajvansh_clan_id));
         $selectedRajvansh = old('rajvansh', $selectedClan?->rajvansh);
+        $selectedClanEnglish = old('clan_english', $selectedClan?->clan_english);
+        $rajvanshGroups = $clans->unique('rajvansh')->values();
 
-        return view('member.profile', compact('profile', 'locationIds', 'clans', 'selectedRajvansh'));
+        return view('member.profile', compact('profile', 'locationIds', 'clans', 'rajvanshGroups', 'selectedClanEnglish', 'selectedRajvansh'));
     }
     public function updateProfile(Request $request, LocationInputService $locations) {
         $this->authorizeTenantMember($request, $request->attributes->get('community_tenant'));
@@ -68,13 +74,33 @@ class MemberController extends Controller {
                 'nullable',
                 'string',
                 'required_with:rajvansh_clan_id',
-                Rule::exists('rajvansh_clans','rajvansh'),
+                Rule::exists('rajvansh_clans','rajvansh')->where(function ($query) use ($user) {
+                    $query->where('is_active', true);
+                    if ($user->profile?->rajvansh_clan_id) {
+                        $query->orWhere('id', $user->profile->rajvansh_clan_id);
+                    }
+                }),
+            ],
+            'clan_english'=>[
+                'nullable',
+                'string',
+                'max:120',
+                'required_with:rajvansh,rajvansh_clan_id',
             ],
             'rajvansh_clan_id'=>[
                 'nullable',
                 'integer',
                 'required_with:rajvansh',
-                Rule::exists('rajvansh_clans','id')->where('rajvansh', $request->input('rajvansh')),
+                Rule::exists('rajvansh_clans','id')->where(function ($query) use ($request, $user) {
+                    $query->where('rajvansh', $request->input('rajvansh'))
+                        ->where('clan_english', $request->input('clan_english'))
+                        ->where(function ($query) use ($user) {
+                            $query->where('is_active', true);
+                            if ($user->profile?->rajvansh_clan_id) {
+                                $query->orWhere('id', $user->profile->rajvansh_clan_id);
+                            }
+                        });
+                }),
             ],
             'father_name'=>'required|string|max:160',
             'mother_name'=>'nullable|string|max:160',

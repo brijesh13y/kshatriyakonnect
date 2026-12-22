@@ -614,8 +614,8 @@
 .referred-user-field small:last-child{display:block;margin-top:6px;color:#907b6e;line-height:1.45}
 .registration-fields label:has(#rajvansh-clan-select),
 .registration-fields label:has(#rajvansh-select){min-width:0}
-.registration-fields label:has(#rajvansh-select){order:-2}
-.registration-fields label:has(#rajvansh-clan-select){order:-1}
+.registration-fields label:has(#rajvansh-clan-select){order:-2}
+.registration-fields label:has(#rajvansh-select){order:-1}
 .registration-fields .address-same-toggle{display:flex!important;grid-column:1/-1;align-items:center;gap:10px;padding:12px 14px!important;border:1px solid #e6d6c2;border-radius:9px;background:#fffaf0;line-height:1.35}
 .registration-fields .address-same-toggle input{flex:0 0 auto;width:18px;height:18px;margin:0}
 .registration-fields .address-same-toggle small{display:inline;margin:0;color:#907b6e;font-size:11px}

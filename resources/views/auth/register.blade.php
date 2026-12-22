@@ -30,9 +30,16 @@
                     <div><h2 id="personal-heading">Personal Information <small>व्यक्तिगत जानकारी</small></h2></div>
                 </div>
                 <div class="registration-fields">
-                    @include('partials.rajvansh-fields', ['required' => true, 'selectedClanId' => old('rajvansh_clan_id'), 'selectedRajvansh' => $selectedRajvansh])
+                    @include('partials.rajvansh-fields', ['required' => true, 'selectedClanId' => old('rajvansh_clan_id'), 'selectedClanEnglish' => $selectedClanEnglish, 'selectedRajvansh' => $selectedRajvansh])
                     <label>Government ID Type <small>Required · Aadhaar, PAN or Driving Licence</small><select name="government_id_type" required><option value="">Select document type</option>@foreach(['Aadhaar Card','PAN Card','Driving Licence'] as $documentType)<option value="{{ $documentType }}" @selected(old('government_id_type') === $documentType)>{{ $documentType }}</option>@endforeach</select></label>
-                    <label>Government ID Document <small>Required · JPG/JPEG, PNG, WebP or PDF (max 5 MB)</small><input type="file" name="government_id_document" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" required></label>
+                    <label>Government ID Document <small>Required · JPG/JPEG, PNG, WebP or PDF (max 5 MB)</small><input type="file" name="government_id_document" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" required>
+                        <div class="registration-file-preview" data-file-preview hidden aria-live="polite">
+                            <img data-preview-image alt="" hidden>
+                            <span data-preview-name></span>
+                            <a data-preview-link target="_blank" rel="noopener noreferrer" hidden>Open selected PDF</a>
+                            <button class="registration-file-remove" type="button" data-remove-file>Remove selected file</button>
+                        </div>
+                    </label>
                     <label>Full Name <small>पूरा नाम</small><input name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120" required></label>
                     <label>Father's Name <small>पिता का नाम</small><input name="father_name" value="{{ old('father_name') }}" maxlength="160" required></label>
                     <label>Mother's Name <small>माता का नाम</small><input name="mother_name" value="{{ old('mother_name') }}" maxlength="160"></label>
@@ -40,11 +47,16 @@
                     <label>Date of Birth <small>जन्म तिथि</small><input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" max="{{ now()->toDateString() }}" required></label>
                     <label>Gender <small>लिंग</small><select name="gender" required><option value="">Select / चुनें</option>@foreach(['male'=>'Male / पुरुष','female'=>'Female / महिला','other'=>'Other / अन्य'] as $value => $label)<option value="{{ $value }}" @selected(old('gender') === $value)>{{ $label }}</option>@endforeach</select></label>
                     <label>Mobile Number <small>मोबाइल नंबर</small><input type="tel" name="mobile" value="{{ old('mobile') }}" autocomplete="tel" maxlength="20" required></label>
-                    <label>Alternate Mobile Number <small>वैकल्पिक मोबाइल नंबर</small><input type="tel" name="alternate_mobile" value="{{ old('alternate_mobile') }}" maxlength="20"></label>
                     <label>Email Address <small>ईमेल पता</small><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required></label>
-                    <label>Occupation / Profession <small>व्यवसाय / पेशा</small><select name="occupation" required><option value="">Select / चुनें</option>@foreach(['Business','Agriculture','Government Service','Private Service','Professional','Student','Homemaker','Other'] as $occupation)<option value="{{ $occupation }}" @selected(old('occupation') === $occupation)>{{ $occupation }}</option>@endforeach</select></label>
                     <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
-                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPG/JPEG, PNG or WebP (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required></label>
+                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPG/JPEG, PNG or WebP (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required>
+                        <div class="registration-file-preview" data-file-preview hidden aria-live="polite">
+                            <img data-preview-image alt="" hidden>
+                            <span data-preview-name></span>
+                            <a data-preview-link target="_blank" rel="noopener noreferrer" hidden>Open selected PDF</a>
+                            <button class="registration-file-remove" type="button" data-remove-file>Remove selected file</button>
+                        </div>
+                    </label>
                     <label class="registration-field-wide referred-user-field" hidden>
                         Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small>
                         <select name="referred_by_user_id" id="referred-by-user" data-search-placeholder="Search registered user / पंजीकृत सदस्य खोजें" aria-describedby="referred-by-help">
@@ -97,8 +109,8 @@
                     <label>Industry / Sector <small>उद्योग / कार्यक्षेत्र</small><input name="industry" value="{{ old('industry') }}" maxlength="120"></label>
                     <label>Work Experience (Years) <small>कार्य अनुभव (वर्ष)</small><input type="number" name="work_experience" min="0" max="80" value="{{ old('work_experience') }}"></label>
                     <label class="registration-field-wide">Professional Skills <small>व्यावसायिक कौशल · Select all that apply</small><select name="professional_skills[]" multiple size="4">@foreach(['Agriculture','Business','Education','Engineering','Finance','Healthcare','Law','Technology','Other'] as $skill)<option value="{{ $skill }}" @selected(in_array($skill, old('professional_skills', [])))>{{ $skill }}</option>@endforeach</select></label>
-                    <label>Business / Professional Website <small>व्यवसाय / पेशेवर वेबसाइट</small><input type="url" name="website" value="{{ old('website') }}" maxlength="255" placeholder="https://"></label>
-                    <label>LinkedIn Profile <small>लिंक्डइन प्रोफाइल</small><input type="url" name="linkedin" value="{{ old('linkedin') }}" maxlength="255" placeholder="https://"></label>
+                    <label>Business / Professional Website <small>व्यवसाय / पेशेवर वेबसाइट · Enter example.com, http://, or https://</small><input type="text" inputmode="url" name="website" value="{{ old('website') }}" autocomplete="url" maxlength="255" placeholder="example.com or https://example.com"></label>
+                    <label>LinkedIn Profile <small>लिंक्डइन प्रोफाइल · Enter a LinkedIn URL with or without https://</small><input type="text" inputmode="url" name="linkedin" value="{{ old('linkedin') }}" autocomplete="url" maxlength="255" placeholder="linkedin.com/in/your-name"></label>
                 </div>
             </section>
 
@@ -142,8 +154,8 @@
             <section class="registration-account" aria-label="Account security">
                 <h2>Create your sign-in <small>लॉगिन बनाएं</small></h2>
                 <div class="registration-fields">
-                    <label>Password <small>Minimum 10 characters, including letters and numbers</small><input type="password" name="password" autocomplete="new-password" required></label>
-                    <label>Confirm Password <small>पासवर्ड की पुष्टि करें</small><input type="password" name="password_confirmation" autocomplete="new-password" required></label>
+                    <label>Password <small>At least 10 characters, including letters and numbers. Example only: <code>RanaVeer2026</code> — create your own unique password.</small><input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+                    <label>Confirm Password <small>Re-enter your own password exactly. / पासवर्ड की पुष्टि करें</small><input type="password" name="password_confirmation" autocomplete="new-password" minlength="10" required></label>
                 </div>
             </section>
 
@@ -178,6 +190,69 @@
                 document.addEventListener('DOMContentLoaded', function () {
                     const form = document.querySelector('.registration-form');
                     if (!form) return;
+                    form.querySelectorAll('input[type="file"]').forEach((input) => {
+                        const preview = input.closest('label')?.querySelector('[data-file-preview]');
+                        const image = preview?.querySelector('[data-preview-image]');
+                        const fileName = preview?.querySelector('[data-preview-name]');
+                        const documentLink = preview?.querySelector('[data-preview-link]');
+                        const removeButton = preview?.querySelector('[data-remove-file]');
+                        if (!preview || !image || !fileName || !documentLink || !removeButton) return;
+
+                        let previewUrl = null;
+                        const updatePreview = () => {
+                            if (previewUrl) URL.revokeObjectURL(previewUrl);
+                            previewUrl = null;
+
+                            const file = input.files[0];
+                            preview.hidden = !file;
+                            if (!file) {
+                                image.hidden = true;
+                                image.removeAttribute('src');
+                                fileName.textContent = '';
+                                documentLink.hidden = true;
+                                documentLink.removeAttribute('href');
+                                return;
+                            }
+
+                            fileName.textContent = file.name;
+                            previewUrl = URL.createObjectURL(file);
+                            const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name);
+                            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+                            image.hidden = !isImage;
+                            if (isImage) {
+                                image.src = previewUrl;
+                                image.alt = `Preview of ${file.name}`;
+                            } else {
+                                image.removeAttribute('src');
+                                image.alt = '';
+                            }
+                            documentLink.hidden = !isPdf;
+                            if (isPdf) documentLink.href = previewUrl;
+                        };
+
+                        input.addEventListener('change', updatePreview);
+                        removeButton.addEventListener('click', (event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            input.value = '';
+                            updatePreview();
+                            input.focus();
+                        });
+                    });
+
+                    const password = form.querySelector('[name="password"]');
+                    const passwordConfirmation = form.querySelector('[name="password_confirmation"]');
+                    const validatePasswordConfirmation = () => {
+                        if (!password || !passwordConfirmation) return;
+                        passwordConfirmation.setCustomValidity(
+                            passwordConfirmation.value && passwordConfirmation.value !== password.value
+                                ? 'The passwords do not match.'
+                                : ''
+                        );
+                    };
+                    password?.addEventListener('input', validatePasswordConfirmation);
+                    passwordConfirmation?.addEventListener('input', validatePasswordConfirmation);
+
                     form.querySelectorAll('select:not([multiple])').forEach((select, index) => {
                         if (select.closest('.searchable-select')) return;
 

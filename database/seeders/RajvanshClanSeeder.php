@@ -70,18 +70,21 @@ class RajvanshClanSeeder extends Seeder
 
         $sortOrder = 0;
         foreach ($lineages as $code => [$name, $nameHindi, $clans]) {
+            if (RajvanshClan::where('rajvansh', $code)->exists()) {
+                continue;
+            }
+
             foreach ($clans as $clan) {
                 [$clanEnglish, $clanHindi] = $clan;
-                RajvanshClan::updateOrCreate(
-                    ['rajvansh' => $code, 'clan_english' => $clanEnglish],
-                    [
-                        'rajvansh_name' => $name,
-                        'rajvansh_name_hi' => $nameHindi,
-                        'clan_hindi' => $clanHindi,
-                        'requires_family_verification' => $clan[2] ?? $code === 'other',
-                        'sort_order' => ++$sortOrder,
-                    ],
-                );
+                RajvanshClan::create([
+                    'rajvansh' => $code,
+                    'rajvansh_name' => $name,
+                    'rajvansh_name_hi' => $nameHindi,
+                    'clan_english' => $clanEnglish,
+                    'clan_hindi' => $clanHindi,
+                    'requires_family_verification' => $clan[2] ?? $code === 'other',
+                    'sort_order' => ++$sortOrder,
+                ]);
             }
         }
     }

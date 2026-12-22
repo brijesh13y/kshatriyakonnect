@@ -283,8 +283,9 @@ class CommunityTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $this->post(route('register.store'), [
+        $this->post('/en/register', [
             'name' => 'Aarav Singh',
+            'clan_english' => $clan->clan_english,
             'rajvansh' => 'suryavanshi',
             'rajvansh_clan_id' => $clan->id,
             'father_name' => 'Vijay Singh',

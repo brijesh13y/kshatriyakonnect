@@ -67,6 +67,29 @@
 .admin-filter-bar .admin-search-field input{width:100%}
 .admin-filter-bar .btn{min-height:40px;padding:10px 14px}
 .admin-filter-bar .btn-outline{display:inline-flex}
+.admin-clan-stats{margin-bottom:20px}
+.admin-clan-lineage-stat{border-top:2px solid #d5a348}
+.admin-clan-create-form{padding:22px}
+.admin-clan-directory{display:grid;gap:8px}
+.admin-clan-table-head,.admin-clan-summary{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(180px,1.1fr) minmax(95px,.55fr) minmax(95px,.55fr) minmax(120px,.65fr);align-items:center;gap:16px}
+.admin-clan-table-head{padding:0 18px 8px;color:#8996a2;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.admin-clan-record{overflow:hidden;border:1px solid #e4e9ef;border-radius:9px;background:#fff;box-shadow:0 4px 14px #132a4206}
+.admin-clan-record[open]{border-color:#d6bd91;box-shadow:0 8px 20px #132a420d}
+.admin-clan-summary{min-height:70px;padding:12px 18px;list-style:none;cursor:pointer}
+.admin-clan-summary::-webkit-details-marker{display:none}
+.admin-clan-summary:hover,.admin-clan-record[open]>.admin-clan-summary{background:#fffaf1}
+.admin-clan-name,.admin-clan-lineage{min-width:0}
+.admin-clan-name b,.admin-clan-name small,.admin-clan-lineage b,.admin-clan-lineage small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-clan-name b,.admin-clan-lineage b{color:#142b43;font-size:13px}
+.admin-clan-name small,.admin-clan-lineage small{margin-top:3px;color:#8996a2;font-size:11px}
+.admin-clan-members{color:#526476;font-size:12px;font-weight:700}
+.admin-clan-edit-action{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#702d26;font-size:11px;font-weight:700}
+.admin-clan-edit-action b{font-size:17px;transition:transform .15s ease}
+.admin-clan-record[open] .admin-clan-edit-action b{transform:rotate(180deg)}
+.admin-clan-edit{margin:0;padding:18px;border-top:1px solid #edf0f3;background:#fcfcfb}
+.admin-clan-edit-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;border-top:1px solid #edf0f3;color:#788796;font-size:11px}
+@media(max-width:760px){.admin-clan-table-head{display:none}.admin-clan-summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px}.admin-clan-edit-action{grid-column:2;grid-row:1;justify-self:end}.admin-clan-members{grid-column:1}.admin-clan-edit-footer{align-items:flex-start}}
+@media(max-width:560px){.admin-clan-create-form{padding:16px}.admin-clan-edit{padding:14px}.admin-clan-summary{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name action" "lineage status" "members members"}.admin-clan-name{grid-area:name}.admin-clan-lineage{grid-area:lineage}.admin-clan-members{grid-area:members}.admin-clan-summary>span:nth-child(4){grid-area:status;justify-self:end}.admin-clan-edit-action{grid-area:action;grid-column:auto;grid-row:auto}.admin-clan-edit-footer{align-items:flex-start;flex-direction:column}}
 .admin-member-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .admin-member-metric{display:block;padding:16px 18px;border:1px solid #e4e9ef;border-radius:9px;background:#fff;box-shadow:0 5px 16px #132a4208;text-decoration:none}
 .admin-member-metric span,.admin-member-metric b,.admin-member-metric small{display:block}
