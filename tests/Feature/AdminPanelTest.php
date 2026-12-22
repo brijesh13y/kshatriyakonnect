@@ -96,6 +96,44 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('payment_transactions', ['user_id' => $member->id]);
     }
 
+    public function test_admin_can_delete_rejected_member_with_unpaid_live_payment_attempt(): void
+    {
+        $admin = $this->user('admin@example.test', true);
+        $member = $this->user('rejected-member@example.test', false, 'Rejected Member', 'rejected');
+        $community = Community::create([
+            'submitted_by' => $admin->id,
+            'name' => 'Unpaid Payment Community',
+            'slug' => 'unpaid-payment-community',
+            'description' => 'Used for unpaid payment deletion test.',
+            'status' => 'approved',
+        ]);
+        $membership = $community->memberships()->create([
+            'user_id' => $member->id,
+            'status' => 'rejected',
+            'role' => 'member',
+            'payment_status' => 'pending',
+        ]);
+        $payment = PaymentTransaction::create([
+            'user_id' => $member->id,
+            'community_id' => $community->id,
+            'community_membership_id' => $membership->id,
+            'amount' => 100,
+            'currency' => 'INR',
+            'gateway' => 'razorpay',
+            'status' => 'pending',
+            'gateway_order_id' => 'RAZORPAY-DELETE-UNPAID-1',
+        ]);
+
+        $request = request();
+        $request->setUserResolver(fn () => $admin);
+        $response = app(AdminController::class)->deleteUser($request, $member);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $this->assertDatabaseMissing('users', ['id' => $member->id]);
+        $this->assertDatabaseMissing('community_memberships', ['id' => $membership->id]);
+        $this->assertDatabaseMissing('payment_transactions', ['id' => $payment->id]);
+    }
+
     public function test_admin_lists_filter_members_communities_and_content(): void
     {
         $admin = $this->user('admin@example.test', true);

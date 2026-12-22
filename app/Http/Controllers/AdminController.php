@@ -97,8 +97,8 @@ class AdminController extends Controller {
         if (DB::table('community_payout_requests')->where('requested_by', $user->id)->exists()) {
             return back()->withErrors(['user' => 'This account has payout records and cannot be deleted.']);
         }
-        if (PaymentTransaction::query()->where('user_id', $user->id)->where('gateway', '!=', 'test')->exists()) {
-            return back()->withErrors(['user' => 'This account has non-test payment history and cannot be deleted.']);
+        if (PaymentTransaction::query()->where('user_id', $user->id)->where('gateway', '!=', 'test')->where('status', 'paid')->exists()) {
+            return back()->withErrors(['user' => 'This account has completed non-test payments and cannot be deleted.']);
         }
 
         $profile = $user->profile;
@@ -121,7 +121,7 @@ class AdminController extends Controller {
             return back()->withErrors(['user' => 'The account was deleted, but some personal files could not be removed from storage.']);
         }
 
-        return back()->with('success', 'Member account deleted. Test payment records and memberships were removed; issued document and audit history was retained where supported.');
+        return back()->with('success', 'Member account deleted. Unpaid payment attempts, test payment records and memberships were removed; issued document and audit history was retained where supported.');
     }
     public function grievances() {
         $grievances = DB::table('grievances')->latest()->paginate(12)->withQueryString();
