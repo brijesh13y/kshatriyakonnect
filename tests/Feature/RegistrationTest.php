@@ -133,7 +133,7 @@ class RegistrationTest extends TestCase
         $clan = RajvanshClan::where('rajvansh', 'suryavanshi')
             ->where('clan_english', 'Gahlot / Gehlot')
             ->firstOrFail();
-        $response = $this->post('/register', [
+        $response = $this->post('/en/register', [
             'name' => 'Aarav Singh',
             'rajvansh' => 'suryavanshi',
             'rajvansh_clan_id' => $clan->id,
@@ -147,6 +147,7 @@ class RegistrationTest extends TestCase
             'government_id_type' => 'Aadhaar Card',
             'government_id_document' => UploadedFile::fake()->create('aadhaar.pdf', 100, 'application/pdf'),
             'residential_address' => '12 Community Road',
+            'permanent_address' => '12 Community Road',
             'city' => 'Jaipur',
             'country_id' => $locationIds['country'],
             'state_id' => $locationIds['state'],
@@ -161,10 +162,10 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'StrongPass1234',
         ]);
 
+        $response->assertRedirect(route('member.dashboard'));
         $user = User::where('email', 'aarav@example.test')->firstOrFail();
         $profile = MemberProfile::where('user_id', $user->id)->firstOrFail();
 
-        $response->assertRedirect(route('member.dashboard'));
         $this->assertSame('pending', $user->status);
         $this->assertSame('KC-'.now()->year.'-'.str_pad((string)$user->id, 6, '0', STR_PAD_LEFT), $profile->member_id);
         $this->assertSame('Vijay Singh', $profile->father_name);
@@ -197,7 +198,7 @@ class RegistrationTest extends TestCase
             ->where('clan_english', 'Jadeja')
             ->firstOrFail();
 
-        $this->post('/register', [
+        $this->post('/en/register', [
             'name' => 'Applicant Name To Keep',
             'email' => 'applicant@example.test',
             'rajvansh' => 'suryavanshi',

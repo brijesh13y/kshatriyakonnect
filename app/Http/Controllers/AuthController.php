@@ -259,7 +259,7 @@ class AuthController extends Controller {
                     'member-photos',
                     'public',
                     true,
-                    'The server could not save your profile photograph. Please try again. If this keeps happening, contact the site administrator.'
+                    'Your photo passed validation, but the server could not write it to profile-photo storage. Please try again. If this continues, ask the site administrator to check the member-photo storage permissions.'
                 );
                 $governmentIdPath = $this->storeRegistrationFile(
                     $request->file('government_id_document'),
@@ -445,9 +445,15 @@ class AuthController extends Controller {
         string $userMessage
     ): string {
         try {
-            $path = $public
-                ? $file->storePublicly($directory, $disk)
-                : $file->store($directory, $disk);
+            $diskConfig = config("filesystems.disks.{$disk}");
+            $diskConfig['throw'] = true;
+            $filesystem = Storage::build($diskConfig);
+            $path = $filesystem->putFileAs(
+                $directory,
+                $file,
+                $file->hashName(),
+                $public ? ['visibility' => 'public'] : []
+            );
         } catch (FilesystemException $exception) {
             Log::error('Registration file could not be stored.', [
                 'field' => $field,
