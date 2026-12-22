@@ -32,7 +32,7 @@
                 <div class="registration-fields">
                     @include('partials.rajvansh-fields', ['required' => true, 'selectedClanId' => old('rajvansh_clan_id'), 'selectedRajvansh' => $selectedRajvansh])
                     <label>Government ID Type <small>Required · Aadhaar, PAN or Driving Licence</small><select name="government_id_type" required><option value="">Select document type</option>@foreach(['Aadhaar Card','PAN Card','Driving Licence'] as $documentType)<option value="{{ $documentType }}" @selected(old('government_id_type') === $documentType)>{{ $documentType }}</option>@endforeach</select></label>
-                    <label>Government ID Document <small>Required · JPG, PNG or PDF (max 5 MB)</small><input type="file" name="government_id_document" accept="image/jpeg,image/png,application/pdf" required></label>
+                    <label>Government ID Document <small>Required · JPG/JPEG, PNG, WebP or PDF (max 5 MB)</small><input type="file" name="government_id_document" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" required></label>
                     <label>Full Name <small>पूरा नाम</small><input name="name" value="{{ old('name') }}" autocomplete="name" maxlength="120" required></label>
                     <label>Father's Name <small>पिता का नाम</small><input name="father_name" value="{{ old('father_name') }}" maxlength="160" required></label>
                     <label>Mother's Name <small>माता का नाम</small><input name="mother_name" value="{{ old('mother_name') }}" maxlength="160"></label>
@@ -44,7 +44,7 @@
                     <label>Email Address <small>ईमेल पता</small><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required></label>
                     <label>Occupation / Profession <small>व्यवसाय / पेशा</small><select name="occupation" required><option value="">Select / चुनें</option>@foreach(['Business','Agriculture','Government Service','Private Service','Professional','Student','Homemaker','Other'] as $occupation)<option value="{{ $occupation }}" @selected(old('occupation') === $occupation)>{{ $occupation }}</option>@endforeach</select></label>
                     <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
-                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPEG, PNG or WebP (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" required></label>
+                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPG/JPEG, PNG or WebP (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required></label>
                     <label class="registration-field-wide referred-user-field" hidden>
                         Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small>
                         <select name="referred_by_user_id" id="referred-by-user" data-search-placeholder="Search registered user / पंजीकृत सदस्य खोजें" aria-describedby="referred-by-help">
