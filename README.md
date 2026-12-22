@@ -110,7 +110,7 @@ Approving an active role above `Member` automatically issues a versioned PDF cer
 
 Member registration and profile editing load countries, states, and districts from throttled read-only `/api/v1/locations` endpoints. The server verifies each selected state belongs to the submitted country and each district belongs to that state; it also saves the human-readable location names for existing directory functionality.
 
-Run `php artisan storage:link` so uploaded community logos can be served from the public storage disk.
+Run `php artisan storage:link` so uploaded community logos and member profile photographs can be served from the public storage disk. The web-server account must also be able to write to `storage/app/public` and `storage/app/private`; registration reports a field-level upload error when either disk rejects a file, and the underlying storage failure is recorded in the application log.
 
 ## Community URLs
 The canonical public community profile uses `/communities/{community}` on the main domain. There is no requirement to create a subdomain for each community. For compatibility, approved communities also retain readable path-based experiences such as `/kshatriya-mahasabha` and `/kshatriya-mahasabha/register`; these are paths on the same host. The application generates a normalized path slug from the community name; duplicate names receive a numeric suffix.

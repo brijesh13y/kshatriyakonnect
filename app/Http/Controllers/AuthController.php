@@ -11,13 +11,16 @@ use App\Models\RajvanshClan;
 use App\Services\LocationInputService;
 use App\Services\SiteMailer;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use League\Flysystem\FilesystemException;
 use Throwable;
 class AuthController extends Controller {
     public function tenantRegister(Request $request, string $tenant, LocationInputService $locations) {
@@ -186,7 +189,55 @@ class AuthController extends Controller {
             'terms'=>'accepted',
             'privacy_consent'=>'accepted',
             'password'=>['required','confirmed',Password::min(10)->letters()->numbers()],
-        ], $locations->rules($request)));
+        ], $locations->rules($request)), [
+            'rajvansh_clan_id.exists' => 'Select a valid clan for the Rajvansh you chose.',
+            'date_of_birth.before' => 'Your date of birth must be before today.',
+            'mobile.unique' => 'This mobile number is already registered. Sign in or use another number.',
+            'email.email' => 'Enter a valid email address, for example name@example.com.',
+            'email.unique' => 'This email address is already registered. Sign in or use another address.',
+            'profile_photo.required' => 'Choose a profile photograph to continue.',
+            'profile_photo.uploaded' => 'The profile photograph did not finish uploading. Please retry with an image under 2 MB.',
+            'profile_photo.image' => 'The profile photograph must be a valid image file.',
+            'profile_photo.mimes' => 'The profile photograph must be a JPEG, PNG, or WebP image.',
+            'profile_photo.max' => 'The profile photograph must not exceed 2 MB.',
+            'government_id_document.required' => 'Choose a government ID document to continue.',
+            'government_id_document.uploaded' => 'The government ID document did not finish uploading. Please retry with a file under 5 MB.',
+            'government_id_document.mimes' => 'The government ID document must be a JPEG, PNG, or PDF file.',
+            'government_id_document.max' => 'The government ID document must not exceed 5 MB.',
+            'terms.accepted' => 'Accept the membership terms to continue.',
+            'privacy_consent.accepted' => 'Give consent for the authorised use of your information to continue.',
+            'password.confirmed' => 'The password confirmation does not match.',
+        ], [
+            'name' => 'full name',
+            'rajvansh' => 'Rajvansh',
+            'rajvansh_clan_id' => 'clan',
+            'father_name' => "father's name",
+            'mother_name' => "mother's name",
+            'spouse_name' => "spouse's name",
+            'date_of_birth' => 'date of birth',
+            'gender' => 'gender',
+            'mobile' => 'mobile number',
+            'alternate_mobile' => 'alternate mobile number',
+            'email' => 'email address',
+            'occupation' => 'occupation',
+            'education' => 'education',
+            'profile_photo' => 'profile photograph',
+            'government_id_type' => 'government ID type',
+            'government_id_document' => 'government ID document',
+            'referred_by_user_id' => 'referrer',
+            'residential_address' => 'residential address',
+            'permanent_address' => 'permanent address',
+            'city' => 'city or town',
+            'country_id' => 'country',
+            'state_id' => 'state or region',
+            'district_id' => 'district',
+            'pin_code' => 'PIN code',
+            'membership_type' => 'membership category',
+            'terms' => 'membership terms',
+            'privacy_consent' => 'privacy consent',
+            'password' => 'password',
+            'password_confirmation' => 'password confirmation',
+        ]);
         if ($request->boolean('permanent_address_same')) {
             $data['permanent_address'] = $data['residential_address'];
         }
@@ -202,17 +253,22 @@ class AuthController extends Controller {
         $governmentIdPath = null;
         try {
             $user = DB::transaction(function () use ($request, $data, $location, $registrationCommunity, $membershipPlan, &$photoPath, &$governmentIdPath) {
-                if ($request->hasFile('profile_photo')) {
-                    $photoPath = $request->file('profile_photo')->storePublicly('member-photos', 'public');
-                    if (!$photoPath) {
-                        throw ValidationException::withMessages(['profile_photo'=>'The profile photograph could not be saved. Please try again.']);
-                    }
-                }
-
-                $governmentIdPath = $request->file('government_id_document')->store('member-government-documents', 'local');
-                if (!$governmentIdPath) {
-                    throw ValidationException::withMessages(['government_id_document'=>'The government ID document could not be saved. Please try again.']);
-                }
+                $photoPath = $this->storeRegistrationFile(
+                    $request->file('profile_photo'),
+                    'profile_photo',
+                    'member-photos',
+                    'public',
+                    true,
+                    'The server could not save your profile photograph. Please try again. If this keeps happening, contact the site administrator.'
+                );
+                $governmentIdPath = $this->storeRegistrationFile(
+                    $request->file('government_id_document'),
+                    'government_id_document',
+                    'member-government-documents',
+                    'local',
+                    false,
+                    'The server could not save your government ID document. Please try again. If this keeps happening, contact the site administrator.'
+                );
 
                 $user = User::create([
                     'name'=>$data['name'],
@@ -378,6 +434,52 @@ class AuthController extends Controller {
         abort_unless($community instanceof Community && $community->matchesTenantPath($tenant), 404);
 
         return $community;
+    }
+
+    private function storeRegistrationFile(
+        UploadedFile $file,
+        string $field,
+        string $directory,
+        string $disk,
+        bool $public,
+        string $userMessage
+    ): string {
+        try {
+            $path = $public
+                ? $file->storePublicly($directory, $disk)
+                : $file->store($directory, $disk);
+        } catch (FilesystemException $exception) {
+            Log::error('Registration file could not be stored.', [
+                'field' => $field,
+                'disk' => $disk,
+                'exception' => $exception,
+            ]);
+
+            throw ValidationException::withMessages([$field => $userMessage]);
+        }
+
+        if (!$path) {
+            $storageRoot = config("filesystems.disks.{$disk}.root");
+            $storageDirectory = $storageRoot
+                ? rtrim($storageRoot, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$directory
+                : null;
+            Log::error('Registration file write returned no path.', [
+                'field' => $field,
+                'disk' => $disk,
+                'storage_root' => $storageRoot,
+                'storage_root_exists' => $storageRoot ? is_dir($storageRoot) : false,
+                'storage_root_writable' => $storageRoot ? is_writable($storageRoot) : false,
+                'storage_directory' => $storageDirectory,
+                'storage_directory_exists' => $storageDirectory ? is_dir($storageDirectory) : false,
+                'storage_directory_writable' => $storageDirectory
+                    ? (is_dir($storageDirectory) ? is_writable($storageDirectory) : is_writable($storageRoot))
+                    : false,
+            ]);
+
+            throw ValidationException::withMessages([$field => $userMessage]);
+        }
+
+        return $path;
     }
 
 }

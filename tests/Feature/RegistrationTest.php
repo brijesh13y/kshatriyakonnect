@@ -10,7 +10,9 @@ use App\Models\RajvanshClan;
 use App\Models\State;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Database\Seeders\LocationMasterSeeder;
 use Database\Seeders\RajvanshClanSeeder;
 use Tests\TestCase;
@@ -125,6 +127,8 @@ class RegistrationTest extends TestCase
     public function test_registration_saves_member_details_and_generates_a_membership_id(): void
     {
         (new RajvanshClanSeeder())->run();
+        Storage::fake('public');
+        Storage::fake('local');
         $locationIds = $this->createIndiaLocations();
         $clan = RajvanshClan::where('rajvansh', 'suryavanshi')
             ->where('clan_english', 'Gahlot / Gehlot')
@@ -139,6 +143,9 @@ class RegistrationTest extends TestCase
             'mobile' => '9876543210',
             'email' => 'aarav@example.test',
             'occupation' => 'Business',
+            'profile_photo' => UploadedFile::fake()->image('aarav.jpg'),
+            'government_id_type' => 'Aadhaar Card',
+            'government_id_document' => UploadedFile::fake()->create('aadhaar.pdf', 100, 'application/pdf'),
             'residential_address' => '12 Community Road',
             'city' => 'Jaipur',
             'country_id' => $locationIds['country'],
@@ -170,6 +177,8 @@ class RegistrationTest extends TestCase
         $this->assertSame('Rajasthan', $profile->state);
         $this->assertSame('Jaipur', $profile->district);
         $this->assertSame(['Business', 'Finance'], $profile->professional_skills);
+        Storage::disk('public')->assertExists($profile->profile_photo_path);
+        Storage::disk('local')->assertExists($profile->government_id_path);
         $this->assertTrue($profile->declaration_accepted);
         $this->assertTrue($profile->privacy_consent);
     }
@@ -189,9 +198,13 @@ class RegistrationTest extends TestCase
             ->firstOrFail();
 
         $this->post('/register', [
+            'name' => 'Applicant Name To Keep',
+            'email' => 'applicant@example.test',
             'rajvansh' => 'suryavanshi',
             'rajvansh_clan_id' => $clan->id,
-        ])->assertSessionHasErrors(['rajvansh_clan_id']);
+        ])->assertSessionHasErrors(['rajvansh_clan_id', 'profile_photo', 'government_id_document'])
+            ->assertSessionHas('_old_input.name', 'Applicant Name To Keep')
+            ->assertSessionHas('_old_input.email', 'applicant@example.test');
 
         $this->assertDatabaseCount('users', 0);
     }

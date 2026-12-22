@@ -21,6 +21,7 @@
                 <div class="registration-error-summary" role="alert" tabindex="-1">
                     <strong>Please correct the highlighted fields before continuing.</strong>
                     <ul>@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul>
+                    <p>For your privacy, select your files again and re-enter your password; browsers do not restore these fields after an error.</p>
                 </div>
             @endif
             <section class="registration-section" aria-labelledby="personal-heading">
@@ -43,7 +44,7 @@
                     <label>Email Address <small>ईमेल पता</small><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required></label>
                     <label>Occupation / Profession <small>व्यवसाय / पेशा</small><select name="occupation" required><option value="">Select / चुनें</option>@foreach(['Business','Agriculture','Government Service','Private Service','Professional','Student','Homemaker','Other'] as $occupation)<option value="{{ $occupation }}" @selected(old('occupation') === $occupation)>{{ $occupation }}</option>@endforeach</select></label>
                     <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
-                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPG, PNG (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
+                    <label>Profile Photograph <small>प्रोफाइल फोटो · JPEG, PNG or WebP (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" required></label>
                     <label class="registration-field-wide referred-user-field" hidden>
                         Referred By <small>संदर्भदाता का नाम / किसके द्वारा संदर्भित</small>
                         <select name="referred_by_user_id" id="referred-by-user" data-search-placeholder="Search registered user / पंजीकृत सदस्य खोजें" aria-describedby="referred-by-help">
@@ -154,6 +155,7 @@
                 <script>
                     document.addEventListener('DOMContentLoaded', function () {
                         const errors = @json($errors->messages());
+                        document.querySelector('.registration-error-summary')?.focus();
                         Object.entries(errors).forEach(([field, messages]) => {
                             const base = field.replace(/\.\d+$/, '');
                             const input = Array.from(document.querySelectorAll('[name]')).find((element) =>
@@ -368,15 +370,15 @@
                     });
                     locationFields?.addEventListener('location:changed', loadReferrers);
 
-                    const profilePhoto = form.querySelector('input[name="profile_photo"]');
-                    if (profilePhoto) profilePhoto.required = true;
                     form.querySelector('option[value="patron"]')?.remove();
                     form.addEventListener('submit', function (event) {
                         form.querySelectorAll('.client-field-error').forEach((error) => error.remove());
                         form.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute('aria-invalid'));
-                        const invalid = Array.from(form.querySelectorAll('[required]')).filter((field) => {
-                            if (field.disabled) return false;
-                            return field.type === 'checkbox' ? !field.checked : !String(field.value || '').trim();
+                        const invalid = Array.from(form.querySelectorAll('input, select, textarea')).filter((field) => {
+                            if (field.disabled || !field.willValidate) return false;
+                            if (field.type === 'checkbox') return field.required && !field.checked;
+                            if (field.required && !String(field.value || '').trim()) return true;
+                            return !field.checkValidity();
                         });
                         if (!invalid.length) return;
                         event.preventDefault();
@@ -389,7 +391,11 @@
                             error.setAttribute('role', 'alert');
                             error.textContent = field.type === 'checkbox'
                                 ? 'Please accept this item to continue.'
-                                : 'Please enter details in this field.';
+                                : field.type === 'file' && !field.files.length
+                                    ? 'Please choose a file to continue.'
+                                    : field.required && !String(field.value || '').trim()
+                                        ? 'This field is required.'
+                                        : field.validationMessage || 'Please check this field.';
                             label.appendChild(error);
                         });
                         invalid[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
