@@ -166,7 +166,7 @@ class AuthController extends Controller {
         $data=$request->validate(array_merge([
             'name'=>$personName,
             'rajvansh'=>['required', ...$safeText, Rule::exists('rajvansh_clans','rajvansh')->where('is_active', true)],
-            'clan_english'=>['required', 'string', 'max:120', "regex:/^[A-Za-z]+(?:[ '\-][A-Za-z]+)*$/"],
+            'clan_english'=>['required', ...$safeText, 'max:120'],
             'rajvansh_clan_id'=>[
                 'required',
                 'integer',
