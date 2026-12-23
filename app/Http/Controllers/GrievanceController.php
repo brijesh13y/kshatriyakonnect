@@ -7,11 +7,11 @@ class GrievanceController extends Controller {
     public function store(Request $request, SiteMailer $mailer) {
         $data=$request->validate([
             '_website' => ['prohibited'],
-            'name'=>'required|string|max:120',
-            'email'=>'required|email|max:255',
-            'phone'=>'nullable|string|max:20',
-            'subject'=>'required|string|max:180',
-            'message'=>'required|string|max:5000',
+            'name'=>['required', 'string', 'max:20', "regex:/^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/"],
+            'email'=>['required', 'email:rfc', 'max:255'],
+            'phone'=>['required', 'digits:10'],
+            'subject'=>['required', 'string', 'max:180', "regex:/^[A-Za-z0-9\\s.,!?\"'()\\-]+$/"],
+            'message'=>['required', 'string', 'max:5000', "regex:/^[A-Za-z0-9\\s.,!?\"'()\\-]+$/"],
         ]);
         unset($data['_website']);
         $this->rejectSpam($request, ['subject', 'message']);
@@ -26,10 +26,10 @@ class GrievanceController extends Controller {
     public function feedback(Request $request) {
         $data=$request->validate([
             '_website' => ['prohibited'],
-            'name'=>'required|string|max:120',
-            'email'=>'required|email|max:255',
-            'phone'=>'required|string|max:20',
-            'message'=>'required|string|max:5000',
+            'name'=>['required', 'string', 'max:20', "regex:/^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/"],
+            'email'=>['required', 'email:rfc', 'max:255'],
+            'phone'=>['required', 'digits:10'],
+            'message'=>['required', 'string', 'max:5000', "regex:/^[A-Za-z0-9\\s.,!?\"'()\\-]+$/"],
         ]);
         unset($data['_website']);
         $this->rejectSpam($request, ['message']);

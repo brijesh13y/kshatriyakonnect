@@ -2593,6 +2593,23 @@ a.footer-social-link:hover {
     line-height:1.4;
     margin-top:2px;
 }
+.heritage-contact-form .field-error,
+.feedback-modal-card .field-error,
+.client-field-error {
+    display:block;
+    margin-top:5px;
+    color:#b3261e;
+    font-size:12px;
+    font-weight:700;
+    line-height:1.35;
+}
+.heritage-contact-form input[aria-invalid="true"],
+.heritage-contact-form textarea[aria-invalid="true"],
+.feedback-modal-card input[aria-invalid="true"],
+.feedback-modal-card textarea[aria-invalid="true"] {
+    border-color:#b3261e !important;
+    box-shadow:0 0 0 2px #b3261e22;
+}
 .registration-fields input[aria-invalid="true"],
 .registration-fields select[aria-invalid="true"],
 .registration-fields textarea[aria-invalid="true"],

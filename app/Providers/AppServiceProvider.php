@@ -15,12 +15,12 @@ class AppServiceProvider extends ServiceProvider {
     public function boot(): void
     {
         RateLimiter::for('login', function (Request $request) {
-            $email = Str::lower(trim((string) $request->input('email', 'guest')));
-            return Limit::perMinute(10)->by($email.'|'.$request->ip());
+            $identifier = Str::lower(trim((string) $request->input('login', $request->input('email', 'guest'))));
+            return Limit::perMinute(5)->by($identifier.'|'.$request->ip());
         });
         RateLimiter::for('registration', function (Request $request) {
             $email = Str::lower(trim((string) $request->input('email', 'guest')));
-            return Limit::perMinute(10)->by($email.'|'.$request->ip());
+            return Limit::perMinute(3)->by($email.'|'.$request->ip());
         });
         RateLimiter::for('public-form', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
         RateLimiter::for('community-action', fn (Request $request) => Limit::perMinute(30)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));

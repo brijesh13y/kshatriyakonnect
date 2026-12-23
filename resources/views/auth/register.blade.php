@@ -46,7 +46,7 @@
                     <label>Husband's / Wife's Name <small>पति / पत्नी का नाम</small><input name="spouse_name" value="{{ old('spouse_name') }}" maxlength="160"></label>
                     <label>Date of Birth <small>जन्म तिथि</small><input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" max="{{ now()->toDateString() }}" required></label>
                     <label>Gender <small>लिंग</small><select name="gender" required><option value="">Select / चुनें</option>@foreach(['male'=>'Male / पुरुष','female'=>'Female / महिला','other'=>'Other / अन्य'] as $value => $label)<option value="{{ $value }}" @selected(old('gender') === $value)>{{ $label }}</option>@endforeach</select></label>
-                    <label>Mobile Number <small>मोबाइल नंबर</small><input type="tel" name="mobile" value="{{ old('mobile') }}" autocomplete="tel" maxlength="20" required></label>
+                    <label>Mobile Number <small>मोबाइल नंबर</small><input type="tel" name="mobile" value="{{ old('mobile') }}" autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" required></label>
                     <label>Email Address <small>ईमेल पता</small><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required></label>
                     <label>Educational Qualification <small>शैक्षणिक योग्यता</small><select name="education"><option value="">Select / चुनें</option>@foreach(['Below 10th','10th','12th','Graduate','Postgraduate','Doctorate','Other'] as $education)<option value="{{ $education }}" @selected(old('education') === $education)>{{ $education }}</option>@endforeach</select></label>
                     <label>Profile Photograph <small>प्रोफाइल फोटो · JPG/JPEG, PNG or WebP (max 2 MB)</small><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required>
@@ -92,7 +92,7 @@
                         <small id="referred-by-help">Select your state and district to see eligible district members and roles. / पात्र जिला सदस्य और पद देखने के लिए राज्य और जिला चुनें।</small>
                         <div class="referred-user-details" id="referred-user-details" hidden></div>
                     </label>
-                    <label>PIN Code <small>पिन कोड</small><input name="pin_code" inputmode="numeric" value="{{ old('pin_code') }}" maxlength="12" required></label>
+                    <label>PIN Code <small>पिन कोड</small><input name="pin_code" inputmode="numeric" value="{{ old('pin_code') }}" maxlength="12" pattern="[0-9]{4,12}" required></label>
                 </div>
             </section>
 

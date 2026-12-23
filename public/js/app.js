@@ -557,3 +557,66 @@ feedbackClose.forEach((element) => element.addEventListener('click', () => setFe
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && feedbackModal && !feedbackModal.hidden) setFeedbackModal(false);
 });
+
+// Validate contact and feedback fields before the form is submitted.
+document.querySelectorAll('form').forEach((form) => {
+    const fields = [...form.querySelectorAll('input[name="name"], input[name="email"], input[name="phone"], input[name="subject"], textarea[name="message"]')];
+    if (!fields.length) return;
+
+    const getError = (field) => {
+        const parent = field.closest('label, .heritage-form-row');
+        let error = parent?.querySelector('.field-error, .client-field-error');
+        if (!error) {
+            error = document.createElement('small');
+            error.className = 'client-field-error';
+            error.hidden = true;
+            parent?.append(error);
+        }
+        return error;
+    };
+
+    const setError = (field, message) => {
+        const error = getError(field);
+        error.textContent = message;
+        error.hidden = !message;
+        error.style.display = message ? 'block' : 'none';
+        field.setAttribute('aria-invalid', message ? 'true' : 'false');
+        field.setCustomValidity(message);
+        return !message;
+    };
+
+    const validateField = (field) => {
+        const value = field.value.trim();
+        if (!value) return setError(field, field.required ? 'This field is required.' : '');
+
+        if (field.name === 'name' && !/^[A-Za-z]+(?:[ '\-][A-Za-z]+)*$/.test(value)) {
+            return setError(field, 'Name must contain alphabetic characters and spaces only.');
+        }
+        if (field.name === 'name' && value.length > 20) return setError(field, 'Name must be 20 characters or fewer.');
+        if (field.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setError(field, 'Enter a valid email address.');
+        if (field.name === 'phone' && !/^\d{10}$/.test(value)) return setError(field, 'Phone number must contain exactly 10 digits.');
+        if (field.name === 'subject') {
+            const containsLink = /(?:https?:\/\/|www\.|<\s*\/?(?:a|script|iframe|img|object|embed)\b)/iu.test(value);
+            const validSubject = /^[\p{L}\p{N}\s.,!?"'()\-]+$/u.test(value);
+            if (containsLink || !validSubject) return setError(field, 'Links, HTML, and special symbols are not allowed.');
+        }
+        if (field.name === 'message') {
+            const containsLink = /(?:https?:\/\/|www\.|<\s*\/?(?:a|script|iframe|img|object|embed)\b)/iu.test(value);
+            const validMessage = /^[\p{L}\p{N}\s.,!?"'()\-]+$/u.test(value);
+            if (containsLink || !validMessage) return setError(field, 'Links, HTML, and special symbols are not allowed in the message.');
+        }
+        return setError(field, '');
+    };
+
+    fields.forEach((field) => {
+        field.addEventListener('input', () => validateField(field));
+        field.addEventListener('blur', () => validateField(field));
+    });
+    form.addEventListener('submit', (event) => {
+        const valid = fields.map(validateField).every(Boolean);
+        if (!valid) {
+            event.preventDefault();
+            fields.find((field) => field.getAttribute('aria-invalid') === 'true')?.focus();
+        }
+    });
+});

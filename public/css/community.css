@@ -656,3 +656,4 @@
 
 /* Community detail hero logo size override. */
 .community-detail-hero .community-logo-large{width:180px;height:180px;margin-bottom:10px}
+.feedback-modal-card input[name="_website"], .heritage-contact-form input[name="_website"] { display: none !important; }

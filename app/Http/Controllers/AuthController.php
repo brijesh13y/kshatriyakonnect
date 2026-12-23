@@ -160,10 +160,13 @@ class AuthController extends Controller {
             $request->merge([$urlField => $value]);
         }
 
+        $safeText = ['string', 'not_regex:/[<>]/u'];
+        $personName = ['required', 'string', 'max:120', "regex:/^[\p{L}\p{M}]+(?:[ '\-][\p{L}\p{M}]+)*$/u"];
+
         $data=$request->validate(array_merge([
-            'name'=>'required|string|max:120',
-            'rajvansh'=>['required','string',Rule::exists('rajvansh_clans','rajvansh')->where('is_active', true)],
-            'clan_english'=>'required|string|max:120',
+            'name'=>$personName,
+            'rajvansh'=>['required', ...$safeText, Rule::exists('rajvansh_clans','rajvansh')->where('is_active', true)],
+            'clan_english'=>['required', 'string', 'max:120', "regex:/^[A-Za-z]+(?:[ '\-][A-Za-z]+)*$/"],
             'rajvansh_clan_id'=>[
                 'required',
                 'integer',
@@ -173,14 +176,14 @@ class AuthController extends Controller {
                         ->where('is_active', true);
                 }),
             ],
-            'father_name'=>'required|string|max:160',
-            'mother_name'=>'nullable|string|max:160',
-            'spouse_name'=>'nullable|string|max:160',
+            'father_name'=>['required', 'string', 'max:160', "regex:/^[\p{L}\p{M}]+(?:[ '\-][\p{L}\p{M}]+)*$/u"],
+            'mother_name'=>['nullable', 'string', 'max:160', "regex:/^[\p{L}\p{M}]+(?:[ '\-][\p{L}\p{M}]+)*$/u"],
+            'spouse_name'=>['nullable', 'string', 'max:160', "regex:/^[\p{L}\p{M}]+(?:[ '\-][\p{L}\p{M}]+)*$/u"],
             'date_of_birth'=>'required|date|before:today',
             'gender'=>'required|in:male,female,other',
-            'mobile'=>'required|string|max:20|unique:users,mobile',
+            'mobile'=>['required', 'digits:10', 'unique:users,mobile'],
             'email'=>'required|email:rfc|max:255|unique:users,email',
-            'education'=>'nullable|string|max:180',
+            'education'=>['nullable', ...$safeText, 'max:180'],
             'profile_photo'=>'required|image|mimes:jpeg,jpg,png,webp|max:2048',
             'government_id_type'=>'required|in:Aadhaar Card,PAN Card,Driving Licence',
             'government_id_document'=>'required|file|mimes:jpeg,jpg,png,webp,pdf|max:5120',
@@ -189,17 +192,17 @@ class AuthController extends Controller {
                 'integer',
                 Rule::exists('users', 'id')->where(fn ($query) => $query->where('status', 'active')),
             ],
-            'residential_address'=>'required|string|max:500',
-            'permanent_address'=>'required_without:permanent_address_same|string|max:500',
+            'residential_address'=>['required', ...$safeText, 'max:500'],
+            'permanent_address'=>['required_without:permanent_address_same', ...$safeText, 'max:500'],
             'permanent_address_same'=>'nullable|boolean',
-            'village_locality'=>'nullable|string|max:120',
-            'city'=>'required|string|max:100',
-            'pin_code'=>'required|string|max:12',
-            'business_name'=>'nullable|string|max:160',
-            'business_category'=>'nullable|string|max:120',
-            'designation'=>'nullable|string|max:120',
-            'organisation_name'=>'nullable|string|max:160',
-            'industry'=>'nullable|string|max:120',
+            'village_locality'=>['nullable', ...$safeText, 'max:120'],
+            'city'=>['required', ...$safeText, 'max:100'],
+            'pin_code'=>['required', 'digits_between:4,12'],
+            'business_name'=>['nullable', ...$safeText, 'max:160'],
+            'business_category'=>['nullable', ...$safeText, 'max:120'],
+            'designation'=>['nullable', ...$safeText, 'max:120'],
+            'organisation_name'=>['nullable', ...$safeText, 'max:160'],
+            'industry'=>['nullable', ...$safeText, 'max:120'],
             'work_experience'=>'nullable|integer|between:0,80',
             'professional_skills'=>'nullable|array|max:9',
             'professional_skills.*'=>'in:Agriculture,Business,Education,Engineering,Finance,Healthcare,Law,Technology,Other',
@@ -400,10 +403,13 @@ class AuthController extends Controller {
     }
     public function showLogin(){ return view('auth.login'); }
     public function login(Request $request, ?Community $tenant = null) {
-        $data=$request->validate(['login'=>'nullable|string|max:255','email'=>'nullable|email|max:255','password'=>'required|string']);
-        $identifier = trim($data['login'] ?? $data['email'] ?? '');
-        if ($identifier === '') {
-            throw ValidationException::withMessages(['login'=>__('site.social.login_identifier_required')]);
+        $data=$request->validate([
+            'login'=>['required', 'string', 'max:255'],
+            'password'=>['required', 'string', 'max:255'],
+        ]);
+        $identifier = trim($data['login']);
+        if (!filter_var($identifier, FILTER_VALIDATE_EMAIL) && !preg_match('/^\d{10}$/', $identifier)) {
+            throw ValidationException::withMessages(['login'=>'Enter a valid email address or a 10-digit mobile number.']);
         }
         $user = User::query()
             ->where(fn ($query) => $query->where('email', $identifier)->orWhere('mobile', $identifier))

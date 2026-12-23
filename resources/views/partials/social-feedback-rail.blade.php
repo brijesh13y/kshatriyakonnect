@@ -29,13 +29,13 @@
         <span class="eyebrow">{{ __('site.social.feedback') }}</span>
         <h2 id="feedback-modal-title">{{ __('site.social.feedback_title') }}</h2>
         <p>{{ __('site.social.feedback_help') }}</p>
-        <form method="POST" action="{{ route('feedback.store') }}">
+        <form method="POST" action="{{ route('feedback.store') }}" novalidate>
             @csrf
             <input type="text" name="_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-            <label>{{ __('site.contact.name') }}<input name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="120"></label>
-            <label>{{ __('site.contact.email') }}<input name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255"></label>
-            <label>{{ __('site.social.phone') }}<input name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" required maxlength="20"></label>
-            <label>{{ __('site.contact.message') }}<textarea name="message" rows="4" required maxlength="5000">{{ old('message') }}</textarea></label>
+            <label>{{ __('site.contact.name') }}<input name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="20" pattern="[A-Za-z]+(?:[ '\-][A-Za-z]+)*" title="Use alphabetic characters and spaces only (maximum 20 characters)." @error('name') aria-invalid="true" @enderror>@error('name')<small class="field-error">{{ $message }}</small>@enderror</label>
+            <label>{{ __('site.contact.email') }}<input name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255" @error('email') aria-invalid="true" @enderror>@error('email')<small class="field-error">{{ $message }}</small>@enderror</label>
+            <label>{{ __('site.social.phone') }}<input name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" required inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits." @error('phone') aria-invalid="true" @enderror>@error('phone')<small class="field-error">{{ $message }}</small>@enderror</label>
+            <label>{{ __('site.contact.message') }}<textarea name="message" rows="4" required maxlength="5000" pattern="[A-Za-z0-9 .,!?&quot;'()\-]+" title="Links, HTML, and special symbols are not allowed." @error('message') aria-invalid="true" @enderror>{{ old('message') }}</textarea>@error('message')<small class="field-error">{{ $message }}</small>@enderror</label>
             <button class="btn btn-primary" type="submit">{{ __('site.social.send_feedback') }} ↗</button>
         </form>
     </section>
