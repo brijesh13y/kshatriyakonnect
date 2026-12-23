@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider {
             $email = Str::lower(trim((string) $request->input('email', 'guest')));
             return Limit::perMinute(10)->by($email.'|'.$request->ip());
         });
-        RateLimiter::for('public-form', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('public-form', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
         RateLimiter::for('community-action', fn (Request $request) => Limit::perMinute(30)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
         RateLimiter::for('payment-action', fn (Request $request) => Limit::perMinute(15)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
         RateLimiter::for('payout-request', fn (Request $request) => Limit::perMinute(5)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));

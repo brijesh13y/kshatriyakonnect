@@ -31,6 +31,7 @@
         <p>{{ __('site.social.feedback_help') }}</p>
         <form method="POST" action="{{ route('feedback.store') }}">
             @csrf
+            <input type="text" name="_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
             <label>{{ __('site.contact.name') }}<input name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="120"></label>
             <label>{{ __('site.contact.email') }}<input name="email" type="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255"></label>
             <label>{{ __('site.social.phone') }}<input name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" required maxlength="20"></label>
