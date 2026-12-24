@@ -76,6 +76,22 @@ class AdminController extends Controller {
 
         return view('admin.users',compact('users', 'roleMetrics'));
     }
+    public function showUser(User $user) {
+        $user->load(['profile.rajvanshClan', 'communityMemberships.community', 'communityMemberships.communityRole']);
+        return view('admin.user-profile', compact('user'));
+    }
+    public function resetUserPassword(Request $request, User $user) {
+        $data = $request->validate([
+            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+        ]);
+
+        $user->update(['password' => $data['password']]);
+        if ($request->user()->id !== $user->id) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        return back()->with('success', 'Password updated for '.$user->name.'.');
+    }
     public function updateUser(Request $request, User $user) {
         $data=$request->validate(['status'=>'required|in:pending,active,suspended,rejected','is_admin'=>'nullable|boolean']);
         if ($request->user()->is($user) && (!$request->boolean('is_admin') || $data['status'] !== 'active')) {

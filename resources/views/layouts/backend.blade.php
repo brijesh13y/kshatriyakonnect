@@ -14,7 +14,7 @@
     <div class="backend-layout">
         <aside class="backend-sidebar">
             <a class="backend-brand" href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('images/kshatriya-community-logo.webp') }}" alt="" width="44" height="44" decoding="async">
+                <img src="{{ asset('images/kshatriya-connect-warrior-emblem.png') }}" alt="Kshatriya Connect logo" width="44" height="44" decoding="async">
                 <span><b>KSHATRIYA CONNECT</b><small>PORTAL ADMIN</small></span>
             </a>
             <nav class="backend-nav" aria-label="Backend administration">

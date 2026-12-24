@@ -97,6 +97,18 @@
                 <p>Changes to email or mobile update your account contact details.</p>
             </div>
         </form>
+        <section class="registration-section password-section">
+            <div class="registration-section-heading"><span>06</span><div><h2>Change Password</h2><p>Use at least 10 characters, including letters and numbers.</p></div></div>
+            <form method="POST" action="{{ $tenantCommunity ? route('tenant.member.password.update', ['tenant' => $tenantCommunity->tenant_slug]) : route('member.password.update') }}" class="registration-form">
+                @csrf @method('PUT')
+                <div class="registration-fields">
+                    <label>Current Password<input type="password" name="current_password" autocomplete="current-password" required></label>
+                    <label>New Password<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+                    <label>Confirm New Password<input type="password" name="password_confirmation" autocomplete="new-password" minlength="10" required></label>
+                </div>
+                <button class="btn btn-primary" type="submit">Change password</button>
+            </form>
+        </section>
     </div>
 </section>
 @endsection

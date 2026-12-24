@@ -8,8 +8,10 @@ use App\Services\LocationInputService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 class MemberController extends Controller {
@@ -201,6 +203,26 @@ class MemberController extends Controller {
             Storage::disk('public')->delete($oldPhotoPath);
         }
         return back()->with('success','Profile updated.');
+    }
+
+    public function updatePassword(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+        ]);
+
+        $user = $request->user();
+        if (!Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => 'The current password is incorrect.',
+            ]);
+        }
+
+        $user->update(['password' => $data['password']]);
+        $request->session()->regenerate();
+
+        return back()->with('success', 'Password changed successfully.');
     }
 
     private function authorizeTenantMember(Request $request, mixed $tenant): void

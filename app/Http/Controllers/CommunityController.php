@@ -16,6 +16,7 @@ use App\Services\CommunityRoleCertificateService;
 use App\Support\RichTextSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -559,7 +560,7 @@ class CommunityController extends Controller
                 'status' => 'This member must complete the registration payment before approval.',
             ]);
         }
-        DB::transaction(function () use ($membership, $data, $request, $certificateService) {
+        DB::transaction(function () use ($membership, $data, $request) {
             $membership->update([
                 'status' => $data['status'],
                 'role' => $data['role'],
@@ -570,10 +571,25 @@ class CommunityController extends Controller
             if ($data['status'] === 'active') {
                 $membership->user()->update(['status' => 'active']);
             }
-            $certificateService->synchronize($membership, $request->user());
         });
 
-        return back()->with('success', __('site.feedback.membership_updated'));
+        $certificateFailed = false;
+        try {
+            $certificateService->synchronize($membership->fresh(), $request->user());
+        } catch (Throwable $exception) {
+            $certificateFailed = true;
+            Log::error('Community membership updated but role certificate generation failed.', [
+                'community_id' => $community->id,
+                'membership_id' => $membership->id,
+                'user_id' => $user->id,
+                'role' => $data['role'],
+                'exception' => $exception,
+            ]);
+        }
+
+        return back()->with('success', $certificateFailed
+            ? 'Member approved and role assigned. The appointment certificate could not be generated; please ask the administrator to check the certificate settings or server storage.'
+            : __('site.feedback.membership_updated'));
     }
 
     public function adminIndex()

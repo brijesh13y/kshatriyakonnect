@@ -55,6 +55,7 @@ Route::middleware('auth')->prefix('member')->name('member.')->group(function(){
  Route::post('/community-payment/{payment}',[PaymentController::class,'pay'])->middleware('throttle:payment-action')->name('community-payment.pay');
  Route::get('/profile',[MemberController::class,'profile'])->name('profile');
  Route::put('/profile',[MemberController::class,'updateProfile'])->name('profile.update');
+ Route::put('/password',[MemberController::class,'updatePassword'])->middleware('throttle:5,1')->name('password.update');
  Route::get('/documents/{document}/download',[DocumentController::class,'download'])->name('documents.download');
 });
 Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function(){
@@ -74,6 +75,8 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
  Route::post('/rajvansh-clans',[RajvanshClanController::class,'store'])->name('rajvansh-clans.store');
  Route::patch('/rajvansh-clans/{rajvanshClan}',[RajvanshClanController::class,'update'])->name('rajvansh-clans.update');
  Route::patch('/members/{user}',[AdminController::class,'updateUser'])->name('users.update');
+ Route::get('/members/{user}',[AdminController::class,'showUser'])->name('users.show');
+ Route::put('/members/{user}/password',[AdminController::class,'resetUserPassword'])->middleware('throttle:5,1')->name('users.password.update');
  Route::get('/grievances',[AdminController::class,'grievances'])->name('grievances');
  Route::patch('/grievances/{grievance}',[AdminController::class,'updateGrievance'])->name('grievances.update');
  Route::get('/payouts',[CommunityPayoutController::class,'adminIndex'])->name('payouts');
@@ -114,6 +117,7 @@ Route::prefix('{tenant}')
         Route::get('/member/dashboard',[MemberController::class,'dashboard'])->middleware('auth')->name('member.dashboard');
         Route::get('/member/profile',[MemberController::class,'profile'])->middleware('auth')->name('member.profile');
         Route::put('/member/profile',[MemberController::class,'updateProfile'])->middleware(['auth','throttle:10,1'])->name('member.profile.update');
+ Route::put('/member/password',[MemberController::class,'updatePassword'])->middleware(['auth','throttle:5,1'])->name('member.password.update');
         Route::get('/member/documents/{document}/download',[DocumentController::class,'tenantDownload'])->middleware('auth')->name('member.documents.download');
         Route::get('/manage',[CommunityController::class,'tenantManage'])->middleware('auth')->name('manage');
         Route::get('/settings',[CommunityController::class,'tenantEditSettings'])->middleware('auth')->name('settings.edit');
