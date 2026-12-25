@@ -129,7 +129,19 @@
             .certificate-brand-title{padding:0 23vw 0 0}
             .certificate-community-name{max-width:43vw;font-size:2.6vw}
         }
-        .certificate-brand{top:32px!important;left:6px;width:calc(100% - 38px);border-collapse:collapse}
+        .certificate-brand{top:31px!important;left:6px;width:calc(100% - 38px);border-collapse:collapse}
+        /* Dompdf requires table rows to remain inside table layout boxes. */
+        .certificate-localized .content .recipient{display:table!important}
+        .certificate-localized .content .details{display:table-cell!important}
+        /* Stable Dompdf coordinates: calc() positioning differs from the browser preview. */
+        .certificate-localized .intro{margin:0 0 7px;color:#76231d;font-size:12px;font-weight:bold;text-align:center;white-space:nowrap}
+        .certificate-localized .certificate-meta{display:block!important;position:absolute;top:226px;left:26px;width:210px;height:30px;z-index:10;box-sizing:border-box;padding:8px 12px;border-radius:18px;color:#5a3026;font-size:7px;line-height:1.1;white-space:nowrap}
+        .certificate-localized .certificate-meta strong{font-weight:bold}
+        .certificate-localized .content{overflow:visible!important}
+        .certificate-localized .certificate-appointment-text{top:236px;height:300px;overflow:visible;margin-top:0;padding:0 4px;font-size:11px;line-height:1.2}
+        .certificate-qr-floating{position:absolute;z-index:10;right:50px;bottom:130px;width:112px;text-align:center}
+        .certificate-qr-floating img{display:block;width:78px;height:78px;margin:0 auto;border:1px solid #c9953d;padding:3px;background:#fff}
+        .certificate-qr-floating span{display:block;margin-top:4px;color:#634b3e;font-size:8px;line-height:1.15;text-align:center;font-weight:bold}
     </style>
 </head>
 <body>

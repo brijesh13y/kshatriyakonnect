@@ -29,7 +29,7 @@
         <span class="certificate-panel-community-name">{{ $certificateCommunityName }}</span>
         @if($issuerMobile)<span class="certificate-panel-issuer-contact">{{ $issuerMobile }}</span>@endif
     </div>
-    <table class="meta certificate-meta"><tr><td>{{ $isHindi ? 'प्रमाणपत्र क्रमांक' : 'Certificate No.' }}: <strong>{{ $letterNumber }}</strong></td></tr></table>
+    <div class="meta certificate-meta">{{ $isHindi ? 'प्रमाणपत्र क्रमांक' : 'Certificate No.' }}: <strong>{{ $letterNumber }}</strong></div>
     <div class="date-meta">{{ $isHindi ? 'दिनांक' : 'Date' }}: <strong>{{ $issuedAt->format('d M Y') }}</strong></div>
     <div class="title"><div class="title-label">{{ $certificateTitle }}</div></div>
     <section class="content">
@@ -61,8 +61,12 @@
             @endif
         </div>
     </section>
-    <table class="footer"><tr>
-        <td class="seal certificate-qr">@if($certificateTemplate->show_qr)<div class="footer-qr certificate-qr-block"><img class="certificate-qr-image" src="{{ $qrDataUri }}" alt="{{ $isHindi ? 'सत्यापन क्यूआर कोड' : 'Verification QR' }}"><span class="certificate-qr-caption">{{ $isHindi ? 'प्रमाणपत्र सत्यापित करने के लिए स्कैन करें।' : 'Scan to verify this certificate.' }}</span></div>@endif</td>
-    </tr></table>
+    <table class="footer"><tr><td class="seal"></td></tr></table>
+    @if($certificateTemplate->show_qr)
+        <div class="certificate-qr-floating">
+            <img src="{{ $qrDataUri }}" alt="{{ $isHindi ? 'सत्यापन क्यूआर कोड' : 'Verification QR' }}">
+            <span>{{ $isHindi ? 'प्रमाणपत्र सत्यापित करने के लिए स्कैन करें।' : 'Scan to verify this certificate.' }}</span>
+        </div>
+    @endif
     <div class="bottom">{{ $certificateFooter }}</div>
 </div></main>
