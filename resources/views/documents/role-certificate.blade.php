@@ -43,7 +43,7 @@
         .certificate-localized .certificate-issuer-head strong{display:block;color:#641b19;font-size:9px;line-height:1.15;overflow-wrap:anywhere}
         .certificate-localized .certificate-issuer-head span{display:block;color:#641b19;font-size:7px;line-height:1.15;overflow-wrap:anywhere}
         .certificate-localized .certificate-recipient-panel{position:absolute;z-index:2;top:316.958084px;right:40px;width:126px;height:161.808383px;overflow:hidden;border-radius:10px;text-align:center}
-        .certificate-localized .certificate-recipient-image{display:block;width:188px;height:138px;object-fit:cover;object-position:center}
+        .certificate-localized .certificate-recipient-image{display:block;width:100%;height:138px;object-fit:cover;object-position:center center}
         .certificate-localized .certificate-recipient-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#8a5a28;font-size:24px}
         .certificate-localized .certificate-recipient-name{position:absolute;right:0;bottom:0;left:0;display:block;overflow:hidden;padding:3px 2px;background:rgba(255,248,231,.92);color:#641b19;font-size:8px;font-weight:bold;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
         .certificate-localized .certificate-issuer-panel{position:absolute;z-index:2;top:{{ 428 * $certificateScaleY }}px;right:26px;width:156px;height:{{ 193 * $certificateScaleY }}px;overflow:hidden;color:#641b19;text-align:center}
@@ -138,6 +138,7 @@
         .certificate-localized .certificate-meta{display:block!important;position:absolute;top:226px;left:26px;width:210px;height:30px;z-index:10;box-sizing:border-box;padding:8px 12px;border-radius:18px;color:#5a3026;font-size:6px;line-height:1.1;white-space:nowrap;font-weight:bold}
         .certificate-localized .certificate-meta strong{font-weight:bold}
         .certificate-localized .content{overflow:visible!important}
+        .certificate-localized .certificate-recipient-image{width:100%!important;height:138px!important;object-fit:cover!important;object-position:center center!important}
         .certificate-localized .certificate-appointment-text{top:236px;height:300px;overflow:visible;margin-top:0;padding:0 4px;font-size:11px;line-height:1.2}
         .certificate-qr-floating{position:absolute;z-index:10;right:50px;bottom:110px;width:112px;text-align:center}
         .certificate-qr-floating img{display:block;width:78px;height:78px;margin:0 auto;border:1px solid #c9953d;padding:3px;background:#fff}
