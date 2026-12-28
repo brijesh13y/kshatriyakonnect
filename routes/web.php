@@ -1,7 +1,18 @@
 <?php
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\{HomeController,AuthController,MemberController,DirectoryController,AdminController,AdminCertificateTemplateController,AdminPaymentGatewayController,GrievanceController,CommunityController,CommunityContentController,CommunityRoleController,RajvanshClanController,DocumentController,SitePreferenceController,PaymentController,CommunityApplicationPaymentController,CommunityPayoutController};
 use App\Http\Middleware\ResolveCommunityTenant;
+
+// Keep old/session-expiration links compatible with the locale-prefixed login
+// route. New redirects are handled centrally in bootstrap/app.php.
+Route::get('/login', function (Request $request) {
+    $locale = $request->session()->get('locale', config('app.locale', 'en'));
+
+    return redirect()->route('login', [
+        'locale' => in_array($locale, ['en', 'hi'], true) ? $locale : 'en',
+    ]);
+})->name('login.fallback');
 
 Route::prefix('{locale?}')->where(['locale' => 'en|hi'])->group(function () {
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Community;
 use App\Models\CommunityPayoutRequest;
+use App\Models\PaymentTransaction;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,13 +18,33 @@ class CommunityPayoutController extends Controller
     {
         $this->authorizeCommunity($request, $community);
         $eligiblePayments = $this->eligiblePayments($community)->get();
+        $recordedPayments = PaymentTransaction::query()
+            ->where('community_id', $community->id)
+            ->where('status', 'paid');
+        $eligibleFrom = $eligiblePayments->pluck('paid_at')->filter()->map(fn ($date) => Carbon::parse($date))->min();
+        $eligibleThrough = $eligiblePayments->pluck('paid_at')->filter()->map(fn ($date) => Carbon::parse($date))->max();
+        $recordedPaymentFrom = ($recordedPaymentFromValue = (clone $recordedPayments)->min('paid_at'))
+            ? Carbon::parse($recordedPaymentFromValue)
+            : null;
+        $recordedPaymentThrough = ($recordedPaymentThroughValue = (clone $recordedPayments)->max('paid_at'))
+            ? Carbon::parse($recordedPaymentThroughValue)
+            : null;
         $requests = CommunityPayoutRequest::with(['reviewer', 'items'])
             ->where('community_id', $community->id)->latest()->paginate(15);
 
         return view('payouts.community', [
             'community' => $community,
             'eligiblePayments' => $eligiblePayments,
+            'recordedPaymentCount' => (clone $recordedPayments)->count(),
+            'recordedPaymentAmount' => (clone $recordedPayments)->sum('amount'),
+            'recordedPaymentFrom' => $recordedPaymentFrom,
+            'recordedPaymentThrough' => $recordedPaymentThrough,
+            'eligibleTotalAmount' => $eligiblePayments->sum('amount'),
+            'eligiblePortalAmount' => $eligiblePayments->sum('platform_amount'),
             'eligibleAmount' => $eligiblePayments->sum('community_amount'),
+            'eligibleFrom' => $eligibleFrom,
+            'eligibleThrough' => $eligibleThrough,
+            'settlementCutoff' => $this->businessDayCutoff((int) ($community->settlement_hold_business_days ?? 2)),
             'requests' => $requests,
         ]);
     }

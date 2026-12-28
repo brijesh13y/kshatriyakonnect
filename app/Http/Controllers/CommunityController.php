@@ -48,7 +48,7 @@ class CommunityController extends Controller
 
     public function tenantManage(Request $request, string $tenant)
     {
-        return $this->manage($this->resolvedTenant($request, $tenant));
+        return $this->manage($request, $this->resolvedTenant($request, $tenant));
     }
 
     public function tenantGovernmentDocument(Request $request, string $tenant, User $user)
@@ -265,15 +265,26 @@ class CommunityController extends Controller
         return back()->with('success', __('site.feedback.join_sent'));
     }
 
-    public function manage(Community $community)
+    public function manage(Request $request, Community $community)
     {
-        $this->authorizeManager(request(), $community);
+        $this->authorizeManager($request, $community);
 
         $memberships = $community->memberships()
             ->with(['user.profile', 'communityRole'])
+            ->when($request->filled('member_search'), function ($query) use ($request): void {
+                $term = trim((string) $request->input('member_search'));
+                $query->whereHas('user', function ($userQuery) use ($term): void {
+                    $userQuery->where(function ($search) use ($term): void {
+                        $search->where('name', 'like', '%'.$term.'%')
+                            ->orWhere('email', 'like', '%'.$term.'%')
+                            ->orWhere('mobile', 'like', '%'.$term.'%');
+                    });
+                });
+            })
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->latest()
-            ->paginate(25);
+            ->paginate(10, ['*'], 'members_page')
+            ->withQueryString();
         $pending = $community->memberships()->where('status', 'pending')->count();
         $active = $community->memberships()->where('status', 'active')->count();
         $roles = CommunityRole::where('is_active', true)
@@ -295,8 +306,21 @@ class CommunityController extends Controller
         ];
         $paymentDetails = $community->paymentTransactions()
             ->with('user:id,name,email')
+            ->when($request->filled('payment_search'), function ($query) use ($request): void {
+                $term = trim((string) $request->input('payment_search'));
+                $query->where(function ($search) use ($term): void {
+                    $search->where('gateway_payment_id', 'like', '%'.$term.'%')
+                        ->orWhere('gateway_order_id', 'like', '%'.$term.'%')
+                        ->orWhere('status', 'like', '%'.$term.'%')
+                        ->orWhereHas('user', function ($userQuery) use ($term): void {
+                            $userQuery->where('name', 'like', '%'.$term.'%')
+                                ->orWhere('email', 'like', '%'.$term.'%');
+                        });
+                });
+            })
             ->latest('paid_at')
-            ->paginate(15, ['*'], 'payments_page');
+            ->paginate(10, ['*'], 'payments_page')
+            ->withQueryString();
 
         return view('communities.manage', compact('community', 'memberships', 'pending', 'active', 'roles', 'profileModuleCounts', 'paymentSummary', 'paymentDetails'));
     }

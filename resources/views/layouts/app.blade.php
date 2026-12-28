@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#6e291f">
     <title>@yield('title', __('site.brand.name')) | {{ __('site.brand.meta_tagline') }}</title>
     <meta name="description" content="@yield('description', __('site.brand.meta_description'))">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/traditional.css') }}?v={{ filemtime(public_path('css/traditional.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/community.css') }}?v={{ filemtime(public_path('css/community.css')) }}">
@@ -16,6 +16,7 @@
     <a class="skip-link" href="#main-content">{{ __('site.common.skip') }}</a>
     @php($tenantCommunity = request()->attributes->get('community_tenant'))
     @php($tenantHomeUrl = $tenantCommunity ? route('tenant.home', ['tenant' => $tenantCommunity->tenant_slug]) : route('home'))
+    @php($globalHomeUrl = route('home'))
     @php($tenantPagesUrl = $tenantCommunity ? route('tenant.pages.index', ['tenant' => $tenantCommunity->tenant_slug]) : route('about'))
     @php($pathWithoutLocale = trim(preg_replace('#^(en|hi)(/|$)#', '', request()->path()), '/'))
     @php($languageUrl = fn ($locale) => url('/'.$locale.($pathWithoutLocale ? '/'.$pathWithoutLocale : '')))
@@ -43,7 +44,7 @@
 
     <header class="site-header">
         <div class="container navwrap">
-            <a class="brand" href="{{ $tenantHomeUrl }}" aria-label="{{ __('site.brand.home_label') }}">
+            <a class="brand" href="{{ $globalHomeUrl }}" aria-label="{{ __('site.brand.home_label') }}">
                 <img class="brandmark{{ $siteLogoIsMain ? ' brandmark-main' : '' }}" src="{{ $siteLogoUrl }}" alt="{{ $siteLogoIsMain ? __('site.brand.logo_alt') : $siteBrandName.' logo' }}" width="{{ $siteLogoIsMain ? 180 : 48 }}" height="{{ $siteLogoIsMain ? 60 : 48 }}" fetchpriority="high" decoding="async">
                 @if(!$siteLogoIsMain && !$tenantCommunity)
                     <span>
@@ -58,7 +59,7 @@
             </button>
 
             <nav class="mainnav" id="primary-navigation" aria-label="{{ __('site.nav.main') }}">
-                <a href="{{ $tenantHomeUrl }}" @if(request()->routeIs('home') || request()->routeIs('tenant.home')) aria-current="page" @endif>{{ __('site.nav.home') }}</a>
+                <a href="{{ $globalHomeUrl }}" @if(request()->routeIs('home')) aria-current="page" @endif>{{ __('site.nav.home') }}</a>
                 <a href="{{ route('about') }}" @if(request()->routeIs('about')) aria-current="page" @endif>{{ __('site.nav.about') }}</a>
                 <a href="{{ route('services') }}" @if(request()->routeIs('services')) aria-current="page" @endif>{{ __('site.nav.services') }}</a>
                 <a href="{{ route('products') }}" @if(request()->routeIs('products')) aria-current="page" @endif>{{ __('site.nav.products') }}</a>

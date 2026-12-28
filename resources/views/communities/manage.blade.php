@@ -51,6 +51,7 @@
         </div>
         <div class="panel table-wrap">
             <div class="admin-panel-heading"><div><span class="eyebrow">PAYMENT OVERVIEW</span><h2>Registration payments</h2><p class="muted">{{ number_format($paymentSummary['paid_payments']) }} paid transactions received so far. Registrations remain open; payout eligibility is shown separately after the {{ $community->settlement_hold_business_days ?? 2 }}-business-day settlement buffer.</p></div><a class="text-link" href="{{ route('communities.payouts', $community) }}">View payout requests ↗</a></div>
+            <form class="admin-search-bar" method="GET" action="{{ url()->current() }}"><label><span class="sr-only">Search registration payments</span><input type="search" name="payment_search" value="{{ request('payment_search') }}" placeholder="Search member, email, payment ID or status"></label><button class="btn btn-small btn-primary" type="submit">Search</button>@if(request()->filled('payment_search'))<a class="btn btn-small btn-outline" href="{{ url()->current() }}">Clear</a>@endif</form>
             <table>
                 <thead><tr><th>Member</th><th>Amount</th><th>Payment status</th><th>Received</th><th>Razorpay reference</th></tr></thead>
                 <tbody>
@@ -64,6 +65,8 @@
             <div class="pagination">{{ $paymentDetails->links() }}</div>
         </div>
         <div class="panel table-wrap">
+            <div class="admin-panel-heading"><div><span class="eyebrow">MEMBER APPROVALS</span><h2>Community members</h2><p class="muted">Showing 10 members per page. Search by member name, email, or mobile number.</p></div></div>
+            <form class="admin-search-bar" method="GET" action="{{ url()->current() }}"><label><span class="sr-only">Search community members</span><input type="search" name="member_search" value="{{ request('member_search') }}" placeholder="Search member name, email or mobile"></label><button class="btn btn-small btn-primary" type="submit">Search</button>@if(request()->filled('member_search'))<a class="btn btn-small btn-outline" href="{{ url()->current() }}">Clear</a>@endif</form>
             <table>
                 <thead><tr><th>{{ __('site.community.member') }}</th><th>{{ __('site.community.status') }}</th><th>{{ __('site.community.role_district') }}</th><th>{{ __('site.community.actions') }}</th></tr></thead>
                 <tbody>

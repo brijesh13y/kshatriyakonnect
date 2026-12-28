@@ -2,7 +2,7 @@
 .backend-body>.skip-link{position:absolute;top:8px;left:8px;z-index:100;padding:10px 14px;transform:translateY(-160%);border-radius:6px;background:#fff;color:var(--navy);box-shadow:var(--shadow);font-weight:700}
 .backend-body>.skip-link:focus{transform:translateY(0)}
 .backend-layout{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
-.backend-sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:23px 17px;background:#10243a;color:#e8eef4;box-shadow:4px 0 18px #10243a12;z-index:5}
+.backend-sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto;padding:23px 17px;background:#10243a;color:#e8eef4;box-shadow:4px 0 18px #10243a12;z-index:5}
 .backend-brand{display:flex;align-items:center;gap:11px;padding:3px 8px 25px;color:#fff;text-decoration:none;border-bottom:1px solid #ffffff20}
 .backend-brand img{width:42px;height:42px;object-fit:cover;border-radius:10px;background:#fff}
 .backend-brand b,.backend-brand small{display:block}
@@ -12,7 +12,7 @@
 .backend-nav:before{content:"WORKSPACE";padding:0 12px 7px;color:#8596a7;font-size:9px;font-weight:700;letter-spacing:.14em}
 .backend-nav a{padding:11px 12px;border-radius:6px;color:#c5d0db;text-decoration:none;font-size:13px;font-weight:600}
 .backend-nav a:hover,.backend-nav a[aria-current=page]{background:#ffffff16;color:#fff}
-.backend-sidebar-footer{display:grid;gap:8px;margin-top:auto;padding:17px 8px 0;border-top:1px solid #ffffff20;font-size:11px}
+.backend-sidebar-footer{display:grid;gap:8px;flex-shrink:0;margin-top:auto;padding:17px 8px 0;border-top:1px solid #ffffff20;font-size:11px}
 .backend-sidebar-footer>span{color:#9baaba}
 .backend-sidebar-footer>b{font-size:13px;color:#fff}
 .backend-sidebar-footer>a{color:#e6c782;text-decoration:none;margin:5px 0}
@@ -51,6 +51,11 @@
 .admin-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
 .admin-panel-heading h2{font-size:18px;letter-spacing:-.02em;margin:0}
 .admin-panel-heading .eyebrow{margin-bottom:7px}
+.community-admin-page .table-wrap{margin-bottom:28px}
+.community-admin-page .admin-panel-heading{align-items:flex-start;margin-bottom:22px}
+.community-admin-page .admin-panel-heading h2{margin-top:4px;margin-bottom:8px}
+.community-admin-page .admin-panel-heading p{margin:0;line-height:1.6}
+.community-admin-page .admin-search-bar{margin-bottom:20px}
 .admin-queue-list{display:grid}
 .admin-queue-item{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #edf0f3;text-decoration:none}
 .admin-queue-item:last-child{border-bottom:0}
