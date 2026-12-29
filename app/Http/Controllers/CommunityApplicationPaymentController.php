@@ -32,8 +32,15 @@ class CommunityApplicationPaymentController extends Controller
         });
 
         $payment->load('community');
+        if ($payment->community->applicant_email) {
+            $mailer->send(
+                $payment->community->applicant_email,
+                'Community application payment receipt',
+                "Hello,\n\nYour community application payment has been received.\n\nCommunity: {$payment->community->name}\nAmount: {$payment->currency} ".number_format((float) $payment->amount, 2)."\nPayment ID: {$payment->gateway_payment_id}\nPaid at: ".optional($payment->paid_at)->format('d M Y, h:i A')."\n\nYour application is now awaiting admin review."
+            );
+        }
         if ($mailer->adminAddress()) {
-            $mailer->send($mailer->adminAddress(), 'Community application payment received', "Community: {$payment->community->name}\nAmount: {$payment->currency} ".number_format((float) $payment->amount, 2)."\nPayment ID: {$payment->gateway_payment_id}");
+            $mailer->send($mailer->adminAddress(), 'Community application payment received', "Community: {$payment->community->name}\nApplicant email: ".($payment->community->applicant_email ?: 'Not provided')."\nAmount: {$payment->currency} ".number_format((float) $payment->amount, 2)."\nPayment ID: {$payment->gateway_payment_id}");
         }
 
         return redirect()->route('communities.application-payment.show', ['token' => $payment->payment_token])

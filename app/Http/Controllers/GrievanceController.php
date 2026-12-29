@@ -23,7 +23,7 @@ class GrievanceController extends Controller {
         return back()->with('success','Your message has been submitted to the helpdesk.');
     }
 
-    public function feedback(Request $request) {
+    public function feedback(Request $request, SiteMailer $mailer) {
         $data=$request->validate([
             '_website' => ['prohibited'],
             'name'=>['required', 'string', 'max:20', "regex:/^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/"],
@@ -41,6 +41,21 @@ class GrievanceController extends Controller {
             'created_at'=>now(),
             'updated_at'=>now(),
         ]);
+
+        if ($mailer->adminAddress()) {
+            $mailer->send(
+                $mailer->adminAddress(),
+                'New portal feedback',
+                "Name: {$data['name']}\nEmail: {$data['email']}\nPhone: {$data['phone']}\n\n{$data['message']}",
+                $data['email']
+            );
+        }
+
+        $mailer->send(
+            $data['email'],
+            'We received your feedback',
+            "Hello {$data['name']},\n\nThank you for your feedback on Kshatriya Connect. It has been received by our team."
+        );
 
         return back()->with('success', __('site.social.submitted'));
     }

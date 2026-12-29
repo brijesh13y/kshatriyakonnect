@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Community;
 use App\Models\CommunityPayoutRequest;
 use App\Models\PaymentTransaction;
+use App\Services\SiteMailer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +50,7 @@ class CommunityPayoutController extends Controller
         ]);
     }
 
-    public function requestPayout(Request $request, Community $community)
+    public function requestPayout(Request $request, Community $community, SiteMailer $mailer)
     {
         $this->authorizeCommunity($request, $community);
         $lastRequest = CommunityPayoutRequest::where('community_id', $community->id)
@@ -86,6 +87,13 @@ class CommunityPayoutController extends Controller
             return $payout;
         });
 
+        $payout->load(['community', 'requester']);
+        $this->sendPayoutEmail($mailer, $payout, 'Payout request submitted',
+            "Your payout request has been submitted for super-admin approval.\n\nStatus: Pending");
+        if ($mailer->adminAddress()) {
+            $mailer->send($mailer->adminAddress(), 'New community payout request', $this->payoutSummary($payout));
+        }
+
         return back()->with('success', 'Payout request '.$payout->invoice_number.' submitted for super-admin approval.');
     }
 
@@ -101,7 +109,7 @@ class CommunityPayoutController extends Controller
         ]);
     }
 
-    public function approve(Request $request, CommunityPayoutRequest $payout)
+    public function approve(Request $request, CommunityPayoutRequest $payout, SiteMailer $mailer)
     {
         abort_unless($payout->status === 'pending', 409, 'Only pending payout requests can be approved.');
         $payout->update([
@@ -111,10 +119,14 @@ class CommunityPayoutController extends Controller
             'review_note' => $request->input('review_note'),
         ]);
 
+        $payout->load(['community', 'requester']);
+        $this->sendPayoutEmail($mailer, $payout, 'Payout request approved',
+            "Your payout request has been approved. Finance will record the bank transfer after payment is completed.");
+
         return back()->with('success', 'Payout request approved. Finance can now record the bank transfer.');
     }
 
-    public function reject(Request $request, CommunityPayoutRequest $payout)
+    public function reject(Request $request, CommunityPayoutRequest $payout, SiteMailer $mailer)
     {
         $data = $request->validate(['review_note' => ['required', 'string', 'max:2000']]);
         abort_unless(in_array($payout->status, ['pending', 'approved'], true), 409, 'This payout request cannot be rejected.');
@@ -125,10 +137,14 @@ class CommunityPayoutController extends Controller
             'review_note' => $data['review_note'],
         ]);
 
+        $payout->load(['community', 'requester']);
+        $this->sendPayoutEmail($mailer, $payout, 'Payout request rejected',
+            "Your payout request was rejected.\n\nReason: {$data['review_note']}");
+
         return back()->with('success', 'Payout request rejected.');
     }
 
-    public function markPaid(Request $request, CommunityPayoutRequest $payout)
+    public function markPaid(Request $request, CommunityPayoutRequest $payout, SiteMailer $mailer)
     {
         $data = $request->validate([
             'payment_method' => ['required', Rule::in(['NEFT', 'IMPS', 'RTGS', 'bank_transfer'])],
@@ -145,7 +161,25 @@ class CommunityPayoutController extends Controller
             'paid_at' => now(),
         ]);
 
+        $payout->load(['community', 'requester']);
+        $this->sendPayoutEmail($mailer, $payout, 'Payout paid - '.$payout->invoice_number,
+            "Your community payout has been marked as paid.\n\nPayment method: {$payout->payment_method}\nUTR/reference: {$payout->utr_reference}\nPaid at: ".optional($payout->paid_at)->format('d M Y, h:i A'));
+
         return back()->with('success', 'Payout recorded as paid and linked to the bank reference.');
+    }
+
+    private function payoutSummary(CommunityPayoutRequest $payout): string
+    {
+        return "Community: {$payout->community->name}\nRequester: {$payout->requester->name}\nEmail: {$payout->requester->email}\nInvoice: {$payout->invoice_number}\nAmount: {$payout->currency} ".number_format((float) $payout->amount, 2)."\nEligible through: ".optional($payout->eligible_through)->format('d M Y, h:i A')."\nStatus: {$payout->status}";
+    }
+
+    private function sendPayoutEmail(SiteMailer $mailer, CommunityPayoutRequest $payout, string $subject, string $message): void
+    {
+        if (! $payout->requester?->email) {
+            return;
+        }
+
+        $mailer->send($payout->requester->email, $subject, "Hello {$payout->requester->name},\n\n{$message}\n\nInvoice: {$payout->invoice_number}\nCommunity: {$payout->community->name}\nAmount: {$payout->currency} ".number_format((float) $payout->amount, 2));
     }
 
     private function eligiblePayments(Community $community)
